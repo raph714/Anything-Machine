@@ -1,0 +1,70 @@
+anything machine
+	resources
+		node: a line, like this one, containing a definition or instruction
+			nodes can have children, represented using an indentation, like this
+			nodes have a maximum length of 160 characters, roughly what's visible in the editor
+			each node has a permanent id; editing a node keeps its id, and a new node gets a new one
+		branch: an alternate to an existing node.
+			branches record who made them and when
+		tree: a collection of nodes and branches starting from a single root node
+		instruction file: a .am file holding trees, one node per line, with children indented by tabs
+		project: a .amproj file that references a folder of instruction files, like an xcode project
+		product: the software built from a project's instructions, kept in the project's build folder
+		agent: a local coding agent, claude code or codex, that does the ai work with the person's own sign-in
+		map: the links between each node and the product code that implements it, for moving from code to nodes and back
+	desktop operation
+		the machine is a native mac app, written in swift and swiftui
+			everything is local; there are no accounts, servers or network services of its own
+			each project opens in its own window, as described in `projects`
+		display the tree to the user
+			each node displays its direct children (when visible) indented one level, just like this document
+				nodes at different levels have different, subtle background colors.
+				nodes can be linked to directly, both for browsing and as a reference for agents
+			each node can be navigated to, and used by the tree viewer as the root node.
+				when not viewing the root node, there is a navigation at the top to go up a level, using the parent of the current root as the new root.
+			the tree allows branching and pruning.
+				branches are shown as a drop down menu, to make it easy to inspect the sub trees from each option.
+					drop down menu collapses when a selection is made.
+				there can be multiple branches on any node
+				branches can be pruned
+					or one branch can be kept, and the rest pruned
+				branches can be set as the primary branch
+					only the primary branch is written to the instruction file and built
+			node status and controls displayed as a colored dot and a dropdown menu hidden by "..."
+				valid status are unimplemented, in progress, and implemented.
+				a checkmark in the dot means the node was verified against the product
+				hovering the dot shows the last verification result, its evidence, and when it ran
+				hovering a node shows buttons under it to build or verify that node
+					building a node builds the nodes under it too, since they refine it
+				problems with a node, such as a question from an agent, are shown in red under it
+					buttons under the problem verify the node again, mark it verified, or dismiss the problem
+					marking a node verified by hand records the person as the evidence
+				the colored dot is shown on the right side of the node next to the ... button
+		allow the user to modify the tree
+			allow add, remove and edit nodes at any point in the tree
+				edited nodes are marked unimplemented
+				removed nodes stay in the `map` until the next build removes their code
+				allow the user to change a node's status from its menu
+			allow editing the tree from the keyboard
+				return adds a sibling node, splitting the text at the cursor, and never changes a node's level
+				tab and shift-tab indent and outdent a node
+				the up and down arrows move between nodes
+				delete at the start of a node outdents it, or joins it to the node above once it's at the top level
+			allow drag and drop nodes in the tree
+			allow show/hide children of nodes
+				a control on each node to open and close the next layer
+				a control on each node to open all the children, recursively
+				a global control to set all nodes to the same depth
+					the control indicates the current value
+					0 would show just the top node
+					1 would show the top node and direct children
+					2 would show top node, children, and grandchildren
+					...until the all nodes are revealed
+			changes save automatically
+			undo and redo cover every change to the tree: typing, adding, removing, moving, indenting, branching and status changes
+				a burst of typing in one node is a single undo step
+				undoing a node back to text its code wasn't built for marks it unimplemented
+			changes made to instruction files outside the app show up in the app
+				if the app has unsaved changes to that file, ask which version to keep
+		agents turn the tree into the product, as described in `building`
+			the implementation status of nodes is updated from the agents' reports

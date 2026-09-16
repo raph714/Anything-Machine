@@ -1,0 +1,16 @@
+agents
+	the ai work is done by claude code or codex, installed on this mac and signed in with the person's own account
+		the app never calls an ai api directly
+	each project chooses its agent, and new projects start with the one chosen most recently
+	finding agents
+		agents are found on the person's shell path, even when the app is opened from finder
+		codex is also found inside the chatgpt and codex apps
+	agent settings
+		shows whether each agent is installed and signed in, with its version
+		install and sign in buttons open terminal for the steps that need the person
+		a check again button refreshes the status
+	permissions
+		the project decides whether agents may run commands, which they need to compile, test and install
+		check runs with read-only access
+		codex runs inside its own sandbox, limited to the folders a run needs
+	agents run without a terminal: the prompt goes in, and their progress streams into the log

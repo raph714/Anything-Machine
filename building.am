@@ -1,0 +1,52 @@
+building
+	the development loop: write or change nodes, check them, build what changed, verify that it works, then refine
+	check
+		reviews unimplemented nodes for problems before anything is built, like a compiler checking code
+		the agent may only read files, and never changes anything
+		nodes that are vague, contradict another node, rely on something never described, or can't be built get an issue
+			an issue is one short question the author can answer by editing the instructions
+		nodes found clear have any earlier issue cleared
+	build
+		sends every unimplemented node to the chosen agent, with the whole tree and the `map` as context
+			if the build folder is empty, every node is built again
+			an edited node comes with its previous text and its code, so the agent changes that code instead of adding more
+			a removed node comes with its code, so the agent removes it unless a remaining node relies on it
+		the agent writes all product code in the build folder, choosing languages and tools unless the instructions say
+		everything the product saves or runs on this mac stays inside the build folder
+		the agent reports each node as implemented with its code, as an issue with a question, or as removed
+			nodes the agent doesn't report on go back to unimplemented
+		built nodes stay in progress until they're verified
+	verify
+		a separate agent run proves nodes work in the product, so the agent that wrote the code doesn't grade it
+		runs automatically after a build, and on demand for a single node or the nodes that need it
+			on demand, only nodes never verified, or whose code changed since, are verified; verify all again rechecks every node
+		after a build, the agent uses the strongest evidence it can get: using the running product, then tests, then code
+		on demand, the agent reviews the code instead of running the product, with less reasoning, so it costs far less
+		nodes are verified in runs of up to 30 from one instruction file, and each run's results are saved as it finishes
+		the agent finds a node's code through the map or a search, and reads files together rather than one at a time
+		the agent never changes product files, and keeps any scratch files in the project's .anything folder
+		each node gets a result, with one sentence of evidence and the code that implements it
+			passed nodes are implemented and verified
+			failed nodes go back to unimplemented, with the failure as their issue
+			every node passes or fails; a node about how something looks passes unless something is clearly wrong
+		if verification can't finish, built nodes count as implemented but unverified
+	run
+		run using the latest built product in the mode indicated by the build itself.
+		the launcher starts the product in a way that satisfies all nodes in the project
+			a command line program opens in terminal, a mac app launches, and a website starts and opens in the browser
+		build and run builds what changed, then runs only if every built node passed
+		if the launcher is missing, build and run has the agent write it first
+		stop ends whatever is running, including anything it started
+	the map
+		one map file for each instruction file, in the project's .anything/map folder
+		for each node id, it records the node's text when it was built and the code that implements it
+			each code location is a file in the product, and optionally a symbol, a line range and a note
+		it records a fingerprint of each product file, to notice code changed outside a build
+		agents read the map to find a node's code or a file's nodes, and the app updates it from their reports
+	log
+		shows what the agent is doing as it happens: its messages, the tools it uses, and the product's output
+			the agent's reasoning shows as short lines, so a long pause is never a mystery
+			a running count shows the tool calls, tokens and time the current operation has used
+			each tool call shows what it asked for and how much came back, and each step shows how the conversation grew
+		every line of an agent's output reaches the log, however much it writes
+		every run's prompt, raw output and report are saved in the project's .anything/logs folder

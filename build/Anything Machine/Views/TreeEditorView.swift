@@ -1,0 +1,147 @@
+import SwiftUI
+
+struct TreeEditorView: View {
+    let file: InstructionFile
+    let project: Project
+    @Environment(\.undoManager) private var undoManager
+
+    private var displayRoot: AMNode {
+        if let id = project.editor.rootNodeID, let node = file.node(withID: id) {
+            return node
+        }
+        return file.root
+    }
+
+    var body: some View {
+        let root = displayRoot
+        let rows = EditorState.visibleRows(of: root)
+        VStack(spacing: 0) {
+            header
+            if !root.isRoot {
+                subtreeNav(for: root)
+            }
+            Divider()
+            if root.isRoot && root.children.isEmpty {
+                ContentUnavailableView {
+                    Label("Empty File", systemImage: "text.alignleft")
+                } description: {
+                    Text("Each line is one instruction. Indent a line with Tab to add detail to the line above it.")
+                } actions: {
+                    Button("Add First Line") {
+                        project.performUndoable(in: file, actionName: "Add Line") {
+                            let node = EditorState.addFirstLine(to: file.root)
+                            project.editor.focus(node)
+                        }
+                        project.didEdit()
+                    }
+                }
+            } else {
+                lines(rows)
+            }
+        }
+        .onAppear { project.editor.undoManager = undoManager }
+        .onChange(of: file.id) { project.editor.rootNodeID = nil }
+    }
+
+    private func lines(_ rows: [VisibleRow]) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(rows) { row in
+                        NodeRow(
+                            node: row.node,
+                            depth: row.depth,
+                            isFocused: project.editor.focusedNodeID == row.node.id,
+                            focusRequest: project.editor.focusRequest?.nodeID == row.node.id ? project.editor.focusRequest : nil,
+                            code: project.map.entry(for: row.node.lineID, in: file.relativePath)?.code ?? []
+                        ) { action in
+                            project.perform(action, on: row.node, in: file)
+                        }
+                        .id(row.node.id)
+                    }
+                }
+                .padding(.vertical, 8)
+            }
+            .onChange(of: project.editor.focusRequest) { _, request in
+                if let request {
+                    proxy.scrollTo(request.nodeID)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func subtreeNav(for node: AMNode) -> some View {
+        let parent = node.parent
+        HStack(spacing: 6) {
+            Button {
+                if let parent, !parent.isRoot {
+                    project.editor.rootNodeID = parent.id
+                } else {
+                    project.editor.rootNodeID = nil
+                }
+            } label: {
+                Label(parent?.isRoot == true || parent == nil ? file.relativePath : (parent?.text ?? "Up"), systemImage: "chevron.left")
+                    .font(.callout)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            Text(node.text.isEmpty ? "(empty)" : node.text)
+                .font(.callout)
+                .lineLimit(1)
+            Spacer()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+    }
+
+    private var header: some View {
+        let maxDepth = EditorState.maxDepth(of: file.root)
+        let depth = EditorState.currentDepth(of: file.root)
+        let nodes = file.activeNodes
+        let remaining = nodes.filter { $0.status != .implemented }.count
+        let removed = project.removedLines.filter { $0.instructionPath == file.relativePath }.count
+
+        return HStack(spacing: 12) {
+            Text(file.relativePath)
+                .font(.headline)
+            Text(remaining == 0 ? "\(nodes.count) lines, all implemented" : "\(nodes.count) lines, \(remaining) to build")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            if removed > 0 {
+                Text("\(removed) removed \(removed == 1 ? "line" : "lines") to clean up")
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+                    .help("These lines still have code in the product. The next build removes it.")
+            }
+            Spacer()
+            HStack(spacing: 4) {
+                Text("Depth")
+                    .foregroundStyle(.secondary)
+                Button {
+                    EditorState.setDepth(max(depth - 1, 0), in: file.root)
+                } label: {
+                    Image(systemName: "minus")
+                }
+                .disabled(depth == 0)
+                Text(depth >= maxDepth ? "All" : "\(depth)")
+                    .monospacedDigit()
+                    .frame(minWidth: 26)
+                Button {
+                    EditorState.setDepth(depth + 1, in: file.root)
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .disabled(depth >= maxDepth)
+                Button("All") {
+                    EditorState.setDepth(maxDepth, in: file.root)
+                }
+                .disabled(depth >= maxDepth)
+            }
+            .controlSize(.small)
+            .help("How many levels of lines to show")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+}

@@ -1,0 +1,40 @@
+projects
+	welcome window
+		a window with no project shows the app icon, a new project button, an open project button, and recent projects
+		recent projects remember up to 10 project files, and each can be opened or removed from the list
+	new project
+		asks for a name and location, then creates a folder holding the project file and a starter main.am
+		the starter file describes a hello world command line program that greets the person by name, asking if it doesn't know it
+	open project
+		only .amproj project files can be opened, so a random folder is never treated as a project
+		double-clicking a project file in finder opens it in the app
+		early folder-based projects are upgraded to a project file when they're opened
+	project file
+		stores which folder holds the instructions, where the product is built, and the chosen agent and its permissions
+		stores every node's id, status, issue and last verification, including nodes on inactive branches
+	project window
+		a navigator on the left, the selected file on the right, and the log below
+			the log keeps the height it's given, whatever file is open
+		the toolbar has build and run, stop, the current status, the agent picker, and a button to show or hide the log
+			the agent picker warns when the chosen agent isn't installed or signed in
+		the product menu has build and run, build, check, verify, run without building, stop, and agent settings
+	navigator
+		shows every file and folder in the project folder, including the product, and updates live as files change
+		instruction files show how many nodes are left to build
+		a section lists every node with a problem
+			clicking one opens its instruction file with that node selected
+		clicking an instruction file opens it in the tree editor, and clicking any other file previews it
+		files can be shown in finder, opened in their default app, or moved to the trash
+		new instruction files can be created from the navigator or the file menu
+	file preview
+		files that aren't instruction files are shown with quick look inside the app
+		product files show the nodes they were built from, using the `map`
+			clicking one of those nodes opens its instruction file with the node selected
+			when no node claims the file, the preview says so, pointing out code the instructions don't explain
+			a warning shows when the file changed since the map recorded it
+	import
+		import folder picks the folder that holds an existing product and makes it the project's build folder
+		the current instructions move to the trash after the person confirms, and the map is cleared
+		an agent reads the product and writes instruction files describing it, next to the project file
+		import never changes the product's files, and imported nodes start as implemented
+		if an import fails or is stopped, it can be tried again from the product menu

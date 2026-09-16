@@ -1,0 +1,572 @@
+{
+  "fingerprints" : {
+    "Anything Machine/Agents/Agents.swift" : "14d3c551edca08c5c7ff1fb48111ebf325dd953553fc521f336e66663df50dd6",
+    "Anything Machine/Build/BuildPrompt.swift" : "1e556527c07e8bdf1cc1fa859131bd61e98e7adef3b5e30437d699b5d6167216",
+    "Anything Machine/Build/BuildSystem.swift" : "1634e348c012503f6f890f8bc34a73f815f12a55b34abf997ce4f1bb8ef8a650",
+    "Anything Machine/ContentView.swift" : "0cd3760409336906fafb0e7f0f4aa120d8aa669872d4a4d0e38a36a4339125ec",
+    "Anything Machine/Model/FileTree.swift" : "0aed91fab77f503355e1cff1eb352a65eb1a3e19b207a5ffe14131a6f8a49969",
+    "Anything Machine/Model/FolderWatcher.swift" : "8b1c8df08cce30b080646b03047482f871a4b1ec9af995b42215c8aac0956d45",
+    "Anything Machine/Model/Project.swift" : "c9f0f3004e00ada544e1950424faa5edf5107821fcb7c00db91a2a50f2f873f1",
+    "Anything Machine/Model/ProjectState.swift" : "7ebda351b9eb501a438f9d35273aabbbb9b51a5e4836e13880aea241d0b4a970",
+    "Anything Machine/Views/AppCommands.swift" : "0b2be324008894263ddd94a34dcf32830e9ceaa8f9deb216a580e86715219317",
+    "Anything Machine/Views/FilePreviewView.swift" : "0a243813646f9bb5658f8a871a26d359573467fbfa57d2bb9e5fccae26b726c2",
+    "Anything Machine/Views/NavigatorView.swift" : "43c9c5555b14e07ad4c28b44b662c404ea0e6105d0347c05ef9504c1ec83090e",
+    "Anything Machine/Views/ProjectOpener.swift" : "1553633a4ba0b5b5bb6704981c13c4b55f5c23bfa6c55fbc82014a1a1f573435",
+    "Anything Machine/Views/ProjectView.swift" : "200c09e12b827d2713ffa1e5e4fe3df502153ca496fea53e5ad37a1c8829cbf5",
+    "Anything Machine/Views/WelcomeView.swift" : "27012858b6990530984e49651ac7f68ec2aade693d07515e538a9ab99b3d3ba7",
+    "Info.plist" : "bcd064218db384696a8e654def35d0f9239104400b0e67ee4c66b382df3904e1"
+  },
+  "lines" : {
+    "16ec352a" : {
+      "builtText" : "a navigator on the left, the selected file on the right, and the log below",
+      "code" : [
+        {
+          "endLine" : 88,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "startLine" : 49,
+          "symbol" : "ProjectView.body"
+        }
+      ]
+    },
+    "176d174f" : {
+      "builtText" : "navigator",
+      "code" : [
+        {
+          "file" : "Anything Machine/Views/NavigatorView.swift",
+          "symbol" : "NavigatorView"
+        }
+      ]
+    },
+    "24a7a855" : {
+      "builtText" : "shows every file and folder in the project folder, including the product, and updates live as files change",
+      "code" : [
+        {
+          "endLine" : 30,
+          "file" : "Anything Machine/Views/NavigatorView.swift",
+          "startLine" : 8,
+          "symbol" : "NavigatorView.body"
+        },
+        {
+          "file" : "Anything Machine/Model/FileTree.swift"
+        },
+        {
+          "file" : "Anything Machine/Model/FolderWatcher.swift"
+        }
+      ]
+    },
+    "3251dba3" : {
+      "builtText" : "project file",
+      "code" : [
+        {
+          "file" : "Anything Machine/Model/ProjectState.swift",
+          "symbol" : "ProjectState"
+        },
+        {
+          "endLine" : 515,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 488,
+          "symbol" : "Project.save()"
+        }
+      ]
+    },
+    "34ce6e75" : {
+      "builtText" : "if an import fails or is stopped, it can be tried again from the product menu",
+      "code" : [
+        {
+          "endLine" : 82,
+          "file" : "Anything Machine/Views/AppCommands.swift",
+          "startLine" : 81,
+          "symbol" : "AppCommands body — Product menu"
+        },
+        {
+          "endLine" : 521,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 508,
+          "symbol" : "BuildSystem.performImport()"
+        },
+        {
+          "endLine" : 461,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 450,
+          "symbol" : "Project.finishImport()"
+        }
+      ]
+    },
+    "3d8e6969" : {
+      "builtText" : "the agent picker warns when the chosen agent isn't installed or signed in",
+      "code" : [
+        {
+          "endLine" : 160,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "startLine" : 147,
+          "symbol" : "ProjectView.toolbar"
+        },
+        {
+          "endLine" : 138,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 137,
+          "symbol" : "AgentStatus.isReady"
+        }
+      ]
+    },
+    "3e58c2be" : {
+      "builtText" : "files that aren't instruction files are shown with quick look inside the app",
+      "code" : [
+        {
+          "endLine" : 166,
+          "file" : "Anything Machine/Views/FilePreviewView.swift",
+          "startLine" : 132,
+          "symbol" : "QuickLookPreview"
+        }
+      ]
+    },
+    "448f4274" : {
+      "builtText" : "file preview",
+      "code" : [
+        {
+          "file" : "Anything Machine/Views/FilePreviewView.swift",
+          "symbol" : "FilePreviewView"
+        }
+      ]
+    },
+    "4863bad3" : {
+      "builtText" : "early folder-based projects are upgraded to a project file when they're opened",
+      "code" : [
+        {
+          "endLine" : 152,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 142,
+          "symbol" : "Project.open(_:)"
+        },
+        {
+          "endLine" : 200,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 188,
+          "symbol" : "Project.upgradeLegacyFolder(_:)"
+        }
+      ]
+    },
+    "53b88489" : {
+      "builtText" : "import folder picks the folder that holds an existing product and makes it the project's build folder",
+      "code" : [
+        {
+          "endLine" : 99,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 60,
+          "symbol" : "ProjectPanels.importFolder(into:)"
+        },
+        {
+          "endLine" : 446,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 412,
+          "symbol" : "Project.beginImport(from:)"
+        }
+      ]
+    },
+    "59fbd9ab" : {
+      "builtText" : "welcome window",
+      "code" : [
+        {
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "symbol" : "WelcomeView"
+        },
+        {
+          "file" : "Anything Machine/ContentView.swift",
+          "symbol" : "ContentView.body"
+        }
+      ]
+    },
+    "5bddb5d5" : {
+      "builtText" : "a section lists every node with a problem",
+      "code" : [
+        {
+          "endLine" : 53,
+          "file" : "Anything Machine/Views/NavigatorView.swift",
+          "startLine" : 32,
+          "symbol" : "NavigatorView.body"
+        }
+      ]
+    },
+    "5d2a9f0a" : {
+      "builtText" : "the current instructions move to the trash after the person confirms, and the map is cleared",
+      "code" : [
+        {
+          "endLine" : 90,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 79,
+          "symbol" : "ProjectPanels.importFolder(into:)"
+        },
+        {
+          "endLine" : 431,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 419,
+          "symbol" : "Project.beginImport(from:)"
+        }
+      ]
+    },
+    "6114b84c" : {
+      "builtText" : "an agent reads the product and writes instruction files describing it, next to the project file",
+      "code" : [
+        {
+          "endLine" : 530,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 483,
+          "symbol" : "BuildSystem.performImport()"
+        },
+        {
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 344,
+          "symbol" : "ImportPrompt"
+        }
+      ]
+    },
+    "6a279c77" : {
+      "builtText" : "the product menu has build and run, build, check, verify, run without building, stop, and agent settings",
+      "code" : [
+        {
+          "endLine" : 85,
+          "file" : "Anything Machine/Views/AppCommands.swift",
+          "startLine" : 58,
+          "symbol" : "AppCommands.body — Product CommandMenu"
+        }
+      ]
+    },
+    "7c4bc3e1" : {
+      "builtText" : "a warning shows when the file changed since the map recorded it",
+      "code" : [
+        {
+          "endLine" : 69,
+          "file" : "Anything Machine/Views/FilePreviewView.swift",
+          "startLine" : 58,
+          "symbol" : "BuiltFromBar.body"
+        }
+      ]
+    },
+    "8664f785" : {
+      "builtText" : "a window with no project shows the app icon, a new project button, an open project button, and recent projects",
+      "code" : [
+        {
+          "endLine" : 178,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 118,
+          "symbol" : "WelcomeView.body"
+        }
+      ]
+    },
+    "8a8ce15c" : {
+      "builtText" : "the toolbar has build and run, stop, the current status, the agent picker, and a button to show or hide the log",
+      "code" : [
+        {
+          "endLine" : 169,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "startLine" : 114,
+          "symbol" : "ProjectView.toolbar"
+        }
+      ]
+    },
+    "8c767c56" : {
+      "builtText" : "double-clicking a project file in finder opens it in the app",
+      "code" : [
+        {
+          "file" : "Info.plist"
+        },
+        {
+          "endLine" : 9,
+          "file" : "Anything Machine/Views/ProjectOpener.swift",
+          "startLine" : 5,
+          "symbol" : "AppDelegate.application(_:open:)"
+        }
+      ]
+    },
+    "93160fa6" : {
+      "builtText" : "import",
+      "code" : [
+        {
+          "endLine" : 99,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 60,
+          "symbol" : "ProjectPanels.importFolder(into:)"
+        },
+        {
+          "endLine" : 124,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 122,
+          "symbol" : "BuildSystem.importExisting()"
+        }
+      ]
+    },
+    "950daf11" : {
+      "builtText" : "asks for a name and location, then creates a folder holding the project file and a starter main.am",
+      "code" : [
+        {
+          "endLine" : 56,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 42,
+          "symbol" : "ProjectPanels.newProject()"
+        },
+        {
+          "endLine" : 179,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 155,
+          "symbol" : "Project.create(at:)"
+        }
+      ]
+    },
+    "99e6fce7" : {
+      "builtText" : "instruction files show how many nodes are left to build",
+      "code" : [
+        {
+          "endLine" : 127,
+          "file" : "Anything Machine/Views/NavigatorView.swift",
+          "startLine" : 111,
+          "symbol" : "FileRow.body"
+        }
+      ]
+    },
+    "a574bdbe" : {
+      "builtText" : "only .amproj project files can be opened, so a random folder is never treated as a project",
+      "code" : [
+        {
+          "endLine" : 111,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 101,
+          "symbol" : "ProjectPanels.openProject()"
+        }
+      ]
+    },
+    "a6e139ac" : {
+      "builtText" : "clicking an instruction file opens it in the tree editor, and clicking any other file previews it",
+      "code" : [
+        {
+          "endLine" : 112,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "startLine" : 91,
+          "symbol" : "ProjectView.editor"
+        }
+      ]
+    },
+    "ae9a69dd" : {
+      "builtText" : "stores every node's id, status, issue and last verification, including nodes on inactive branches",
+      "code" : [
+        {
+          "endLine" : 75,
+          "file" : "Anything Machine/Model/ProjectState.swift",
+          "startLine" : 49,
+          "symbol" : "FileState"
+        },
+        {
+          "endLine" : 89,
+          "file" : "Anything Machine/Model/ProjectState.swift",
+          "startLine" : 78,
+          "symbol" : "LineRecord"
+        }
+      ]
+    },
+    "b45e1808" : {
+      "builtText" : "product files show the nodes they were built from, using the `map`",
+      "code" : [
+        {
+          "endLine" : 42,
+          "file" : "Anything Machine/Views/FilePreviewView.swift",
+          "startLine" : 36,
+          "symbol" : "FilePreviewView.body"
+        },
+        {
+          "endLine" : 98,
+          "file" : "Anything Machine/Views/FilePreviewView.swift",
+          "startLine" : 52,
+          "symbol" : "BuiltFromBar"
+        },
+        {
+          "endLine" : 590,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 577,
+          "symbol" : "Project.tracedLines(forProductFile:)"
+        }
+      ]
+    },
+    "b862fd68" : {
+      "builtText" : "the starter file describes a hello world command line program that greets the person by name, asking if it doesn't know it",
+      "code" : [
+        {
+          "endLine" : 171,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 163,
+          "symbol" : "Project.create(at:)"
+        }
+      ]
+    },
+    "c80750b3" : {
+      "builtText" : "when no node claims the file, the preview says so, pointing out code the instructions don't explain",
+      "code" : [
+        {
+          "endLine" : 98,
+          "file" : "Anything Machine/Views/FilePreviewView.swift",
+          "startLine" : 56,
+          "symbol" : "BuiltFromBar.body"
+        }
+      ]
+    },
+    "cbc7168f" : {
+      "builtText" : "clicking one opens its instruction file with that node selected",
+      "code" : [
+        {
+          "endLine" : 52,
+          "file" : "Anything Machine/Views/NavigatorView.swift",
+          "startLine" : 35,
+          "symbol" : "NavigatorView.body"
+        }
+      ]
+    },
+    "cffdba65" : {
+      "builtText" : "files can be shown in finder, opened in their default app, or moved to the trash",
+      "code" : [
+        {
+          "endLine" : 28,
+          "file" : "Anything Machine/Views/NavigatorView.swift",
+          "startLine" : 12,
+          "symbol" : "NavigatorView.body — contextMenu"
+        }
+      ]
+    },
+    "d0286784" : {
+      "builtText" : "open project",
+      "code" : [
+        {
+          "endLine" : 111,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 101,
+          "symbol" : "ProjectPanels.openProject()"
+        }
+      ]
+    },
+    "d0c05597" : {
+      "builtText" : "stores which folder holds the instructions, where the product is built, and the chosen agent and its permissions",
+      "code" : [
+        {
+          "endLine" : 47,
+          "file" : "Anything Machine/Model/ProjectState.swift",
+          "startLine" : 5,
+          "symbol" : "ProjectState"
+        }
+      ]
+    },
+    "dbf4bde0" : {
+      "builtText" : "the log keeps the height it's given, whatever file is open",
+      "code" : [
+        {
+          "endLine" : 62,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "note" : "VSplitView with a single stable EditorPane; comment on line 55 explains the invariant",
+          "startLine" : 54,
+          "symbol" : "ProjectView.body"
+        },
+        {
+          "endLine" : 184,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "note" : "Struct with no external .id(); internal child views carry .id(file.id) but the pane itself is stable",
+          "startLine" : 158,
+          "symbol" : "EditorPane"
+        }
+      ]
+    },
+    "de41eb34" : {
+      "builtText" : "project window",
+      "code" : [
+        {
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "symbol" : "ProjectView"
+        }
+      ]
+    },
+    "e19f483f" : {
+      "builtText" : "new project",
+      "code" : [
+        {
+          "endLine" : 56,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 42,
+          "symbol" : "ProjectPanels.newProject()"
+        }
+      ]
+    },
+    "e6ccfd99" : {
+      "builtText" : "projects",
+      "code" : [
+        {
+          "file" : "Anything Machine/Model/Project.swift",
+          "symbol" : "Project"
+        },
+        {
+          "file" : "Anything Machine/Views/WelcomeView.swift"
+        },
+        {
+          "file" : "Anything Machine/Views/ProjectView.swift"
+        }
+      ]
+    },
+    "f18d4be0" : {
+      "builtText" : "recent projects remember up to 10 project files, and each can be opened or removed from the list",
+      "code" : [
+        {
+          "endLine" : 36,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 8,
+          "symbol" : "RecentProjects"
+        },
+        {
+          "endLine" : 172,
+          "file" : "Anything Machine/Views/WelcomeView.swift",
+          "startLine" : 151,
+          "symbol" : "WelcomeView.body"
+        }
+      ]
+    },
+    "f291d526" : {
+      "builtText" : "new instruction files can be created from the navigator or the file menu",
+      "code" : [
+        {
+          "endLine" : 103,
+          "file" : "Anything Machine/Views/NavigatorView.swift",
+          "startLine" : 77,
+          "symbol" : "NavigatorView.body — safeAreaInset"
+        },
+        {
+          "endLine" : 15,
+          "file" : "Anything Machine/Views/AppCommands.swift",
+          "startLine" : 13,
+          "symbol" : "AppCommands.body — New Instruction File"
+        }
+      ]
+    },
+    "f37794b2" : {
+      "builtText" : "clicking one of those nodes opens its instruction file with the node selected",
+      "code" : [
+        {
+          "endLine" : 130,
+          "file" : "Anything Machine/Views/FilePreviewView.swift",
+          "startLine" : 100,
+          "symbol" : "TracedLineRow.body"
+        }
+      ]
+    },
+    "f430cdfd" : {
+      "builtText" : "import never changes the product's files, and imported nodes start as implemented",
+      "code" : [
+        {
+          "endLine" : 446,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 412,
+          "symbol" : "Project.beginImport(from:)"
+        },
+        {
+          "endLine" : 461,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 450,
+          "symbol" : "Project.finishImport()"
+        }
+      ]
+    }
+  },
+  "version" : 1
+}

@@ -1,0 +1,242 @@
+{
+  "fingerprints" : {
+    "Anything Machine/Agents/Agents.swift" : "14d3c551edca08c5c7ff1fb48111ebf325dd953553fc521f336e66663df50dd6",
+    "Anything Machine/Agents/ShellEnvironment.swift" : "110dff9191ffeddea64bbc632a68c8a455e166fbb8ed0dc02c3cd1b372941631",
+    "Anything Machine/Build/BuildSystem.swift" : "1749040fadf1287268b38efdd59b7066b56b40ce38dbcce2e05caddf4765f834",
+    "Anything Machine/Model/Project.swift" : "380d949491d7237511db2023c429858197fc8dcdbaed8fe668b8174dd02e0fe9",
+    "Anything Machine/Model/ProjectState.swift" : "ae352aa5163038f76922eae1ac5a0c0b593cca894675fdf3c1ab1923e88c2bb2",
+    "Anything Machine/Views/AgentSettingsView.swift" : "2027909baf8644cb3948ab5f1a1f22434348d9a5af620cc2b0126f70bbe9e81c"
+  },
+  "lines" : {
+    "02695fa5" : {
+      "builtText" : "agents run without a terminal: the prompt goes in, and their progress streams into the log",
+      "code" : [
+        {
+          "endLine" : 649,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 583,
+          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:)"
+        },
+        {
+          "endLine" : 686,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 669,
+          "symbol" : "BuildSystem.stream(executable:arguments:environment:directory:input:onLine:)"
+        }
+      ]
+    },
+    "06201c15" : {
+      "builtText" : "check runs with read-only access",
+      "code" : [
+        {
+          "endLine" : 446,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 440,
+          "symbol" : "BuildSystem.check()"
+        },
+        {
+          "endLine" : 107,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 74,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:)"
+        }
+      ]
+    },
+    "0aab1bab" : {
+      "builtText" : "shows whether each agent is installed and signed in, with its version",
+      "code" : [
+        {
+          "endLine" : 107,
+          "file" : "Anything Machine/Views/AgentSettingsView.swift",
+          "startLine" : 63,
+          "symbol" : "AgentStatusRow"
+        },
+        {
+          "endLine" : 208,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 171,
+          "symbol" : "AgentCenter.check(_:environment:)"
+        }
+      ]
+    },
+    "2bac4e01" : {
+      "builtText" : "agent settings",
+      "code" : [
+        {
+          "endLine" : 38,
+          "file" : "Anything Machine/Views/AgentSettingsView.swift",
+          "startLine" : 4,
+          "symbol" : "AgentSettingsView"
+        }
+      ]
+    },
+    "2c7a6395" : {
+      "builtText" : "the project decides whether agents may run commands, which they need to compile, test and install",
+      "code" : [
+        {
+          "endLine" : 22,
+          "file" : "Anything Machine/Views/AgentSettingsView.swift",
+          "startLine" : 19,
+          "symbol" : "AgentSettingsView.body"
+        },
+        {
+          "endLine" : 108,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 67,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:)"
+        }
+      ]
+    },
+    "4748cd41" : {
+      "builtText" : "agents",
+      "code" : [
+        {
+          "file" : "Anything Machine/Agents/Agents.swift"
+        }
+      ]
+    },
+    "5131f7c7" : {
+      "builtText" : "permissions",
+      "code" : [
+        {
+          "endLine" : 125,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 120,
+          "symbol" : "AgentAccess"
+        },
+        {
+          "file" : "Anything Machine/Model/ProjectState.swift",
+          "startLine" : 18,
+          "symbol" : "ProjectState.agentCanRunCommands"
+        }
+      ]
+    },
+    "7083f3c4" : {
+      "builtText" : "agents are found on the person's shell path, even when the app is opened from finder",
+      "code" : [
+        {
+          "endLine" : 65,
+          "file" : "Anything Machine/Agents/ShellEnvironment.swift",
+          "startLine" : 31,
+          "symbol" : "ShellEnvironment.load()"
+        }
+      ]
+    },
+    "8406512a" : {
+      "builtText" : "the ai work is done by claude code or codex, installed on this mac and signed in with the person's own account",
+      "code" : [
+        {
+          "endLine" : 63,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 6,
+          "symbol" : "AgentKind"
+        },
+        {
+          "endLine" : 208,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 171,
+          "symbol" : "AgentCenter.check(_:environment:)"
+        }
+      ]
+    },
+    "85f5e260" : {
+      "builtText" : "codex is also found inside the chatgpt and codex apps",
+      "code" : [
+        {
+          "endLine" : 55,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 47,
+          "symbol" : "AgentKind.bundledPaths"
+        }
+      ]
+    },
+    "8b2882d4" : {
+      "builtText" : "codex runs inside its own sandbox, limited to the folders a run needs",
+      "code" : [
+        {
+          "endLine" : 108,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 97,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:)"
+        }
+      ]
+    },
+    "8f405156" : {
+      "builtText" : "the app never calls an ai api directly",
+      "code" : [
+        {
+          "endLine" : 649,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 583,
+          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:)"
+        },
+        {
+          "endLine" : 63,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 58,
+          "symbol" : "AgentKind.locate(in:)"
+        }
+      ]
+    },
+    "946db7aa" : {
+      "builtText" : "finding agents",
+      "code" : [
+        {
+          "endLine" : 63,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 58,
+          "symbol" : "AgentKind.locate(in:)"
+        },
+        {
+          "file" : "Anything Machine/Agents/ShellEnvironment.swift"
+        }
+      ]
+    },
+    "9d3c1056" : {
+      "builtText" : "a check again button refreshes the status",
+      "code" : [
+        {
+          "endLine" : 59,
+          "file" : "Anything Machine/Views/AgentSettingsView.swift",
+          "startLine" : 44,
+          "symbol" : "AgentsSection.body"
+        }
+      ]
+    },
+    "b484dda5" : {
+      "builtText" : "install and sign in buttons open terminal for the steps that need the person",
+      "code" : [
+        {
+          "endLine" : 90,
+          "file" : "Anything Machine/Views/AgentSettingsView.swift",
+          "startLine" : 68,
+          "symbol" : "AgentStatusRow.body"
+        },
+        {
+          "endLine" : 222,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 211,
+          "symbol" : "AgentCenter.runInTerminal(_:)"
+        }
+      ]
+    },
+    "d130eb18" : {
+      "builtText" : "each project chooses its agent, and new projects start with the one chosen most recently",
+      "code" : [
+        {
+          "endLine" : 23,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 20,
+          "symbol" : "AgentKind.preferred"
+        },
+        {
+          "endLine" : 469,
+          "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 465,
+          "symbol" : "Project.setAgent(_:)"
+        }
+      ]
+    }
+  },
+  "version" : 1
+}
