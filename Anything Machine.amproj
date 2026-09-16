@@ -374,10 +374,10 @@
           "id" : "1798bfea",
           "parent" : "5d2c8531",
           "status" : "implemented",
-          "text" : "built nodes stay in progress until they're verified",
+          "text" : "built processes do not automatically call verify",
           "verification" : {
-            "date" : "2026-09-16T01:41:40Z",
-            "evidence" : "applyBuildReport() adds built lines to the built array without setting their status away from .inProgress; the comment at line 241 confirms they wait for verification.",
+            "date" : "2026-09-16T16:00:45Z",
+            "evidence" : "performBuild returns outcome.succeeded immediately after applyBuildReport with no verify call anywhere in the build path.",
             "result" : "passed"
           }
         },
@@ -555,8 +555,13 @@
         {
           "id" : "2729b3ca",
           "parent" : "7cdbee82",
-          "status" : "unimplemented",
-          "text" : "the launcher starts the product in a way that satisfies all nodes in the project"
+          "status" : "implemented",
+          "text" : "the launcher starts the product in a way that satisfies all nodes in the project",
+          "verification" : {
+            "date" : "2026-09-16T15:56:35Z",
+            "evidence" : "BuildPrompt.swift line 220 explicitly instructs the build agent: 'The launcher must start the product in a way that satisfies all nodes in the project. Read the full instruction tree to understand what the product is and how it should run, then choose a launch method that fulfills every node.'",
+            "result" : "passed"
+          }
         },
         {
           "id" : "7d889ee3",
@@ -715,7 +720,7 @@
         {
           "id" : "ea39d6a3",
           "parent" : "190a5ba5",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "each tool call shows what it asked for and how much came back, and each step shows how the conversation grew"
         },
         {
@@ -1119,7 +1124,7 @@
           "id" : "9dd2d846",
           "parent" : "8cca162e",
           "status" : "unimplemented",
-          "text" : "building a node builds the nodes under it too, since they refine it"
+          "text" : "building a node also builds the nodes under it that still need building, since they refine it"
         },
         {
           "id" : "71f5e557",

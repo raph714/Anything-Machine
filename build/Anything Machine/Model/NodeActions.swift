@@ -149,8 +149,8 @@ extension Project {
             guard let dragged = file.node(withID: id), dragged !== node else { return false }
             EditorState.move(dragged, after: node)
         case .build:
-            // A line's children refine it, so building it builds them too.
-            let lines = linesInSubtree(of: node, in: file)
+            // A line's children refine it, so building it builds the ones under it that still need it.
+            let lines = linesToBuild(from: node, in: file)
             guard !build.isBusy, !lines.isEmpty else { return false }
             build.build(lines)
             return true

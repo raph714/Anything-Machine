@@ -58,9 +58,9 @@ struct NodeRow: View {
             if isHovering || isFocused || node.issue != nil {
                 HStack(spacing: 8) {
                     Button("Build") { _ = perform(.build) }
-                        .help(node.children.isEmpty
-                            ? "Have the agent build just this line"
-                            : "Have the agent build this line and the \(descendantCount) \(descendantCount == 1 ? "line" : "lines") under it")
+                        .help(buildCount == 1
+                            ? "Have the agent build this line"
+                            : "Have the agent build the \(buildCount) lines here that still need building")
                     Button(node.issue == nil ? "Verify" : "Verify Again") { _ = perform(.verify) }
                         .help("Check this line against the product")
                     if node.issue != nil {
@@ -93,10 +93,11 @@ struct NodeRow: View {
         }
     }
 
-    private var descendantCount: Int {
+    /// How many lines a Build here would send: those in this line's subtree that aren't implemented yet.
+    private var buildCount: Int {
         var count = 0
-        node.forEach { if $0 !== node { count += 1 } }
-        return count
+        node.forEach { if !$0.text.isEmpty && $0.status != .implemented { count += 1 } }
+        return max(count, 1)
     }
 
     private var background: some View {

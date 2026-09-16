@@ -15,7 +15,7 @@ building
 		everything the product saves or runs on this mac stays inside the build folder
 		the agent reports each node as implemented with its code, as an issue with a question, or as removed
 			nodes the agent doesn't report on go back to unimplemented
-		built nodes stay in progress until they're verified
+		built processes do not automatically call verify
 	verify
 		a separate agent run proves nodes work in the product, so the agent that wrote the code doesn't grade it
 		runs automatically after a build, and on demand for a single node or the nodes that need it

@@ -536,6 +536,14 @@ final class Project {
         return lines
     }
 
+    /// What a Build on one line should send: the lines in its subtree that still need building.
+    /// When everything under it is already built, it's a deliberate rebuild of just that line.
+    func linesToBuild(from node: AMNode, in file: InstructionFile) -> [InstructionLine] {
+        let subtree = linesInSubtree(of: node, in: file)
+        let needed = subtree.filter { $0.node.status != .implemented }
+        return needed.isEmpty ? subtree.filter { $0.node === node } : needed
+    }
+
     var activeLines: [InstructionLine] {
         files.flatMap { file in
             file.activeNodes.filter { !$0.text.isEmpty }.map { (file: file, node: $0) }

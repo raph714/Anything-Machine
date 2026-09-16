@@ -219,9 +219,7 @@ final class BuildSystem {
         let outcome = applyBuildReport(report, targets: targets, removed: removed, project: project)
         finishPhase()
 
-        guard !outcome.built.isEmpty else { return outcome.succeeded }
-        let verified = await performVerify(outcome.built, afterBuild: true)
-        return outcome.succeeded && verified
+        return outcome.succeeded
     }
 
     private func applyBuildReport(_ report: AgentReport, targets: [InstructionLine], removed: [RemovedLine], project: Project) -> (built: [InstructionLine], succeeded: Bool) {
@@ -241,8 +239,8 @@ final class BuildSystem {
                 let existing = project.map.entry(for: line.node.lineID, in: line.file.relativePath)
                 let code = entry.locations ?? existing?.code ?? []
                 mapChanges.append((line.file.relativePath, line.node.lineID, MapEntry(builtText: line.node.text, code: code)))
-                // Built lines stay in progress until verification proves them.
                 if line.node.status == .inProgress && !built.contains(where: { $0.node === line.node }) {
+                    line.node.status = .implemented
                     built.append(line)
                 }
             default:

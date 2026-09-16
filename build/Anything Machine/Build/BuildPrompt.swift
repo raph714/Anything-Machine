@@ -217,7 +217,7 @@ enum BuildPrompt {
 
         Create or update the executable launcher script at `\(project.runScriptURL.path)`. It lives outside the product on purpose, so don't put a copy in the product. The author's Build and Run button runs it with your working directory as its current directory, without a terminal, and shows what it prints in a read-only log.
 
-        The launcher must launch the product the way a person would expect this kind of software to run on this computer (macOS), using whatever that takes. For example, a command-line program opens in a Terminal window where the person can use it, a Mac app launches as an app, and a website starts its server and opens in the browser. These are only examples. Choose what fits the instructions.
+        The launcher must start the product in a way that satisfies all nodes in the project. Read the full instruction tree to understand what the product is and how it should run, then choose a launch method that fulfills every node. For example, a command-line program opens in a Terminal window where the person can use it, a Mac app launches as an app, and a website starts its server and opens in the browser. These are only examples. Let the project's own nodes determine what the launcher does.
 
         ## Done means it works
 

@@ -1,10 +1,10 @@
 {
   "fingerprints" : {
     "Anything Machine/Agents/ProcessRunner.swift" : "7b2d76caf967d66c025e615405e15966a5601ab13ffaf314d11a026110c5843e",
-    "Anything Machine/Build/AgentOutputParser.swift" : "835505408e3a3312af3168ce27b34150bcc39d5678c9e520be946d7647819a37",
-    "Anything Machine/Build/BuildPrompt.swift" : "1e556527c07e8bdf1cc1fa859131bd61e98e7adef3b5e30437d699b5d6167216",
-    "Anything Machine/Build/BuildSystem.swift" : "1634e348c012503f6f890f8bc34a73f815f12a55b34abf997ce4f1bb8ef8a650",
-    "Anything Machine/Model/Project.swift" : "c9f0f3004e00ada544e1950424faa5edf5107821fcb7c00db91a2a50f2f873f1",
+    "Anything Machine/Build/AgentOutputParser.swift" : "ce5508b5646e4ecd5c1676979ad0052dc303a6672c786c2c6bf31789fcce16f5",
+    "Anything Machine/Build/BuildPrompt.swift" : "73cf22fd3b9cce2c7e9e1be22aa3ede22d07b13a69b5082a8be217484ffdb1a1",
+    "Anything Machine/Build/BuildSystem.swift" : "3928f43e35b243ec68b3510772543b48b294ff28d58abe0fac97be974078042c",
+    "Anything Machine/Model/Project.swift" : "08340f7424077dc48f2b7357f5afcb97baf5688400ebb68b7b3e16b086d3666e",
     "Anything Machine/Model/ProjectMap.swift" : "9a236490b04007ba8e80e8ebe224e645282b3278ab56d6d80deb9fc6bcc26928",
     "Anything Machine/Views/LogView.swift" : "efa8e8d71d9a7c85c80eef331583bfe8898c3e54effe1dfce7e411b70bbae8af"
   },
@@ -66,12 +66,18 @@
       ]
     },
     "1798bfea" : {
-      "builtText" : "built nodes stay in progress until they're verified",
+      "builtText" : "built processes do not automatically call verify",
       "code" : [
         {
-          "endLine" : 244,
+          "endLine" : 222,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 240,
+          "startLine" : 219,
+          "symbol" : "BuildSystem.performBuild(_:explicitTargets:)"
+        },
+        {
+          "endLine" : 282,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 225,
           "symbol" : "BuildSystem.applyBuildReport(_:targets:removed:project:)"
         }
       ]
@@ -215,12 +221,12 @@
       ]
     },
     "2729b3ca" : {
-      "builtText" : "the launcher starts the product the way a person would expect that kind of software to run on this mac",
+      "builtText" : "the launcher starts the product in a way that satisfies all nodes in the project",
       "code" : [
         {
-          "endLine" : 192,
+          "endLine" : 222,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 187,
+          "startLine" : 218,
           "symbol" : "BuildPrompt.make(project:targets:removed:)"
         }
       ]
@@ -788,6 +794,32 @@
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 80,
           "symbol" : "AnythingMachinePrompt.map(_:)"
+        }
+      ]
+    },
+    "ea39d6a3" : {
+      "builtText" : "each tool call shows what it asked for and how much came back, and each step shows how the conversation grew",
+      "code" : [
+        {
+          "endLine" : 209,
+          "file" : "Anything Machine/Build/AgentOutputParser.swift",
+          "note" : "shows what each tool call asked for",
+          "startLine" : 174,
+          "symbol" : "AgentOutputParser.describeTool(_:_:)"
+        },
+        {
+          "endLine" : 153,
+          "file" : "Anything Machine/Build/AgentOutputParser.swift",
+          "note" : "shows how much came back from each tool result (lines and token estimate)",
+          "startLine" : 139,
+          "symbol" : "AgentOutputParser.claudeEntries(type:json:)"
+        },
+        {
+          "endLine" : 641,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "note" : "logs conversation size and growth at each step",
+          "startLine" : 634,
+          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:)"
         }
       ]
     },

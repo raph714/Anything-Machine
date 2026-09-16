@@ -35,7 +35,7 @@ anything machine
 				a checkmark in the dot means the node was verified against the product
 				hovering the dot shows the last verification result, its evidence, and when it ran
 				hovering a node shows buttons under it to build or verify that node
-					building a node builds the nodes under it too, since they refine it
+					building a node also builds the nodes under it that still need building, since they refine it
 				problems with a node, such as a question from an agent, are shown in red under it
 					buttons under the problem verify the node again, mark it verified, or dismiss the problem
 					marking a node verified by hand records the person as the evidence
