@@ -8,6 +8,10 @@ struct NodeRow: View {
     let focusRequest: FocusRequest?
     /// Where this line's code lives, from the map.
     let code: [CodeLocation]
+    /// All node texts in the project, for [[link]] autocomplete.
+    var allNodeTexts: [String] = []
+    /// Called when the user command-clicks a [[link]]. Returns a Bool for discardable chaining.
+    var onLinkClick: ((String) -> Void)?
     let perform: (NodeAction) -> Bool
 
     @State private var isHovering = false
@@ -16,68 +20,93 @@ struct NodeRow: View {
     private static let levelColors: [Color] = [.blue, .purple, .teal, .orange, .pink, .green]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                disclosure
+        HStack(alignment: .top, spacing: 0) {
+            moveHandle
 
-                NodeTextField(
-                    text: node.text,
-                    placeholder: depth == 0 ? "What are you making?" : "Add detail",
-                    focusRequest: focusRequest,
-                    onChange: { _ = perform(.textChanged($0)) },
-                    onFocus: { _ = perform(.focused) },
-                    onCommand: { command, caret in perform(.key(command, caret: caret)) }
-                )
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    disclosure
 
-                if node.text.count > AMNode.maxLength {
-                    Text("\(node.text.count)/\(AMNode.maxLength)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.orange)
-                        .help("This line is long. Try splitting it into shorter lines indented under it.")
-                }
+                    NodeTextField(
+                        text: node.text,
+                        placeholder: depth == 0 ? "What are you making?" : "Add detail",
+                        focusRequest: focusRequest,
+                        completionItems: allNodeTexts,
+                        onChange: { _ = perform(.textChanged($0)) },
+                        onFocus: { _ = perform(.focused) },
+                        onCommand: { command, caret in perform(.key(command, caret: caret)) },
+                        onLinkClick: { linkText in
+                            _ = perform(.navigateToLinkedNode(linkText))
+                        }
+                    )
 
-                if !node.alternates.isEmpty {
-                    BranchMenu(node: node, perform: perform)
-                }
-
-                StatusDot(status: node.status, hasIssue: node.issue != nil, verification: node.verification)
-                    .draggable(node.id.uuidString)
-
-                NodeMenu(node: node, code: code, perform: perform)
-                    .opacity(isHovering || isFocused ? 1 : 0)
-            }
-
-            if let issue = node.issue {
-                Label(issue, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout)
-                    .foregroundStyle(.red)
-                    .textSelection(.enabled)
-                    .padding(.leading, 36)
-            }
-
-            if isHovering || isFocused || node.issue != nil {
-                HStack(spacing: 8) {
-                    Button("Build") { _ = perform(.build) }
-                        .help(buildCount == 1
-                            ? "Have the agent build this line"
-                            : "Have the agent build the \(buildCount) lines here that still need building")
-                    Button(node.issue == nil ? "Verify" : "Verify Again") { _ = perform(.verify) }
-                        .help("Check this line against the product")
-                    if node.issue != nil {
-                        Button("Mark as Verified") { _ = perform(.markVerified) }
-                            .help("Vouch for this line yourself, when the check was wrong")
-                        Button("Dismiss") { _ = perform(.dismissIssue) }
-                            .help("Clear this problem and leave the line as it is")
+                    if node.text.count > AMNode.maxLength {
+                        Text("\(node.text.count)/\(AMNode.maxLength)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.orange)
+                            .help("This line is long. Try splitting it into shorter lines indented under it.")
                     }
+
+                    if !node.alternates.isEmpty {
+                        BranchMenu(node: node, perform: perform)
+                    }
+
+                    StatusDot(status: node.status, hasIssue: node.issue != nil, verification: node.verification)
+
+                    NodeMenu(node: node, code: code, perform: perform)
+                        .opacity(isHovering || isFocused ? 1 : 0)
                 }
-                .controlSize(.small)
-                .padding(.leading, 36)
+
+                if let issue = node.issue {
+                    Label(issue, systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout)
+                        .foregroundStyle(.red)
+                        .textSelection(.enabled)
+                        .padding(.leading, 36)
+                }
+
+                if isHovering || isFocused || node.issue != nil {
+                    HStack(spacing: 8) {
+                        Button("Build") { _ = perform(.build) }
+                            .help(buildCount == 1
+                                ? "Have the agent build this line"
+                                : "Have the agent build the \(buildCount) lines here that still need building")
+                        Button(node.issue == nil ? "Verify" : "Verify Again") { _ = perform(.verify) }
+                            .help("Check this line against the product")
+                        Button("Add Child") { _ = perform(.addChild) }
+                            .help("Add a child line to refine this one")
+                        Button("Add Branch") { _ = perform(.addBranch) }
+                            .help("Add an alternate version of this line")
+                        if !node.alternates.isEmpty {
+                            BranchMenu(node: node, perform: perform)
+                        }
+                        Picker("Status", selection: Binding(get: { node.status }, set: { _ = perform(.setStatus($0)) })) {
+                            ForEach(NodeStatus.allCases) { status in
+                                Text(status.label).tag(status)
+                            }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                        Button("Navigate To") { _ = perform(.navigateTo) }
+                            .help("View this line as the root of the tree")
+                        Button("Expand with AI") { _ = perform(.expandWithAI) }
+                            .help("Break this line down into sub-processes using AI")
+                        if node.issue != nil {
+                            Button("Mark as Verified") { _ = perform(.markVerified) }
+                                .help("Vouch for this line yourself, when the check was wrong")
+                            Button("Dismiss") { _ = perform(.dismissIssue) }
+                                .help("Clear this problem and leave the line as it is")
+                        }
+                    }
+                    .controlSize(.small)
+                    .padding(.leading, 36)
+                }
             }
+            .padding(.leading, CGFloat(depth) * 22 + 8)
+            .padding(.trailing, 8)
+            .padding(.vertical, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.leading, CGFloat(depth) * 22 + 8)
-        .padding(.trailing, 8)
-        .padding(.vertical, 3)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(background)
         .overlay(alignment: .bottom) {
             if isDropTarget {
@@ -106,6 +135,21 @@ struct NodeRow: View {
             if isFocused {
                 Color.accentColor.opacity(0.12)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var moveHandle: some View {
+        if isHovering || isFocused {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 10))
+                .foregroundStyle(.tertiary)
+                .frame(width: 20, alignment: .center)
+                .padding(.top, 8)
+                .draggable(node.id.uuidString)
+                .help("Drag to move this line")
+        } else {
+            Color.clear.frame(width: 20)
         }
     }
 
@@ -269,7 +313,6 @@ private struct NodeMenu: View {
             }
             Divider()
             Button("Navigate to This Line") { _ = perform(.navigateTo) }
-            Button("Copy Link") { _ = perform(.copyLink) }
             Divider()
             Button("Delete Line", role: .destructive) { _ = perform(.delete) }
         } label: {

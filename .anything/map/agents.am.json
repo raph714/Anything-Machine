@@ -2,6 +2,7 @@
   "fingerprints" : {
     "Anything Machine/Agents/Agents.swift" : "14d3c551edca08c5c7ff1fb48111ebf325dd953553fc521f336e66663df50dd6",
     "Anything Machine/Agents/ShellEnvironment.swift" : "110dff9191ffeddea64bbc632a68c8a455e166fbb8ed0dc02c3cd1b372941631",
+    "Anything Machine/Build/BuildPrompt.swift" : "48516b8347e833ac870d3ea182948421dfdae48d622b0d268b472f62b05193df",
     "Anything Machine/Build/BuildSystem.swift" : "1749040fadf1287268b38efdd59b7066b56b40ce38dbcce2e05caddf4765f834",
     "Anything Machine/Model/Project.swift" : "380d949491d7237511db2023c429858197fc8dcdbaed8fe668b8174dd02e0fe9",
     "Anything Machine/Model/ProjectState.swift" : "ae352aa5163038f76922eae1ac5a0c0b593cca894675fdf3c1ab1923e88c2bb2",
@@ -111,6 +112,46 @@
         }
       ]
     },
+    "5186830b" : {
+      "builtText" : "node statuses are left out of it; a build is told which nodes aren't built yet instead",
+      "code" : [
+        {
+          "endLine" : 127,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 109,
+          "symbol" : "AnythingMachinePrompt.outlines(_:)"
+        },
+        {
+          "endLine" : 142,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 130,
+          "symbol" : "AnythingMachinePrompt.unbuilt(_:)"
+        }
+      ]
+    },
+    "6a07b2af" : {
+      "builtText" : "the instructions, the map and how projects work go in the agent's system prompt, the same for every run, so runs reuse its prompt cache",
+      "code" : [
+        {
+          "endLine" : 106,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 94,
+          "symbol" : "AnythingMachinePrompt.shared(_:)"
+        },
+        {
+          "endLine" : 706,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 699,
+          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:)"
+        },
+        {
+          "endLine" : 73,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 71,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:)"
+        }
+      ]
+    },
     "7083f3c4" : {
       "builtText" : "agents are found on the person's shell path, even when the app is opened from finder",
       "code" : [
@@ -189,6 +230,17 @@
         },
         {
           "file" : "Anything Machine/Agents/ShellEnvironment.swift"
+        }
+      ]
+    },
+    "98417210" : {
+      "builtText" : "codex has no system prompt option, so it gets the same text at the start of its prompt",
+      "code" : [
+        {
+          "endLine" : 706,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 699,
+          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:)"
         }
       ]
     },

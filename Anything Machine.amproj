@@ -179,6 +179,24 @@
             "evidence" : "runAgent() passes the prompt as stdin Data to stream(), which starts the process with no TTY; output lines are delivered via AsyncStream and appended to the log one by one as they arrive.",
             "result" : "passed"
           }
+        },
+        {
+          "id" : "6a07b2af",
+          "parent" : "4748cd41",
+          "status" : "implemented",
+          "text" : "the instructions, the map and how projects work go in the agent's system prompt, the same for every run, so runs reuse its prompt cache"
+        },
+        {
+          "id" : "5186830b",
+          "parent" : "6a07b2af",
+          "status" : "implemented",
+          "text" : "node statuses are left out of it; a build is told which nodes aren't built yet instead"
+        },
+        {
+          "id" : "98417210",
+          "parent" : "6a07b2af",
+          "status" : "implemented",
+          "text" : "codex has no system prompt option, so it gets the same text at the start of its prompt"
         }
       ]
     },
@@ -308,12 +326,19 @@
           "id" : "c1a42902",
           "parent" : "c0bf0687",
           "status" : "implemented",
-          "text" : "an edited node comes with its previous text and its code, so the agent changes that code instead of adding more",
-          "verification" : {
-            "date" : "2026-09-15T21:11:23Z",
-            "evidence" : "AnythingMachinePrompt.describe includes the node's builtText (previous text) and existing code locations from the map for each target.",
-            "result" : "passed"
-          }
+          "text" : "an edited node's old text and code are listed for deletion, and its new text is built as if the node were new"
+        },
+        {
+          "id" : "f0356690",
+          "parent" : "c1a42902",
+          "status" : "implemented",
+          "text" : "the agent deletes that old code before building, leaving only the parts other nodes still use"
+        },
+        {
+          "id" : "63c9613f",
+          "parent" : "c1a42902",
+          "status" : "implemented",
+          "text" : "the old code is never a starting point, a fallback, or a hint about what the new text means"
         },
         {
           "id" : "3cd5b652",
@@ -349,6 +374,24 @@
           }
         },
         {
+          "id" : "acb8eb3f",
+          "parent" : "5d2c8531",
+          "status" : "implemented",
+          "text" : "code no node needs is deleted, including anything a change leaves unused"
+        },
+        {
+          "id" : "5fe630b9",
+          "parent" : "acb8eb3f",
+          "status" : "implemented",
+          "text" : "no fallbacks, compatibility code, feature flags, or handling for older versions or data, unless a node asks for it"
+        },
+        {
+          "id" : "577bd6bc",
+          "parent" : "acb8eb3f",
+          "status" : "implemented",
+          "text" : "code comments never restate nodes, because the instructions are the only spec"
+        },
+        {
           "id" : "1553e864",
           "parent" : "5d2c8531",
           "status" : "implemented",
@@ -369,6 +412,24 @@
             "evidence" : "applyBuildReport() computes missing lines (targets still inProgress after the report) and calls revert() on them, setting their status back to unimplemented.",
             "result" : "passed"
           }
+        },
+        {
+          "id" : "e66eaf26",
+          "parent" : "1553e864",
+          "status" : "implemented",
+          "text" : "for each edited or removed node, the report says whether each piece of its old code was deleted, trimmed or kept, and why anything was kept"
+        },
+        {
+          "id" : "4ba62a97",
+          "parent" : "1553e864",
+          "status" : "implemented",
+          "text" : "an edited node whose old code isn't accounted for stays unimplemented with a problem, and the next build lists that code again"
+        },
+        {
+          "id" : "d646045d",
+          "parent" : "1553e864",
+          "status" : "implemented",
+          "text" : "a removed node whose old code isn't accounted for stays in the map, and the next build tries again"
         },
         {
           "id" : "1798bfea",
@@ -481,6 +542,18 @@
           }
         },
         {
+          "id" : "1ff40add",
+          "parent" : "50b71e17",
+          "status" : "implemented",
+          "text" : "the agent works out every case a node covers from its text before checking, and a node passes only when every case does"
+        },
+        {
+          "id" : "b58b61e8",
+          "parent" : "1ff40add",
+          "status" : "implemented",
+          "text" : "code comments, names and log messages are not evidence"
+        },
+        {
           "id" : "52bbee51",
           "parent" : "50b71e17",
           "status" : "implemented",
@@ -549,7 +622,7 @@
         {
           "id" : "218f75e0",
           "parent" : "7cdbee82",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "run using the latest built product in the mode indicated by the build itself."
         },
         {
@@ -724,6 +797,12 @@
           "text" : "each tool call shows what it asked for and how much came back, and each step shows how the conversation grew"
         },
         {
+          "id" : "24d43430",
+          "parent" : "190a5ba5",
+          "status" : "implemented",
+          "text" : "work done by a helper agent that the main agent started is indented, with its own step count"
+        },
+        {
           "id" : "881df12b",
           "parent" : "0cc74107",
           "status" : "implemented",
@@ -738,12 +817,7 @@
           "id" : "a91490c3",
           "parent" : "0cc74107",
           "status" : "implemented",
-          "text" : "every run's prompt, raw output and report are saved in the project's .anything\/logs folder",
-          "verification" : {
-            "date" : "2026-09-16T01:42:28Z",
-            "evidence" : "runAgent writes the prompt to {logName}-prompt.md and streams raw output to {logName}-output.jsonl in project.logsURL; performBuild() moves the build report and verifyBatch() moves the verify report into the same logs folder.",
-            "result" : "passed"
-          }
+          "text" : "every run's prompt, system prompt, raw output and report are saved in the project's .anything\/logs folder"
         }
       ]
     },
@@ -828,7 +902,7 @@
         {
           "id" : "8a29f24f",
           "parent" : "447a2a48",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "branches record who made them and when"
         },
         {
@@ -944,7 +1018,7 @@
         {
           "id" : "49b5d5bc",
           "parent" : "65df7b8b",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "display the tree to the user"
         },
         {
@@ -964,27 +1038,58 @@
           "status" : "implemented",
           "text" : "nodes at different levels have different, subtle background colors.",
           "verification" : {
-            "date" : "2026-09-16T01:44:37Z",
-            "evidence" : "NodeRow.background uses levelColors[depth % count].opacity(0.05), cycling through 6 colors at different indentation depths.",
+            "date" : "2026-09-16T18:10:52Z",
+            "evidence" : "NodeRow.background uses levelColors (blue, purple, teal, orange, pink, green) indexed by depth at 0.05 opacity, giving each level a distinct, subtle tint.",
             "result" : "passed"
           }
         },
         {
-          "id" : "6f06619a",
+          "createdAt" : "2026-09-17T05:02:04Z",
+          "createdBy" : "Raphael DeFranco",
+          "id" : "4fc1e645",
           "parent" : "02dcd8f9",
-          "status" : "unimplemented",
-          "text" : "nodes can be linked to directly, both for browsing and as a reference for agents"
+          "status" : "implemented",
+          "text" : "nodes can be linked to directly, in the same way functions are referenced in code."
+        },
+        {
+          "id" : "af6288ee",
+          "parent" : "4fc1e645",
+          "status" : "implemented",
+          "text" : "command click navigates to that node"
+        },
+        {
+          "id" : "aacf4334",
+          "parent" : "4fc1e645",
+          "status" : "implemented",
+          "text" : "the ide autocompletes nodes as well, in light gray, tab to complete"
+        },
+        {
+          "id" : "ca69ec8f",
+          "parent" : "4fc1e645",
+          "status" : "implemented",
+          "text" : "nodes that are linked show in blue text"
+        },
+        {
+          "id" : "e85fba20",
+          "parent" : "4fc1e645",
+          "status" : "implemented",
+          "text" : "nodes are linked directly, changes to their name affects their links as well."
         },
         {
           "id" : "2af13a92",
           "parent" : "49b5d5bc",
-          "status" : "unimplemented",
-          "text" : "each node can be navigated to, and used by the tree viewer as the root node."
+          "status" : "implemented",
+          "text" : "each node can be navigated to, and used by the tree viewer as the root node.",
+          "verification" : {
+            "date" : "2026-09-16T18:17:32Z",
+            "evidence" : "EditorState.rootNodeID stores the navigation target; TreeEditorView.displayRoot uses it to swap the displayed subtree; NodeActions handles .navigateTo by setting rootNodeID to the node's id; NodeMenu exposes a 'Navigate to This Line' button that fires that action.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "c18bbbd1",
           "parent" : "2af13a92",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "when not viewing the root node, there is a navigation at the top to go up a level, using the parent of the current root as the new root."
         },
         {
@@ -1100,7 +1205,7 @@
         {
           "id" : "ba74d0ce",
           "parent" : "f36b6b06",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "a checkmark in the dot means the node was verified against the product"
         },
         {
@@ -1113,18 +1218,6 @@
             "evidence" : "StatusDot.helpText builds a string with the result label, formatted date, and evidence, applied via .help(helpText). Confirm that hovering the dot shows this tooltip in the running app.",
             "result" : "passed"
           }
-        },
-        {
-          "id" : "8cca162e",
-          "parent" : "f36b6b06",
-          "status" : "unimplemented",
-          "text" : "hovering a node shows buttons under it to build or verify that node"
-        },
-        {
-          "id" : "9dd2d846",
-          "parent" : "8cca162e",
-          "status" : "unimplemented",
-          "text" : "building a node also builds the nodes under it that still need building, since they refine it"
         },
         {
           "id" : "71f5e557",
@@ -1140,14 +1233,8 @@
         {
           "id" : "b00d2604",
           "parent" : "71f5e557",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "buttons under the problem verify the node again, mark it verified, or dismiss the problem"
-        },
-        {
-          "id" : "ec19d357",
-          "parent" : "71f5e557",
-          "status" : "unimplemented",
-          "text" : "marking a node verified by hand records the person as the evidence"
         },
         {
           "id" : "006f847f",
@@ -1159,6 +1246,30 @@
             "evidence" : "In NodeRow.body the HStack places StatusDot immediately before NodeMenu (the ... button), with both on the right end of the row after the text field — the dot is on the right side of the node and adjacent to the ... button.",
             "result" : "passed"
           }
+        },
+        {
+          "id" : "8cca162e",
+          "parent" : "49b5d5bc",
+          "status" : "implemented",
+          "text" : "hovering a node shows buttons under it"
+        },
+        {
+          "id" : "9dd2d846",
+          "parent" : "8cca162e",
+          "status" : "implemented",
+          "text" : "building a node also builds the nodes under it that still need building, since they refine it"
+        },
+        {
+          "id" : "481bef68",
+          "parent" : "8cca162e",
+          "status" : "implemented",
+          "text" : "buttons under it include build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI."
+        },
+        {
+          "id" : "8126be1a",
+          "parent" : "481bef68",
+          "status" : "implemented",
+          "text" : "expand with ai uses the context of the rest of the instructions to break down a process into sub processes, maxing out at around 5 of them."
         },
         {
           "id" : "21207f2a",
@@ -1229,19 +1340,73 @@
         {
           "id" : "7488867c",
           "parent" : "9c188da9",
-          "status" : "unimplemented",
+          "status" : "implemented",
           "text" : "return adds a sibling node, splitting the text at the cursor, and never changes a node's level"
+        },
+        {
+          "id" : "811e5cf8",
+          "parent" : "7488867c",
+          "status" : "implemented",
+          "text" : "pressing return mid-text splits the current node's text at the cursor: the text before stays on the current node, the text after moves to the new sibling"
+        },
+        {
+          "id" : "ee7705f1",
+          "parent" : "7488867c",
+          "status" : "implemented",
+          "text" : "pressing return at the end of a node creates an empty sibling after it"
+        },
+        {
+          "id" : "892acf21",
+          "parent" : "7488867c",
+          "status" : "implemented",
+          "text" : "pressing return at the start of a node creates an empty sibling before it"
+        },
+        {
+          "id" : "52e29d0f",
+          "parent" : "7488867c",
+          "status" : "implemented",
+          "text" : "the new sibling is inserted at the same indentation level as the current node, never deeper or shallower"
         },
         {
           "id" : "88640660",
           "parent" : "9c188da9",
           "status" : "implemented",
-          "text" : "tab and shift-tab indent and outdent a node",
+          "text" : "tab and delete indent and outdent a node"
+        },
+        {
+          "id" : "0b4b0348",
+          "parent" : "88640660",
+          "status" : "implemented",
+          "text" : "when outdenting a node, if it would reach the same level as it's parent, it appends to the parent instead of outdenting again."
+        },
+        {
+          "id" : "b90a27e0",
+          "parent" : "0b4b0348",
+          "status" : "implemented",
+          "text" : "nodes should never be able to outdent to the same level as their parent.",
           "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "insertTab dispatches .indent → EditorState.indent; insertBacktab dispatches .outdent → EditorState.outdent.",
+            "date" : "2026-09-17T16:35:35Z",
+            "evidence" : "When depth == 1, the outdent case merges the node into its parent instead of outdenting, preventing it from ever reaching the same level as its parent.",
             "result" : "passed"
           }
+        },
+        {
+          "id" : "f912c9fb",
+          "parent" : "b90a27e0",
+          "status" : "implemented",
+          "text" : "for example, a node at depth 3 should merge with it's parent at depth 2."
+        },
+        {
+          "id" : "8d022209",
+          "parent" : "0b4b0348",
+          "status" : "implemented",
+          "text" : "if the node has children, those children become children of the parent when the node merges."
+        },
+        {
+          "id" : "10868250",
+          "parent" : "0b4b0348",
+          "status" : "implemented",
+          "text" : "if a node has branches, a warning appears instad of performing the action so that the user can prune to the desired branch before further editing"
         },
         {
           "id" : "6559a963",
@@ -1253,12 +1418,6 @@
             "evidence" : "moveUp\/moveDown selectors dispatch .focusPrevious\/.focusNext, which call editor.focus on the adjacent visible row.",
             "result" : "passed"
           }
-        },
-        {
-          "id" : "0b4b0348",
-          "parent" : "9c188da9",
-          "status" : "unimplemented",
-          "text" : "delete at the start of a node outdents it, or joins it to the node above once it's at the top level"
         },
         {
           "id" : "c90ed4c5",
@@ -1415,6 +1574,12 @@
           }
         },
         {
+          "id" : "1d8cd17d",
+          "parent" : "28969619",
+          "status" : "implemented",
+          "text" : "nodes added by 'expand with ai' can also be undone"
+        },
+        {
           "id" : "35f79ab4",
           "parent" : "21207f2a",
           "status" : "implemented",
@@ -1437,6 +1602,18 @@
           }
         },
         {
+          "id" : "80bad733",
+          "parent" : "21207f2a",
+          "status" : "implemented",
+          "text" : "allow nodes to drag and drop"
+        },
+        {
+          "id" : "0743602c",
+          "parent" : "80bad733",
+          "status" : "implemented",
+          "text" : "when hovered or selected, a node shows a move handle on the left side of the row."
+        },
+        {
           "id" : "358ac385",
           "parent" : "65df7b8b",
           "status" : "implemented",
@@ -1451,12 +1628,7 @@
           "id" : "8f7ee1a4",
           "parent" : "358ac385",
           "status" : "implemented",
-          "text" : "the implementation status of nodes is updated from the agents' reports",
-          "verification" : {
-            "date" : "2026-09-16T01:49:31Z",
-            "evidence" : "applyBuildReport sets node.status to .unimplemented (with issue text) for failed lines, and keeps built lines in-progress pending verification; verifyBatch then sets node.status = .implemented and node.verification from the verify report, and node.status = .unimplemented with an issue message for failed ones.",
-            "result" : "passed"
-          }
+          "text" : "the implementation status of nodes is updated from the agents' reports"
         }
       ]
     },
@@ -1878,6 +2050,12 @@
             "evidence" : "performImport() runs the agent with ImportPrompt in the project's root folder (where .am files go), with access to the product folder, so the agent reads the product and writes instruction files next to the project file.",
             "result" : "passed"
           }
+        },
+        {
+          "id" : "ed4ca76a",
+          "parent" : "6114b84c",
+          "status" : "implemented",
+          "text" : "the agent reads whole files, several at a time, and can't hand the reading to a helper agent that skims them"
         },
         {
           "id" : "f430cdfd",

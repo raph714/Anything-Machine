@@ -7,6 +7,7 @@ struct RunLog: Identifiable, Equatable {
         case verify
         case check
         case importing
+        case expand
         case unknown
 
         var label: String {
@@ -15,6 +16,7 @@ struct RunLog: Identifiable, Equatable {
             case .verify: "Verify"
             case .check: "Check"
             case .importing: "Import"
+            case .expand: "Expand"
             case .unknown: "Run"
             }
         }
@@ -174,6 +176,7 @@ enum UsageReport {
         case "verify": .verify
         case "check": .check
         case "import": .importing
+        case "expand": .expand
         default: .unknown
         }
     }

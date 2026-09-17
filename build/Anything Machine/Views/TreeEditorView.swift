@@ -43,6 +43,14 @@ struct TreeEditorView: View {
         .onChange(of: file.id) { project.editor.rootNodeID = nil }
     }
 
+    private var allNodeTexts: [String] {
+        var texts: [String] = []
+        for f in project.files {
+            f.root.forEach { node in if !node.text.isEmpty { texts.append(node.text) } }
+        }
+        return texts
+    }
+
     private func lines(_ rows: [VisibleRow]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -53,7 +61,8 @@ struct TreeEditorView: View {
                             depth: row.depth,
                             isFocused: project.editor.focusedNodeID == row.node.id,
                             focusRequest: project.editor.focusRequest?.nodeID == row.node.id ? project.editor.focusRequest : nil,
-                            code: project.map.entry(for: row.node.lineID, in: file.relativePath)?.code ?? []
+                            code: project.map.entry(for: row.node.lineID, in: file.relativePath)?.code ?? [],
+                            allNodeTexts: allNodeTexts
                         ) { action in
                             project.perform(action, on: row.node, in: file)
                         }

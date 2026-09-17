@@ -505,6 +505,27 @@
         }
       ]
     },
+    "ed4ca76a" : {
+      "builtText" : "the agent reads whole files, several at a time, and can't hand the reading to a helper agent that skims them",
+      "code" : [
+        {
+          "endLine" : 548,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 525,
+          "symbol" : "BuildSystem.performImport()"
+        },
+        {
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 95,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:)"
+        },
+        {
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 472,
+          "symbol" : "ImportPrompt.make(project:)"
+        }
+      ]
+    },
     "f18d4be0" : {
       "builtText" : "recent projects remember up to 10 project files, and each can be opened or removed from the list",
       "code" : [

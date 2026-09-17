@@ -64,8 +64,13 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
 
     /// Arguments for a non-interactive run. The prompt is sent on stdin.
     /// `additionalDirectories` are folders outside the working directory the agent may also use.
-    func arguments(workingDirectory: URL, additionalDirectories: [URL], access: AgentAccess, effort: AgentEffort = .standard) -> [String] {
+    /// Without `allowsHelpers`, Claude Code can't hand work to a helper agent, which skims files on a smaller model.
+    /// `systemPromptFile` is appended to Claude Code's system prompt. Codex has no equivalent, so its caller puts that text in the prompt.
+    func arguments(workingDirectory: URL, additionalDirectories: [URL], access: AgentAccess, effort: AgentEffort = .standard, allowsHelpers: Bool = true, systemPromptFile: URL? = nil) -> [String] {
         var extraDirectories = additionalDirectories.flatMap { ["--add-dir", $0.path] }
+        if let systemPromptFile, self == .claudeCode {
+            extraDirectories += ["--append-system-prompt-file", systemPromptFile.path]
+        }
         if effort == .low {
             // Less reasoning per step. Reviews and checks don't need the depth a build does.
             extraDirectories += self == .claudeCode ? ["--effort", "low"] : ["-c", "model_reasoning_effort=low"]
@@ -85,6 +90,9 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
                 ]
             case .edit(let canRunCommands):
                 let tools = canRunCommands ? "Read Write Edit Glob Grep Bash" : "Read Write Edit Glob Grep"
+                // Allowed tools only skip the permission prompt; a tool has to be disallowed to keep it out of the session.
+                // The helper tool is named Agent in tool calls and Task in the session's tool list.
+                let blocked = allowsHelpers ? [] : ["--disallowedTools", "Agent Task"]
                 return [
                     "-p",
                     "--output-format", "stream-json",
@@ -92,7 +100,7 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
                     "--permission-mode", "acceptEdits",
                 ] + extraDirectories + [
                     "--allowedTools", tools,
-                ]
+                ] + blocked
             }
         case .codex:
             return [

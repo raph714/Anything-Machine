@@ -103,13 +103,6 @@ struct ProjectView: View {
             }
         }
         .onDisappear { project.save() }
-        .onReceive(NotificationCenter.default.publisher(for: .openNodeLink)) { notification in
-            guard let lineID = notification.object as? String,
-                  let line = project.locate(lineID: lineID) else { return }
-            project.selectedURL = line.file.url
-            project.editor.rootNodeID = nil
-            project.editor.focus(line.node)
-        }
     }
 
     @ToolbarContentBuilder

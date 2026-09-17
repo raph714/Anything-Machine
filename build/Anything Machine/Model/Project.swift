@@ -517,6 +517,16 @@ final class Project {
 
     // MARK: Lookup
 
+    /// Finds the first line whose text exactly matches `text`, across all files.
+    func locate(nodeWithText text: String) -> InstructionLine? {
+        for file in files {
+            if let node = file.activeNodes.first(where: { $0.text == text }) {
+                return (file, node)
+            }
+        }
+        return nil
+    }
+
     /// Finds a line on a primary branch by its permanent ID.
     func locate(lineID: String) -> InstructionLine? {
         for file in files {

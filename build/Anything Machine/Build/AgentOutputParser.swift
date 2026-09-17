@@ -16,6 +16,8 @@ struct LogEntry: Identifiable {
     let date = Date()
     let kind: Kind
     let text: String
+    /// True when a helper agent, started by the main agent, did this rather than the main agent itself.
+    let fromHelper: Bool
 }
 
 /// Tokens an agent reported for one model response.
@@ -27,6 +29,8 @@ struct AgentUsage: Equatable {
     /// Input read back from the prompt cache.
     var cachedInputTokens: Int
     var outputTokens: Int
+    /// The tool call that started the helper agent this response came from, or nil for the main agent.
+    var helperID: String?
     /// True for a run's closing report, whose numbers are the totals for the whole run rather than one response.
     var isRunTotal = false
 }
@@ -61,7 +65,8 @@ struct AgentOutputParser {
                 messageID: message["id"] as? String,
                 inputTokens: (usage["input_tokens"] as? Int ?? 0) + (usage["cache_creation_input_tokens"] as? Int ?? 0),
                 cachedInputTokens: usage["cache_read_input_tokens"] as? Int ?? 0,
-                outputTokens: usage["output_tokens"] as? Int ?? 0
+                outputTokens: usage["output_tokens"] as? Int ?? 0,
+                helperID: json["parent_tool_use_id"] as? String
             )
         case .codex:
             guard type == "turn.completed", let usage = json["usage"] as? [String: Any] else { return nil }
@@ -73,6 +78,16 @@ struct AgentOutputParser {
                 outputTokens: (usage["output_tokens"] as? Int ?? 0) + (usage["reasoning_output_tokens"] as? Int ?? 0)
             )
         }
+    }
+
+    /// The tool call that started the helper agent an output line came from, or nil when the main agent sent it.
+    /// Claude Code streams its helper agents' events alongside the main agent's and tags them with that call's ID.
+    func helperID(for line: String) -> String? {
+        guard kind == .claudeCode,
+              let data = line.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return json["parent_tool_use_id"] as? String
     }
 
     func entries(for line: String, channel: OutputChannel) -> [(LogEntry.Kind, String)] {

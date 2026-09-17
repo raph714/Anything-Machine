@@ -36,5 +36,6 @@ projects
 		import folder picks the folder that holds an existing product and makes it the project's build folder
 		the current instructions move to the trash after the person confirms, and the map is cleared
 		an agent reads the product and writes instruction files describing it, next to the project file
+			the agent reads whole files, several at a time, and can't hand the reading to a helper agent that skims them
 		import never changes the product's files, and imported nodes start as implemented
 		if an import fails or is stopped, it can be tried again from the product menu

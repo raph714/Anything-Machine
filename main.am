@@ -19,7 +19,11 @@ anything machine
 		display the tree to the user
 			each node displays its direct children (when visible) indented one level, just like this document
 				nodes at different levels have different, subtle background colors.
-				nodes can be linked to directly, both for browsing and as a reference for agents
+				nodes can be linked to directly, in the same way functions are referenced in code.
+					command click navigates to that node
+					the ide autocompletes nodes as well, in light gray, tab to complete
+					nodes that are linked show in blue text
+					nodes are linked directly, changes to their name affects their links as well.
 			each node can be navigated to, and used by the tree viewer as the root node.
 				when not viewing the root node, there is a navigation at the top to go up a level, using the parent of the current root as the new root.
 			the tree allows branching and pruning.
@@ -34,12 +38,13 @@ anything machine
 				valid status are unimplemented, in progress, and implemented.
 				a checkmark in the dot means the node was verified against the product
 				hovering the dot shows the last verification result, its evidence, and when it ran
-				hovering a node shows buttons under it to build or verify that node
-					building a node also builds the nodes under it that still need building, since they refine it
 				problems with a node, such as a question from an agent, are shown in red under it
 					buttons under the problem verify the node again, mark it verified, or dismiss the problem
-					marking a node verified by hand records the person as the evidence
 				the colored dot is shown on the right side of the node next to the ... button
+			hovering a node shows buttons under it
+				building a node also builds the nodes under it that still need building, since they refine it
+				buttons under it include build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI.
+					expand with ai uses the context of the rest of the instructions to break down a process into sub processes, maxing out at around 5 of them.
 		allow the user to modify the tree
 			allow add, remove and edit nodes at any point in the tree
 				edited nodes are marked unimplemented
@@ -47,9 +52,17 @@ anything machine
 				allow the user to change a node's status from its menu
 			allow editing the tree from the keyboard
 				return adds a sibling node, splitting the text at the cursor, and never changes a node's level
-				tab and shift-tab indent and outdent a node
+					pressing return mid-text splits the current node's text at the cursor: the text before stays on the current node, the text after moves to the new sibling
+					pressing return at the end of a node creates an empty sibling after it
+					pressing return at the start of a node creates an empty sibling before it
+					the new sibling is inserted at the same indentation level as the current node, never deeper or shallower
+				tab and delete indent and outdent a node
+					when outdenting a node, if it would reach the same level as it's parent, it appends to the parent instead of outdenting again.
+						nodes should never be able to outdent to the same level as their parent.
+							for example, a node at depth 3 should merge with it's parent at depth 2.
+						if the node has children, those children become children of the parent when the node merges.
+						if a node has branches, a warning appears instad of performing the action so that the user can prune to the desired branch before further editing
 				the up and down arrows move between nodes
-				delete at the start of a node outdents it, or joins it to the node above once it's at the top level
 			allow drag and drop nodes in the tree
 			allow show/hide children of nodes
 				a control on each node to open and close the next layer
@@ -64,7 +77,10 @@ anything machine
 			undo and redo cover every change to the tree: typing, adding, removing, moving, indenting, branching and status changes
 				a burst of typing in one node is a single undo step
 				undoing a node back to text its code wasn't built for marks it unimplemented
+				nodes added by 'expand with ai' can also be undone
 			changes made to instruction files outside the app show up in the app
 				if the app has unsaved changes to that file, ask which version to keep
+			allow nodes to drag and drop
+				when hovered or selected, a node shows a move handle on the left side of the row.
 		agents turn the tree into the product, as described in `building`
 			the implementation status of nodes is updated from the agents' reports

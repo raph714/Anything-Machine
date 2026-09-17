@@ -6,7 +6,6 @@ enum EditorKeyCommand {
     case outdent
     case focusPrevious
     case focusNext
-    case deleteEmpty
     case mergeWithPrevious
     case escape
 }
@@ -38,8 +37,10 @@ enum NodeAction {
     case openCode(CodeLocation)
     /// Uses this node as the root of the tree view, showing only its subtree.
     case navigateTo
-    /// Copies a direct link to this node to the clipboard.
-    case copyLink
+    /// Asks the AI to break this node down into child sub-processes.
+    case expandWithAI
+    /// Navigates to the node whose text matches the given link text, across all files.
+    case navigateToLinkedNode(String)
 }
 
 extension Project {
@@ -77,7 +78,6 @@ extension Project {
             case .newLine: ("New Line", false)
             case .indent: ("Indent", false)
             case .outdent: ("Outdent", false)
-            case .deleteEmpty: ("Delete Line", false)
             case .mergeWithPrevious: ("Join Lines", false)
             case .focusPrevious, .focusNext, .escape: nil
             }
@@ -91,7 +91,7 @@ extension Project {
         case .delete: ("Delete Line", false)
         case .markVerified: ("Mark as Verified", true)
         case .dismissIssue: ("Dismiss Problem", true)
-        case .focused, .toggleExpanded, .expandAll, .build, .verify, .openCode, .navigateTo, .copyLink: nil
+        case .focused, .toggleExpanded, .expandAll, .build, .verify, .openCode, .navigateTo, .expandWithAI, .navigateToLinkedNode: nil
         }
     }
 
@@ -101,7 +101,20 @@ extension Project {
         switch action {
         case .textChanged(let text):
             guard node.text != text else { return true }
+            let oldText = node.text
             node.text = text
+            // Keep [[references]] pointing at this node when its text changes.
+            if !oldText.isEmpty, !text.isEmpty {
+                let oldRef = "[[\(oldText)]]"
+                let newRef = "[[\(text)]]"
+                for file in files {
+                    file.root.forEach { other in
+                        if other !== node, other.text.contains(oldRef) {
+                            other.text = other.text.replacingOccurrences(of: oldRef, with: newRef)
+                        }
+                    }
+                }
+            }
         case .focused:
             editor.focusedNodeID = node.id
             return true
@@ -161,7 +174,7 @@ extension Project {
         case .markVerified:
             node.status = .implemented
             node.issue = nil
-            node.verification = Verification(result: .passed, evidence: "Confirmed by \(NSFullUserName()).", date: Date())
+            node.verification = Verification(result: .passed, evidence: "Manually verified.", date: Date())
         case .dismissIssue:
             guard node.issue != nil else { return false }
             node.issue = nil
@@ -171,10 +184,15 @@ extension Project {
         case .navigateTo:
             editor.rootNodeID = node.id
             return true
-        case .copyLink:
-            let link = "anythingmachine://node/\(node.lineID)"
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(link, forType: .string)
+        case .navigateToLinkedNode(let linkText):
+            guard let line = locate(nodeWithText: linkText) else { return false }
+            selectedURL = line.file.url
+            editor.rootNodeID = nil
+            editor.focus(line.node)
+            return true
+        case .expandWithAI:
+            guard !build.isBusy, !node.text.isEmpty else { return false }
+            build.expandWithAI((file: file, node: node))
             return true
         }
 
@@ -193,8 +211,25 @@ extension Project {
             EditorState.indent(node)
             editor.focus(node, caret: .offset(caret))
         case .outdent:
-            EditorState.outdent(node)
-            editor.focus(node, caret: .offset(caret))
+            guard let parent = node.parent, !parent.isRoot else { return true }
+            // Outdenting always reaches the same level as the parent — merge into parent instead.
+            if !node.alternates.isEmpty {
+                let alert = NSAlert()
+                alert.messageText = "Prune branches first"
+                alert.informativeText = "This node has branches. Prune to one branch before merging it into the parent."
+                alert.runModal()
+                return true
+            }
+            let tail = node.text
+            let joinOffset = parent.text.count
+            let separator = parent.text.isEmpty ? "" : " "
+            let childrenToReparent = node.children
+            node.removeFromParent()
+            parent.text += separator + tail
+            for child in childrenToReparent {
+                parent.addChild(child)
+            }
+            editor.focus(parent, caret: .offset(joinOffset + separator.count))
         case .focusPrevious:
             if let index, index > 0 {
                 editor.focus(rows[index - 1].node, caret: .offset(caret))
@@ -205,17 +240,6 @@ extension Project {
                 editor.focus(rows[index + 1].node, caret: .offset(caret))
             }
             return true
-        case .deleteEmpty:
-            // Delete at the start of an indented line outdents it, the way a text editor does.
-            if node.depth > 0 {
-                EditorState.outdent(node)
-                editor.focus(node, caret: .start)
-                break
-            }
-            guard node.children.isEmpty, node.alternates.isEmpty else { return false }
-            if let next = EditorState.delete(node, rows: rows) {
-                editor.focus(next)
-            }
         case .mergeWithPrevious:
             if node.depth > 0 {
                 EditorState.outdent(node)

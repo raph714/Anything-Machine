@@ -7,11 +7,28 @@ struct ReportedLine: Decodable {
     var issue: String?
     var evidence: String?
     var code: [CodeLocation]?
+    /// For a rewritten or removed line, what the build did with each piece of its old code.
+    var oldCode: [OldCodeOutcome]?
     /// Older reports listed whole files instead of code locations.
     var files: [String]?
 
     var locations: [CodeLocation]? {
         code ?? files.map { $0.map { CodeLocation(file: $0) } }
+    }
+}
+
+/// What a build did with one piece of a rewritten or removed line's old code.
+struct OldCodeOutcome: Decodable {
+    var file: String
+    var symbol: String?
+    /// `deleted`, `trimmed` (the location stays for other lines, but the old line's part is gone) or `kept`.
+    var result: String
+    /// Why code was kept: the line that still needs it.
+    var reason: String?
+
+    /// Whether this outcome is about `location`. A missing symbol on either side means the whole file.
+    func covers(_ location: CodeLocation) -> Bool {
+        file == location.file && (symbol == nil || location.symbol == nil || symbol == location.symbol)
     }
 }
 
@@ -43,6 +60,21 @@ struct AgentReport: Decodable {
     }
 }
 
+/// An agent's response to an expand-with-AI request: texts for the new child nodes.
+struct ExpandReport {
+    var children: [String]
+
+    static func parse(message: String) -> ExpandReport? {
+        guard let start = message.firstIndex(of: "{"),
+              let end = message.lastIndex(of: "}"),
+              start < end
+        else { return nil }
+        struct Raw: Decodable { var children: [String] }
+        guard let raw = try? JSONDecoder().decode(Raw.self, from: Data(message[start...end].utf8)) else { return nil }
+        return ExpandReport(children: Array(raw.children.filter { !$0.isEmpty }.prefix(5)))
+    }
+}
+
 /// Pieces shared by every prompt.
 enum AnythingMachinePrompt {
     static let howProjectsWork = """
@@ -55,13 +87,30 @@ enum AnythingMachinePrompt {
     Every line has a permanent ID. Editing a line keeps its ID, and a new line gets a new one.
     """
 
-    /// Every instruction file, each line shown as `[id status] text`.
-    static func outlines(_ project: Project, only paths: Set<String>? = nil) -> String {
-        let files = project.files.filter { paths?.contains($0.relativePath) ?? true }.map { file in
+    /// Context every agent run on a project shares: how projects work, the whole instruction tree and the map.
+    /// It goes in the system prompt, which the agent's prompt cache keeps across runs, so back-to-back runs read it
+    /// from the cache instead of paying to send it again. Anything that differs between runs, like line statuses or
+    /// which lines a run is about, belongs in the run's own prompt, or runs stop sharing the cache.
+    static func shared(_ project: Project) -> String {
+        """
+        You work on "\(project.name)", an Anything Machine project.
+
+        \(howProjectsWork)
+
+        \(workEfficiently)
+
+        \(map(project))
+
+        \(outlines(project))
+        """
+    }
+
+    /// Every instruction file, each line shown as `[id] text`. Statuses change with every build, so they're left out.
+    static func outlines(_ project: Project) -> String {
+        let files = project.files.map { file in
             var lines: [String] = []
             func walk(_ node: AMNode, level: Int) {
-                let status = node.status == .implemented ? "implemented" : "unimplemented"
-                lines.append(String(repeating: "\t", count: level) + "[\(node.lineID) \(status)] \(node.text)")
+                lines.append(String(repeating: "\t", count: level) + "[\(node.lineID)] \(node.text)")
                 for child in node.children { walk(child, level: level + 1) }
             }
             for child in file.root.children { walk(child, level: 0) }
@@ -71,9 +120,24 @@ enum AnythingMachinePrompt {
         return """
         ## The instructions
 
-        Every line is shown as `[id status] text`, indented with tabs.
+        Every line is shown as `[id] text`, indented with tabs.
 
         \(files.joined(separator: "\n\n"))
+        """
+    }
+
+    /// The IDs of lines that haven't been built, in the order they appear.
+    static func unbuilt(_ project: Project) -> String {
+        var ids: [String] = []
+        for file in project.files {
+            file.root.forEach { node in
+                if !node.isRoot, node.status != .implemented { ids.append("`\(node.lineID)`") }
+            }
+        }
+        return """
+        ## Lines not built yet
+
+        \(ids.isEmpty ? "None." : ids.joined(separator: ", "))
         """
     }
 
@@ -100,14 +164,16 @@ enum AnythingMachinePrompt {
     - When you need several files, read them together in one step instead of one after another.
     - Never read the same file twice; you already have it.
     - Make all the edits to one file in a single step.
-    - Keep your reasoning brief: decide, then move on.
     """
 
-    /// Points a focused run at the code the map already knows about.
+    /// Points a focused run at the code the map already knows about. A rewritten line's old code isn't a place to start:
+    /// it's listed for deletion instead.
     static func startHere(_ lines: [InstructionLine], project: Project) -> String {
         let located = lines.flatMap { line -> [String] in
-            let entry = project.map.entry(for: line.node.lineID, in: line.file.relativePath)
-            return (entry?.code ?? []).map(\.summary)
+            guard let entry = project.map.entry(for: line.node.lineID, in: line.file.relativePath),
+                  entry.builtText == line.node.text
+            else { return [] }
+            return entry.code.map(\.summary)
         }
         guard !located.isEmpty else {
             return """
@@ -145,9 +211,11 @@ enum AnythingMachinePrompt {
 }
 
 enum BuildPrompt {
-    /// `focused` is a build of particular lines rather than everything that changed. It gets a smaller prompt:
-    /// only the instruction files those lines live in, and the code the map already points at.
-    static func make(project: Project, targets: [InstructionLine], removed: [RemovedLine], focused: Bool = false) -> String {
+    /// `focused` is a build of particular lines rather than everything that changed. It also points at the code
+    /// the map already knows about. The instructions and the map come from `AnythingMachinePrompt.shared`.
+    /// `replaced` are targets whose text changed since their code was built. Their old code is listed for deletion
+    /// with the removed lines, and their new text is built as if the line were new, so the old code can't shape it.
+    static func make(project: Project, targets: [InstructionLine], removed: [RemovedLine], replaced: [RemovedLine], focused: Bool = false) -> String {
         let workspace = project.buildIsProjectFolder
             ? """
             Your current working directory is the project folder, and the code already in it is the product. The instruction files and the project file `\(project.fileURL.lastPathComponent)` live alongside the code. Change the code in place. Never modify, move or delete the `.am` files, the project file, or the `.anything` folder, apart from the files this prompt asks you to write.
@@ -156,38 +224,47 @@ enum BuildPrompt {
             Your current working directory is the build folder, which holds the product. Write all code there, and nowhere else. Never modify the project's `.am` instruction files.
             """
 
-        let whatToBuild: String
-        if targets.isEmpty && removed.isEmpty {
-            whatToBuild = "No lines changed, but the launcher at `\(project.runScriptURL.path)` is missing. Only write the launcher."
-        } else if targets.isEmpty {
-            whatToBuild = "No lines were added or changed. Only remove the code for the removed lines below."
-        } else {
-            whatToBuild = """
-            These lines are new or changed since the last build:
+        let oldLines = removed.map { ($0, "removed") } + replaced.map { ($0, "rewritten") }
+        let deleteSection = oldLines.isEmpty ? "" : """
+        ## Delete old code first
 
-            \(targets.map { AnythingMachinePrompt.describe($0, project: project) }.joined(separator: "\n"))
+        Before you build anything, delete the code below. Each entry is a line that was removed from the instructions or rewritten, with its old text and the code that implemented it. None of it is a fallback or a starting point: don't keep it, don't copy from it, and don't read it for hints about what a rewritten line means. A rewritten line is built again from its new text alone.
 
-            Implement them. When a line changed, update or remove the code it already has so the product matches the new text, instead of adding new code next to the old behavior. Lines marked `implemented` were built before. Treat them as context, and change their code only when the new lines require it.
-            """
-        }
+        Some locations also hold code for lines that still exist. Delete only what implements the old text, and leave the rest.
 
-        let removedSection = removed.isEmpty ? "" : """
-
-        ## Lines that were removed
-
-        These lines were deleted from the instructions or replaced by another branch. Remove the code they owned, unless a line that still exists relies on it, and report each one with the result `removed`.
-
-        \(removed.map { line in
-            let code = line.entry.code.isEmpty ? "no code mapped" : line.entry.code.map(\.summary).joined(separator: "; ")
-            return "- `\(line.lineID)` (in \(line.instructionPath)) \(line.entry.builtText)\n  - Its code: \(code)"
+        \(oldLines.map { line, change in
+            let code = line.entry.code.map { "  - \($0.summary)" }.joined(separator: "\n")
+            return "- `\(line.lineID)` \(change), in \(line.instructionPath). It said: \(line.entry.builtText)\n" + code
         }.joined(separator: "\n"))
 
         """
 
+        let whatToBuild: String
+        if targets.isEmpty && removed.isEmpty {
+            whatToBuild = "No lines changed, but the launcher at `\(project.runScriptURL.path)` is missing. Only write the launcher."
+        } else if targets.isEmpty {
+            whatToBuild = "No lines were added or changed. Only delete the old code listed above."
+        } else {
+            let list = targets.map { line -> String in
+                var text = "- `\(line.node.lineID)` \(line.node.text)"
+                // Only code built for this exact text is worth pointing at.
+                if let entry = project.map.entry(for: line.node.lineID, in: line.file.relativePath),
+                   entry.builtText == line.node.text, !entry.code.isEmpty {
+                    text += "\n  - Its code: " + entry.code.map(\.summary).joined(separator: "; ")
+                }
+                return text
+            }
+            whatToBuild = """
+            Build these lines from their text:
+
+            \(list.joined(separator: "\n"))
+
+            A line that was rewritten is built as if it were new. Work out everything its text covers, every case and not just the first one that comes to mind, and implement all of it. Lines that aren't listed here are already built. Change their code only when these lines require it.
+            """
+        }
+
         return """
         You are the build system for "\(project.name)", an Anything Machine project.
-
-        \(AnythingMachinePrompt.howProjectsWork)
 
         ## Your workspace
 
@@ -196,19 +273,23 @@ enum BuildPrompt {
         Everything the product saves or runs on this computer belongs inside your working directory too: data files, settings, caches, databases and virtual environments. Don't write to the user's home folder or anywhere else.
 
         - Choose whatever languages, frameworks and structure best satisfy the instructions, unless the instructions say otherwise.
-        - The folder may already contain code from earlier builds. Change it incrementally and keep what still matches the instructions.
+        - The folder may already contain code from earlier builds.
 
-        \(AnythingMachinePrompt.workEfficiently)
+        ## Only what the instructions say
 
-        \(AnythingMachinePrompt.outlines(project, only: focused ? Set(targets.map(\.file.relativePath)) : nil))
+        The instructions are the product's only history. Nothing exists outside them: no earlier releases, users or saved data to stay compatible with.
 
-        \(AnythingMachinePrompt.map(project))
+        - Delete code that no line needs, including cases, functions, settings and files your changes leave unused. Unused code is never harmless.
+        - Don't add fallbacks, compatibility code, feature flags, or handling for data from earlier versions, unless a line asks for it.
+        - Don't write comments that repeat or paraphrase instruction lines. The instructions are the spec, and a comment that restates one gets mistaken for it.
 
+        \(AnythingMachinePrompt.unbuilt(project))
+
+        \(deleteSection)
         ## What to build now
 
         \(whatToBuild)
         \(focused ? "\n" + AnythingMachinePrompt.startHere(targets, project: project) + "\n" : "")
-        \(removedSection)
         ## Unclear or conflicting lines
 
         If a line is too vague to implement, or it conflicts with another line, don't guess. Report an issue for it with one short, specific question the author can answer by editing the instructions.
@@ -217,7 +298,7 @@ enum BuildPrompt {
 
         Create or update the executable launcher script at `\(project.runScriptURL.path)`. It lives outside the product on purpose, so don't put a copy in the product. The author's Build and Run button runs it with your working directory as its current directory, without a terminal, and shows what it prints in a read-only log.
 
-        The launcher must start the product in a way that satisfies all nodes in the project. Read the full instruction tree to understand what the product is and how it should run, then choose a launch method that fulfills every node. For example, a command-line program opens in a Terminal window where the person can use it, a Mac app launches as an app, and a website starts its server and opens in the browser. These are only examples. Let the project's own nodes determine what the launcher does.
+        The launcher must run the latest built product. The mode it uses — opening a Terminal for a command-line program, launching the .app for a Mac app, starting the server and opening the browser for a website — is determined by what the project builds. Read the full instruction tree to understand what the product is, then write a launcher that finds the most recently built output and runs it in the right mode for that kind of product.
 
         ## Done means it works
 
@@ -232,8 +313,14 @@ enum BuildPrompt {
           "summary": "One or two sentences about what changed.",
           "nodes": [
             { "id": "a1b2c3d4", "result": "implemented", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()", "startLine": 12, "endLine": 40 }] },
+            { "id": "b2c3d4e5", "result": "implemented", "code": [{ "file": "Sources/Editor.swift", "symbol": "Editor.joinLine()" }], "oldCode": [
+              { "file": "Sources/Editor.swift", "symbol": "Editor.handleKey(_:)", "result": "trimmed" },
+              { "file": "Sources/Outdent.swift", "result": "deleted" }
+            ] },
             { "id": "e5f6a7b8", "result": "issue", "issue": "Short question for the author." },
-            { "id": "c9d0e1f2", "result": "removed" }
+            { "id": "c9d0e1f2", "result": "removed", "oldCode": [
+              { "file": "Sources/Theme.swift", "symbol": "Theme.accent", "result": "kept", "reason": "`d4e5f6a7` still uses it." }
+            ] }
           ]
         }
         ```
@@ -241,6 +328,8 @@ enum BuildPrompt {
         \(AnythingMachinePrompt.codeFormat)
 
         Include one entry for every line under "What to build now" and every removed line. For each implemented line, list all of its code as it is now; that replaces what the map had. You may also include other implemented lines whose code you moved or changed, with their new locations.
+
+        Every line under "Delete old code first" also lists, in `oldCode`, what happened to each of its old locations, with the same `file` and `symbol`: `deleted` when it's gone, `trimmed` when the location stays for other lines but the old line's part is gone, or `kept` with a `reason` naming the line that still needs it. Any location you leave out shows the author a problem on that line.
         """
     }
 }
@@ -250,8 +339,6 @@ enum CheckPrompt {
     static func make(project: Project, targets: [InstructionLine]) -> String {
         """
         You are checking the instructions of "\(project.name)", an Anything Machine project, before anything is built.
-
-        \(AnythingMachinePrompt.howProjectsWork)
 
         ## Your task
 
@@ -264,12 +351,6 @@ enum CheckPrompt {
         - can't be built as written
 
         Lines that are clear enough to build are `ok`. Don't report style preferences. Most lines can be checked from the instructions alone, so only read the product when a line depends on it.
-
-        \(AnythingMachinePrompt.workEfficiently)
-
-        \(AnythingMachinePrompt.outlines(project))
-
-        \(AnythingMachinePrompt.map(project))
 
         ## Lines to check
 
@@ -332,8 +413,6 @@ enum VerifyPrompt {
         return """
         You are verifying "\(project.name)", an Anything Machine project: proving whether the product really does what its instructions say.
 
-        \(AnythingMachinePrompt.howProjectsWork)
-
         ## Your workspace
 
         Your current working directory is the build folder, which holds the product. Don't create, change or delete any product file. Put any scratch files you need in `\(project.verifyScratchURL.path)`. If it exists, the launcher at `\(project.runScriptURL.path)` starts the product.
@@ -342,13 +421,9 @@ enum VerifyPrompt {
 
         \(evidence)
 
+        Work from each line's text, not from its code. Before you look at the product, work out every case the line covers, not just the first one that comes to mind. For a rule about nested lines, that means lines at several depths, not only the top. Then check each case. A line passes only when every case does. Comments, names and log messages in the code aren't evidence: a comment saying the code does what the line says proves nothing.
+
         \(lines.map { AnythingMachinePrompt.describe($0, project: project) }.joined(separator: "\n"))
-
-        \(AnythingMachinePrompt.workEfficiently)
-
-        \(AnythingMachinePrompt.outlines(project, only: Set(lines.map(\.file.relativePath))))
-
-        \(AnythingMachinePrompt.map(project))
 
         ## Report
 
@@ -357,7 +432,7 @@ enum VerifyPrompt {
         ```json
         {
           "nodes": [
-            { "id": "a1b2c3d4", "result": "passed", "evidence": "One sentence on what you saw.", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()" }] },
+            { "id": "a1b2c3d4", "result": "passed", "evidence": "One sentence on what you saw, naming the cases you checked.", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()" }] },
             { "id": "e5f6a7b8", "result": "failed", "evidence": "What happened instead." }
           ]
         }
@@ -394,6 +469,8 @@ enum ImportPrompt {
 
         Skip dependency, generated and version-control folders, like `node_modules`, `.git`, build outputs and caches, but do describe the dependencies the product relies on. Ignore the project file `\(project.fileURL.lastPathComponent)` and the `.anything` folder.
 
+        Read source files whole, not just their first lines, so the instructions cover everything they do. When you need several files, read them all in one step instead of one per step.
+
         ## Writing instructions
 
         - Each line is one definition or instruction, in plain English.
@@ -403,6 +480,42 @@ enum ImportPrompt {
         - Organize the instructions the way the product is organized. A small product can be one `main.am`. A larger one can use several files, in the project folder or in subfolders of it that mirror the product's structure, named for what they cover.
 
         When you're done, reply with a short summary of the files you wrote.
+        """
+    }
+}
+
+/// Asks the agent to break a node into child sub-processes and return them as JSON.
+enum ExpandPrompt {
+    static func make(project: Project, target: InstructionLine) -> String {
+        """
+        You are expanding a line in "\(project.name)", an Anything Machine project.
+
+        ## Your task
+
+        Break the target line into at most 5 concrete child lines that together refine and implement it. Each child should be a self-contained step, behavior, or detail — specific enough to build or verify on its own.
+
+        Target line: `\(target.node.lineID)` \(target.node.text)
+
+        ## Rules
+
+        - Write 2 to 5 children. Fewer is better when the idea is simple.
+        - Keep each child under \(AMNode.maxLength) characters.
+        - Children should be parallel and non-overlapping.
+        - Write in plain English, as instructions or definitions, in the same style as the rest of the file.
+        - Don't repeat the parent's text in the children. Each child refines and adds detail to it.
+
+        ## Report
+
+        Your final message must be only this JSON:
+
+        ```json
+        {
+          "children": [
+            "First child line",
+            "Second child line"
+          ]
+        }
+        ```
         """
     }
 }

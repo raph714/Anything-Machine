@@ -17,17 +17,6 @@
 			</array>
 		</dict>
 	</array>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>raphaeldefranco.anything-machine.link</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>anythingmachine</string>
-			</array>
-		</dict>
-	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

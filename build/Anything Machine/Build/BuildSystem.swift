@@ -12,6 +12,7 @@ enum BuildPhase: Equatable {
     case building(AgentKind)
     case verifying(AgentKind)
     case importing(AgentKind)
+    case expanding(AgentKind)
     case running
 }
 
@@ -124,6 +125,11 @@ final class BuildSystem {
         Task { await performImport() }
     }
 
+    /// Asks the agent to break a line down into child sub-processes and adds them to the tree.
+    func expandWithAI(_ line: InstructionLine) {
+        Task { await performExpand(line) }
+    }
+
     func stop() {
         stopRequested = true
         handle?.terminate()
@@ -150,6 +156,13 @@ final class BuildSystem {
         let targets = explicitTargets?.filter { !$0.node.text.isEmpty }
             ?? activeLines.filter { buildIsEmpty || $0.node.status != .implemented }
         let removed = explicitTargets == nil && !buildIsEmpty ? project.removedLines : []
+        // Targets rewritten since their code was built. Their old code is deleted before the new text is built.
+        let replaced: [RemovedLine] = buildIsEmpty ? [] : targets.compactMap { target in
+            guard let entry = project.map.entry(for: target.node.lineID, in: target.file.relativePath),
+                  entry.builtText != target.node.text, !entry.code.isEmpty
+            else { return nil }
+            return RemovedLine(instructionPath: target.file.relativePath, lineID: target.node.lineID, entry: entry)
+        }
         let launcherMissing = !fm.fileExists(atPath: project.runScriptURL.path)
 
         log.removeAll()
@@ -184,11 +197,12 @@ final class BuildSystem {
         try? fm.removeItem(at: project.reportURL)
 
         let run = await runAgent(
-            prompt: BuildPrompt.make(project: project, targets: targets, removed: removed, focused: explicitTargets != nil),
+            prompt: BuildPrompt.make(project: project, targets: targets, removed: removed, replaced: replaced, focused: explicitTargets != nil),
             logName: "build-\(stamp)",
             workingDirectory: project.buildURL,
             additionalDirectories: [project.metadataURL],
-            access: .edit(canRunCommands: project.state.agentCanRunCommands)
+            access: .edit(canRunCommands: project.state.agentCanRunCommands),
+            sharedContext: AnythingMachinePrompt.shared(project)
         )
 
         guard let run, !stopRequested else {
@@ -216,26 +230,53 @@ final class BuildSystem {
         }
         try? fm.moveItem(at: project.reportURL, to: project.logsURL.appending(path: "build-\(stamp)-report.json"))
 
-        let outcome = applyBuildReport(report, targets: targets, removed: removed, project: project)
+        let outcome = applyBuildReport(report, targets: targets, removed: removed, replaced: replaced, project: project)
         finishPhase()
 
         return outcome.succeeded
     }
 
-    private func applyBuildReport(_ report: AgentReport, targets: [InstructionLine], removed: [RemovedLine], project: Project) -> (built: [InstructionLine], succeeded: Bool) {
+    private func applyBuildReport(_ report: AgentReport, targets: [InstructionLine], removed: [RemovedLine], replaced: [RemovedLine], project: Project) -> (built: [InstructionLine], succeeded: Bool) {
         var built: [InstructionLine] = []
         var issues = 0
         var confirmedRemovals = Set<String>()
+        var leftovers = 0
         var mapChanges: [(instructionPath: String, lineID: String, entry: MapEntry?)] = []
+
+        /// Old code the report doesn't say it deleted, trimmed or kept. Kept code and its reason go in the log.
+        func unaccounted(_ old: RemovedLine, in entry: ReportedLine) -> [CodeLocation] {
+            let outcomes = entry.oldCode ?? []
+            for outcome in outcomes where outcome.result == "kept" {
+                append(.info, "Kept old code for “\(old.entry.builtText)”: \(outcome.file)\(outcome.symbol.map { " › \($0)" } ?? "") — \(outcome.reason ?? "no reason given")")
+            }
+            return old.entry.code.filter { location in !outcomes.contains { $0.covers(location) } }
+        }
 
         for entry in report.nodes {
             switch entry.result {
             case "removed":
                 guard let line = removed.first(where: { $0.lineID == entry.id }) else { continue }
+                let leftCode = unaccounted(line, in: entry)
+                guard leftCode.isEmpty else {
+                    // Its map entry stays, so the next build asks again.
+                    append(.warning, "The agent didn't say what happened to the old code for “\(line.entry.builtText)”: \(leftCode.map(\.summary).joined(separator: "; "))")
+                    continue
+                }
                 mapChanges.append((line.instructionPath, line.lineID, nil))
                 confirmedRemovals.insert(line.lineID)
             case "implemented":
                 guard let line = project.locate(lineID: entry.id) else { continue }
+                if let old = replaced.first(where: { $0.lineID == entry.id }) {
+                    let leftCode = unaccounted(old, in: entry)
+                    guard leftCode.isEmpty else {
+                        // Not built until its old code is accounted for. The map keeps the old entry, so the next build
+                        // lists that code for deletion again, and verification can't clear the problem in the meantime.
+                        leftovers += 1
+                        line.node.status = .unimplemented
+                        line.node.issue = "The build didn't say whether it deleted this line's old code, so it may still be in the product: \(leftCode.map(\.summary).joined(separator: "; "))"
+                        continue
+                    }
+                }
                 let existing = project.map.entry(for: line.node.lineID, in: line.file.relativePath)
                 let code = entry.locations ?? existing?.code ?? []
                 mapChanges.append((line.file.relativePath, line.node.lineID, MapEntry(builtText: line.node.text, code: code)))
@@ -274,8 +315,9 @@ final class BuildSystem {
         var parts = ["\(built.count) built"]
         if !confirmedRemovals.isEmpty { parts.append("\(confirmedRemovals.count) removed") }
         if issues > 0 { parts.append("\(issues) \(issues == 1 ? "issue" : "issues")") }
+        if leftovers > 0 { parts.append("\(leftovers) with old code unaccounted for") }
         if !missing.isEmpty { parts.append("\(missing.count) not built") }
-        let succeeded = issues == 0 && missing.isEmpty && unconfirmed.isEmpty
+        let succeeded = issues == 0 && leftovers == 0 && missing.isEmpty && unconfirmed.isEmpty
         statusMessage = "Build \(succeeded ? "finished" : "finished with problems"): \(parts.joined(separator: ", "))"
         append(succeeded ? .success : .warning, statusMessage)
         return (built, succeeded)
@@ -360,7 +402,8 @@ final class BuildSystem {
             workingDirectory: project.buildURL,
             additionalDirectories: [project.metadataURL],
             access: .edit(canRunCommands: project.state.agentCanRunCommands),
-            effort: depth == .review ? .low : .standard
+            effort: depth == .review ? .low : .standard,
+            sharedContext: AnythingMachinePrompt.shared(project)
         )
 
         let report = AgentReport.read(from: project.verifyReportURL)
@@ -441,7 +484,8 @@ final class BuildSystem {
             workingDirectory: workingDirectory,
             additionalDirectories: [],
             access: .readOnly,
-            effort: .low
+            effort: .low,
+            sharedContext: AnythingMachinePrompt.shared(project)
         )
         goIdle()
 
@@ -499,7 +543,9 @@ final class BuildSystem {
             logName: "import-\(Self.timestamp())",
             workingDirectory: project.rootURL,
             additionalDirectories: project.buildIsInsideProjectFolder ? [] : [project.buildURL],
-            access: .edit(canRunCommands: project.state.agentCanRunCommands)
+            access: .edit(canRunCommands: project.state.agentCanRunCommands),
+            // A helper agent skims the product in small pieces, and an import needs all of it.
+            allowsHelpers: false
         )
         goIdle()
 
@@ -525,6 +571,57 @@ final class BuildSystem {
         statusMessage = "Imported \(lineCount) lines in \(project.files.count) \(project.files.count == 1 ? "file" : "files")"
         append(.success, statusMessage)
         append(.info, "Choose Product > Verify to prove the imported lines and map them to their code.")
+    }
+
+    // MARK: Expand
+
+    private func performExpand(_ line: InstructionLine) async {
+        guard let project, phase == .idle else { return }
+        project.save()
+
+        let agent = project.state.agent
+        phase = .expanding(agent)
+        stopRequested = false
+        runStats = RunStats(startedAt: Date())
+        statusMessage = "Expanding with \(agent.displayName)…"
+        append(.info, "Expanding “\(line.node.text)” with \(agent.displayName)")
+
+        let workingDirectory = FileManager.default.fileExists(atPath: project.buildURL.path) ? project.buildURL : project.rootURL
+        let run = await runAgent(
+            prompt: ExpandPrompt.make(project: project, target: line),
+            logName: "expand-\(Self.timestamp())",
+            workingDirectory: workingDirectory,
+            additionalDirectories: [],
+            access: .readOnly,
+            effort: .low,
+            sharedContext: AnythingMachinePrompt.shared(project)
+        )
+        goIdle()
+
+        guard !stopRequested else {
+            append(.warning, "Expand stopped.")
+            statusMessage = "Expand stopped"
+            return
+        }
+        guard let message = run?.finalMessage, let report = ExpandReport.parse(message: message) else {
+            append(.error, "Expand didn't return a report, so no children were added.")
+            statusMessage = "Expand failed"
+            return
+        }
+
+        let before = line.file.undoSnapshot(focusedLineID: line.node.lineID, includesStatus: false)
+        for text in report.children {
+            line.node.addChild(AMNode(text: text))
+        }
+        line.node.isExpanded = true
+        project.didEdit()
+        if before.records != line.file.currentState().lines {
+            project.registerUndo(restoring: before, in: line.file, actionName: "Expand with AI")
+        }
+
+        let count = report.children.count
+        statusMessage = "Added \(count) sub-\(count == 1 ? "process" : "processes")"
+        append(.success, statusMessage)
     }
 
     // MARK: Run
@@ -584,7 +681,9 @@ final class BuildSystem {
         workingDirectory: URL,
         additionalDirectories: [URL],
         access: AgentAccess,
-        effort: AgentEffort = .standard
+        effort: AgentEffort = .standard,
+        allowsHelpers: Bool = true,
+        sharedContext: String? = nil
     ) async -> AgentRun? {
         guard let project else { return nil }
         let agent = project.state.agent
@@ -597,6 +696,14 @@ final class BuildSystem {
         let fm = FileManager.default
         try? fm.createDirectory(at: project.logsURL, withIntermediateDirectories: true)
         try? prompt.write(to: project.logsURL.appending(path: "\(logName)-prompt.md"), atomically: true, encoding: .utf8)
+        // Claude Code gets the shared context as its system prompt, where its prompt cache carries it from one run to the next.
+        var systemPromptFile: URL?
+        if let sharedContext, agent == .claudeCode {
+            let url = project.logsURL.appending(path: "\(logName)-system.md")
+            if (try? sharedContext.write(to: url, atomically: true, encoding: .utf8)) != nil { systemPromptFile = url }
+        }
+        // Codex has no system prompt option, and a failed write leaves none, so the shared context leads the prompt instead.
+        let input = systemPromptFile == nil ? [sharedContext, prompt].compactMap { $0 }.joined(separator: "\n\n") : prompt
         let outputURL = project.logsURL.appending(path: "\(logName)-output.jsonl")
         fm.createFile(atPath: outputURL.path, contents: nil)
         let outputFile = try? FileHandle(forWritingTo: outputURL)
@@ -613,9 +720,10 @@ final class BuildSystem {
         let parser = AgentOutputParser(kind: agent)
         var usageByMessage: [String: AgentUsage] = [:]
         var finalMessage: String?
-        var step = 0
-        var lastContext = 0
-        let arguments = agent.arguments(workingDirectory: workingDirectory, additionalDirectories: additionalDirectories, access: access, effort: effort)
+        // Steps and conversation size are counted separately for the main agent (key "") and each helper agent it starts.
+        var steps: [String: Int] = [:]
+        var lastContext: [String: Int] = [:]
+        let arguments = agent.arguments(workingDirectory: workingDirectory, additionalDirectories: additionalDirectories, access: access, effort: effort, allowsHelpers: allowsHelpers, systemPromptFile: systemPromptFile)
         Logger.anythingMachine.info("Starting \(agent.displayName, privacy: .public) for \(logName, privacy: .public): \(arguments.joined(separator: " "), privacy: .public)")
 
         do {
@@ -624,7 +732,7 @@ final class BuildSystem {
                 arguments: arguments,
                 environment: environment,
                 directory: workingDirectory,
-                input: Data(prompt.utf8)
+                input: Data(input.utf8)
             ) { channel, line in
                 try? outputFile?.write(contentsOf: Data((line + "\n").utf8))
                 if let message = parser.finalMessage(for: line) {
@@ -633,12 +741,15 @@ final class BuildSystem {
                 if let usage = parser.usage(for: line) {
                     // One line per step, so a run that's going in circles shows itself.
                     if !usage.isRunTotal, let id = usage.messageID, usageByMessage[id] == nil {
+                        let key = usage.helperID ?? ""
                         let context = usage.inputTokens + usage.cachedInputTokens
-                        let growth = context - lastContext
-                        lastContext = context
-                        step += 1
+                        let growth = context - lastContext[key, default: 0]
+                        lastContext[key] = context
+                        steps[key, default: 0] += 1
+                        let step = steps[key, default: 0]
                         let elapsed = RunStats.duration(Date().timeIntervalSince(runStats?.startedAt ?? Date()))
-                        self.append(.info, "Step \(step) · conversation \(RunStats.compact(context)) tokens (\(growth >= 0 ? "+" : "")\(RunStats.compact(growth))) · \(elapsed)")
+                        let label = usage.helperID == nil ? "Step" : "Helper step"
+                        self.append(.info, "\(label) \(step) · conversation \(RunStats.compact(context)) tokens (\(growth >= 0 ? "+" : "")\(RunStats.compact(growth))) · \(elapsed)", fromHelper: usage.helperID != nil)
                     }
                     if usage.isRunTotal {
                         runStats?.inputTokens = baseline.input + usage.inputTokens
@@ -652,9 +763,10 @@ final class BuildSystem {
                         runStats?.outputTokens += usage.outputTokens - (earlier?.outputTokens ?? 0)
                     }
                 }
+                let fromHelper = parser.helperID(for: line) != nil
                 for (kind, text) in parser.entries(for: line, channel: channel) {
                     if kind == .tool { runStats?.toolCalls += 1 }
-                    self.append(kind, text)
+                    self.append(kind, text, fromHelper: fromHelper)
                 }
             }
             runStats?.finishedAt = Date()
@@ -718,8 +830,8 @@ final class BuildSystem {
         return await exit.value
     }
 
-    private func append(_ kind: LogEntry.Kind, _ text: String) {
-        log.append(LogEntry(kind: kind, text: text))
+    private func append(_ kind: LogEntry.Kind, _ text: String, fromHelper: Bool = false) {
+        log.append(LogEntry(kind: kind, text: text, fromHelper: fromHelper))
         let overflow = log.count - Self.maxLogEntries
         if overflow > 0 {
             log.removeFirst(overflow)

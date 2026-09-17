@@ -77,6 +77,9 @@ private struct LogRow: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // A helper agent's work sits indented under the tool call that started it.
+        .padding(.leading, entry.fromHelper ? 22 : 0)
+        .help(entry.fromHelper ? "Done by a helper agent the main agent started" : "")
     }
 
     private var font: Font {

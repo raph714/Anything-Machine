@@ -14,3 +14,6 @@ agents
 		check runs with read-only access
 		codex runs inside its own sandbox, limited to the folders a run needs
 	agents run without a terminal: the prompt goes in, and their progress streams into the log
+	the instructions, the map and how projects work go in the agent's system prompt, the same for every run, so runs reuse its prompt cache
+		node statuses are left out of it; a build is told which nodes aren't built yet instead
+		codex has no system prompt option, so it gets the same text at the start of its prompt
