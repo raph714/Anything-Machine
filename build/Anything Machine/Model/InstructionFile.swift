@@ -97,6 +97,7 @@ final class InstructionFile: Identifiable, Hashable {
         guard !edited else { return }
         node.status = (afterInterruptedRun && record.status == .inProgress) ? .unimplemented : record.status
         node.issue = record.issue
+        node.isBug = record.isBug ?? false
         node.verification = record.verification
     }
 
@@ -146,6 +147,7 @@ final class InstructionFile: Identifiable, Hashable {
                 text: node.text,
                 status: node.status,
                 issue: node.issue,
+                isBug: node.isBug ? true : nil,
                 verification: node.verification,
                 createdBy: node.createdBy,
                 createdAt: node.createdAt
@@ -205,6 +207,7 @@ final class InstructionFile: Identifiable, Hashable {
         func build(_ record: LineRecord) -> AMNode {
             let node = AMNode(text: record.text, status: record.status, lineID: record.id)
             node.issue = record.issue
+            node.isBug = record.isBug ?? false
             node.verification = record.verification
             node.createdBy = record.createdBy
             node.createdAt = record.createdAt

@@ -85,6 +85,7 @@ struct LineRecord: Codable, Equatable {
     var text: String
     var status: NodeStatus
     var issue: String?
+    var isBug: Bool?
     var verification: Verification?
     /// Who created this branch and when. Only set on the first line of each branch.
     var createdBy: String?

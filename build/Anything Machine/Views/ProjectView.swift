@@ -43,8 +43,10 @@ struct ProjectView: View {
     @Bindable var project: Project
     @AppStorage("showLog") private var showLog = true
     @AppStorage("logHeight") private var logHeight = 220.0
-    /// The height while a drag is in progress, so the stored one is written once at the end.
+    @AppStorage("showInspector") private var showInspector = true
+    @AppStorage("inspectorWidth") private var inspectorWidth = 260.0
     @State private var draggedLogHeight: Double?
+    @State private var draggedInspectorWidth: Double?
     @State private var newFileName = ""
 
     private var build: BuildSystem { project.build }
@@ -54,23 +56,40 @@ struct ProjectView: View {
             NavigatorView(project: project)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 230)
         } detail: {
-            // The log's height is ours to keep, not a split view's to redistribute.
             GeometryReader { geometry in
-                let maximum = max(geometry.size.height - 180, 80)
-                let height = min(max(draggedLogHeight ?? logHeight, 80), maximum)
-                VStack(spacing: 0) {
-                    EditorPane(project: project)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    if showLog {
-                        Divider()
-                        LogResizeHandle(height: height, maximum: maximum) { newHeight in
-                            draggedLogHeight = newHeight
-                        } onEnd: { newHeight in
-                            logHeight = newHeight
-                            draggedLogHeight = nil
+                let maxLog = max(geometry.size.height - 180, 80)
+                let logH = min(max(draggedLogHeight ?? logHeight, 80), maxLog)
+                let inspW = draggedInspectorWidth ?? inspectorWidth
+                let maxInsp = max(geometry.size.width - 400, 200)
+
+                HStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        EditorPane(project: project)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                        if showLog {
+                            Divider()
+                            LogResizeHandle(height: logH, maximum: maxLog) { newHeight in
+                                draggedLogHeight = newHeight
+                            } onEnd: { newHeight in
+                                logHeight = newHeight
+                                draggedLogHeight = nil
+                            }
+                            LogView(build: build)
+                                .frame(height: logH)
                         }
-                        LogView(build: build)
-                            .frame(height: height)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    if showInspector {
+                        InspectorResizeHandle(width: inspW, maximum: maxInsp) { w in
+                            draggedInspectorWidth = w
+                        } onEnd: { w in
+                            inspectorWidth = w
+                            draggedInspectorWidth = nil
+                        }
+                        InspectorView(project: project)
+                            .frame(width: inspW)
                     }
                 }
             }
@@ -154,12 +173,57 @@ struct ProjectView: View {
             .help("Which agent builds this project")
 
             Button {
+                showInspector.toggle()
+            } label: {
+                Label("Inspector", systemImage: "sidebar.right")
+            }
+            .help(showInspector ? "Hide Inspector" : "Show Inspector")
+
+            Button {
                 showLog.toggle()
             } label: {
                 Label("Log", systemImage: "rectangle.bottomthird.inset.filled")
             }
             .help(showLog ? "Hide Log" : "Show Log")
         }
+    }
+}
+
+/// Vertical grab bar between the editor and the inspector. Dragging it sets the inspector's width.
+private struct InspectorResizeHandle: View {
+    let width: Double
+    let maximum: Double
+    let onDrag: (Double) -> Void
+    let onEnd: (Double) -> Void
+
+    @State private var widthWhenDragStarted: Double?
+
+    var body: some View {
+        // The divider sits directly in the window's HStack, so it draws as a thin vertical line.
+        // A wider, invisible grip on top of it takes the drag.
+        Divider()
+            .overlay {
+                Rectangle()
+                    .fill(Color.clear)
+                    .frame(width: 6)
+                    .contentShape(Rectangle())
+                    .onHover { inside in
+                        if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
+                    }
+                    .gesture(
+                        DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                            .onChanged { drag in
+                                let start = widthWhenDragStarted ?? width
+                                widthWhenDragStarted = start
+                                onDrag(min(max(start - drag.translation.width, 160), maximum))
+                            }
+                            .onEnded { drag in
+                                let start = widthWhenDragStarted ?? width
+                                widthWhenDragStarted = nil
+                                onEnd(min(max(start - drag.translation.width, 160), maximum))
+                            }
+                    )
+            }
     }
 }
 
@@ -181,7 +245,6 @@ private struct LogResizeHandle: View {
                 if inside { NSCursor.resizeUpDown.push() } else { NSCursor.pop() }
             }
             .gesture(
-                // Window coordinates, so the handle sliding under the cursor can't feed back into the drag.
                 DragGesture(minimumDistance: 1, coordinateSpace: .global)
                     .onChanged { drag in
                         let start = heightWhenDragStarted ?? height

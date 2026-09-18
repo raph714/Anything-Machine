@@ -13,8 +13,10 @@ projects
 		stores which folder holds the instructions, where the product is built, and the chosen agent and its permissions
 		stores every node's id, status, issue and last verification, including nodes on inactive branches
 	project window
-		a navigator on the left, the selected file on the right, and the log below
+		a navigator on the left, the selected file in the middle, an inspector on the right, and the log below
 			the log keeps the height it's given, whatever file is open
+			a toolbar button shows or hides the inspector, and it keeps the width it's given
+			with no node selected, the inspector says to select a node
 		the toolbar has build and run, stop, the current status, the agent picker, and a button to show or hide the log
 			the agent picker warns when the chosen agent isn't installed or signed in
 		the product menu has build and run, build, check, verify, run without building, stop, and agent settings

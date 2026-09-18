@@ -326,13 +326,13 @@
           "id" : "c1a42902",
           "parent" : "c0bf0687",
           "status" : "implemented",
-          "text" : "an edited node's old text and code are listed for deletion, and its new text is built as if the node were new"
+          "text" : "before building, a separate agent run deletes the code of edited and removed nodes, and it's the only run that ever reads that code"
         },
         {
           "id" : "f0356690",
           "parent" : "c1a42902",
           "status" : "implemented",
-          "text" : "the agent deletes that old code before building, leaving only the parts other nodes still use"
+          "text" : "it deletes only that code, leaving the parts other nodes still use, with no comments, placeholders or traces of what was there"
         },
         {
           "id" : "63c9613f",
@@ -344,12 +344,25 @@
           "id" : "3cd5b652",
           "parent" : "c0bf0687",
           "status" : "implemented",
-          "text" : "a removed node comes with its code, so the agent removes it unless a remaining node relies on it",
-          "verification" : {
-            "date" : "2026-09-15T21:11:23Z",
-            "evidence" : "BuildPrompt includes a 'Lines that were removed' section with each removed node's builtText and code, telling the agent to remove the code unless a remaining line relies on it.",
-            "result" : "passed"
-          }
+          "text" : "the building run starts fresh and never sees an edited node's old text or code, so it builds the node from its new text alone"
+        },
+        {
+          "id" : "8dc4bbc7",
+          "parent" : "3cd5b652",
+          "status" : "implemented",
+          "text" : "once the old code is deleted, the map forgets the node's old text and code"
+        },
+        {
+          "id" : "d27364d9",
+          "parent" : "3cd5b652",
+          "status" : "implemented",
+          "text" : "the building run can't read version history, earlier runs' logs, or saved agent sessions"
+        },
+        {
+          "id" : "357f5937",
+          "parent" : "3cd5b652",
+          "status" : "implemented",
+          "text" : "agent sessions aren't saved to disk; the app's own log is the only record of a run"
         },
         {
           "id" : "5cac93cd",
@@ -417,13 +430,13 @@
           "id" : "e66eaf26",
           "parent" : "1553e864",
           "status" : "implemented",
-          "text" : "for each edited or removed node, the report says whether each piece of its old code was deleted, trimmed or kept, and why anything was kept"
+          "text" : "for each edited or removed node, the deleting run reports whether each piece of its old code was deleted, trimmed or kept, and why anything was kept"
         },
         {
           "id" : "4ba62a97",
           "parent" : "1553e864",
           "status" : "implemented",
-          "text" : "an edited node whose old code isn't accounted for stays unimplemented with a problem, and the next build lists that code again"
+          "text" : "an edited node whose old code isn't accounted for stays unimplemented with a problem, isn't built, and the next build tries to delete that code again"
         },
         {
           "id" : "d646045d",
@@ -441,6 +454,18 @@
             "evidence" : "performBuild returns outcome.succeeded immediately after applyBuildReport with no verify call anywhere in the build path.",
             "result" : "passed"
           }
+        },
+        {
+          "id" : "aca05b9c",
+          "parent" : "5d2c8531",
+          "status" : "implemented",
+          "text" : "a node's problem, like a reported bug or a failed verification, goes to the agent with the node, so the build fixes that problem"
+        },
+        {
+          "id" : "502be7f5",
+          "parent" : "aca05b9c",
+          "status" : "implemented",
+          "text" : "a reported bug stays with the node until verification passes it"
         },
         {
           "id" : "50b71e17",
@@ -552,6 +577,12 @@
           "parent" : "1ff40add",
           "status" : "implemented",
           "text" : "code comments, names and log messages are not evidence"
+        },
+        {
+          "id" : "bfd3f20a",
+          "parent" : "50b71e17",
+          "status" : "implemented",
+          "text" : "a node with a reported bug is checked for that bug too, and passes only when the reported behavior is gone"
         },
         {
           "id" : "52bbee51",
@@ -974,13 +1005,8 @@
         {
           "id" : "65df7b8b",
           "parent" : "ca9735d3",
-          "status" : "implemented",
-          "text" : "desktop operation",
-          "verification" : {
-            "date" : "2026-09-16T01:44:37Z",
-            "evidence" : "The app is a native Mac desktop application built with SwiftUI targeting macOS.",
-            "result" : "passed"
-          }
+          "status" : "unimplemented",
+          "text" : "desktop operation "
         },
         {
           "id" : "0ece09d9",
@@ -1107,12 +1133,7 @@
           "id" : "79b8113f",
           "parent" : "060764e0",
           "status" : "implemented",
-          "text" : "branches are shown as a drop down menu, to make it easy to inspect the sub trees from each option.",
-          "verification" : {
-            "date" : "2026-09-16T01:44:37Z",
-            "evidence" : "BranchMenu is a SwiftUI Menu showing all alternates, allowing inspection of each branch's subtree by selecting it.",
-            "result" : "passed"
-          }
+          "text" : "branches are shown as a drop down menu in the inspector, to make it easy to inspect the sub trees from each option."
         },
         {
           "id" : "6c7c56be",
@@ -1184,12 +1205,7 @@
           "id" : "f36b6b06",
           "parent" : "49b5d5bc",
           "status" : "implemented",
-          "text" : "node status and controls displayed as a colored dot and a dropdown menu hidden by \"...\"",
-          "verification" : {
-            "date" : "2026-09-16T01:44:37Z",
-            "evidence" : "StatusDot shows a colored dot for the node's status; NodeMenu uses an ellipsis icon and is hidden (opacity 0) until the row is hovered or focused.",
-            "result" : "passed"
-          }
+          "text" : "each node shows its status as a colored dot, and its controls are in the inspector"
         },
         {
           "id" : "6e897c0e",
@@ -1234,24 +1250,37 @@
           "id" : "b00d2604",
           "parent" : "71f5e557",
           "status" : "implemented",
-          "text" : "buttons under the problem verify the node again, mark it verified, or dismiss the problem"
+          "text" : "the inspector has buttons to verify the node again, mark it verified, or dismiss the problem"
+        },
+        {
+          "id" : "7a90bbf5",
+          "parent" : "71f5e557",
+          "status" : "implemented",
+          "text" : "the inspector has a report bug button, for when the product doesn't do what a node says"
+        },
+        {
+          "id" : "8b27b44c",
+          "parent" : "7a90bbf5",
+          "status" : "implemented",
+          "text" : "the author describes what's wrong, and the description becomes the node's problem, marked as a bug"
+        },
+        {
+          "id" : "a31fb341",
+          "parent" : "7a90bbf5",
+          "status" : "implemented",
+          "text" : "a node with a reported bug goes back to unimplemented, so the next build fixes it"
         },
         {
           "id" : "006f847f",
           "parent" : "f36b6b06",
           "status" : "implemented",
-          "text" : "the colored dot is shown on the right side of the node next to the ... button",
-          "verification" : {
-            "date" : "2026-09-16T04:14:34Z",
-            "evidence" : "In NodeRow.body the HStack places StatusDot immediately before NodeMenu (the ... button), with both on the right end of the row after the text field — the dot is on the right side of the node and adjacent to the ... button.",
-            "result" : "passed"
-          }
+          "text" : "the colored dot is shown on the right side of the node"
         },
         {
           "id" : "8cca162e",
           "parent" : "49b5d5bc",
           "status" : "implemented",
-          "text" : "hovering a node shows buttons under it"
+          "text" : "the inspector on the right side of the window shows the controls for the selected node"
         },
         {
           "id" : "9dd2d846",
@@ -1263,13 +1292,25 @@
           "id" : "481bef68",
           "parent" : "8cca162e",
           "status" : "implemented",
-          "text" : "buttons under it include build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI."
+          "text" : "the inspector has build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI."
         },
         {
           "id" : "8126be1a",
           "parent" : "481bef68",
           "status" : "implemented",
           "text" : "expand with ai uses the context of the rest of the instructions to break down a process into sub processes, maxing out at around 5 of them."
+        },
+        {
+          "id" : "8280bc52",
+          "parent" : "481bef68",
+          "status" : "implemented",
+          "text" : "it also has show all children, delete, and the node's code from the map, where clicking a location opens its file"
+        },
+        {
+          "id" : "19fbf7bf",
+          "parent" : "8cca162e",
+          "status" : "implemented",
+          "text" : "the inspector goes from top to bottom of window just like the file browser on the left."
         },
         {
           "id" : "21207f2a",
@@ -1319,12 +1360,7 @@
           "id" : "38114513",
           "parent" : "301df896",
           "status" : "implemented",
-          "text" : "allow the user to change a node's status from its menu",
-          "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "NodeMenu contains a Picker bound to node.status that dispatches .setStatus(_:) for all NodeStatus cases.",
-            "result" : "passed"
-          }
+          "text" : "allow the user to change a node's status from the inspector"
         },
         {
           "id" : "9c188da9",
@@ -1445,12 +1481,25 @@
           "id" : "e99afeca",
           "parent" : "607a54d2",
           "status" : "implemented",
-          "text" : "a control on each node to open and close the next layer",
-          "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "The disclosure chevron button is present on every node that has children, toggling isExpanded. Confirm it opens\/closes visually in the running app.",
-            "result" : "passed"
-          }
+          "text" : "a gutter on the left side of the view allows expanding and contracting nodes like to xcode"
+        },
+        {
+          "id" : "08705d6c",
+          "parent" : "e99afeca",
+          "status" : "implemented",
+          "text" : "the gutter is always flush with the left side of the view"
+        },
+        {
+          "id" : "88d97ac4",
+          "parent" : "e99afeca",
+          "status" : "implemented",
+          "text" : "the gutter looks like a ribbon, similar to xcode, with different colors representing click targets to expand\/contract nodes"
+        },
+        {
+          "id" : "b4369302",
+          "parent" : "e99afeca",
+          "status" : "implemented",
+          "text" : "the gutter does not indent with the text"
         },
         {
           "id" : "10e8284c",
@@ -1802,12 +1851,7 @@
           "id" : "16ec352a",
           "parent" : "de41eb34",
           "status" : "implemented",
-          "text" : "a navigator on the left, the selected file on the right, and the log below",
-          "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "ProjectView uses NavigationSplitView (navigator left) wrapping a VSplitView (editor top, LogView bottom) — visual layout confirmation needed.",
-            "result" : "passed"
-          }
+          "text" : "a navigator on the left, the selected file in the middle, an inspector on the right, and the log below"
         },
         {
           "id" : "dbf4bde0",
@@ -1819,6 +1863,18 @@
             "evidence" : "EditorPane is placed in the VSplitView without any .id() modifier tied to the selected file, so SwiftUI never replaces it when files change; the divider position (log height) is preserved across every file type.",
             "result" : "passed"
           }
+        },
+        {
+          "id" : "00d31cea",
+          "parent" : "16ec352a",
+          "status" : "implemented",
+          "text" : "a toolbar button shows or hides the inspector, and it keeps the width it's given"
+        },
+        {
+          "id" : "3e2f6987",
+          "parent" : "16ec352a",
+          "status" : "implemented",
+          "text" : "with no node selected, the inspector says to select a node"
         },
         {
           "id" : "8a8ce15c",

@@ -36,6 +36,7 @@ final class AMNode: Identifiable {
             guard text != oldValue else { return }
             status = .unimplemented
             issue = nil
+            isBug = false
             verification = nil
         }
     }
@@ -43,6 +44,8 @@ final class AMNode: Identifiable {
     var status: NodeStatus
     /// A problem reported for this line, usually a question for the author.
     var issue: String?
+    /// True when the issue was reported by the author as a bug in the product's behavior.
+    var isBug: Bool = false
     /// The last time an agent checked this line against the product.
     var verification: Verification?
     var children: [AMNode] = []

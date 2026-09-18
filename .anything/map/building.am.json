@@ -1,9 +1,11 @@
 {
   "fingerprints" : {
+    "Anything Machine/Agents/Agents.swift" : "3d9e83c378f30a633aca73222e5aabc5ae11c49bb0f8ceab6feef867138b23ab",
     "Anything Machine/Agents/ProcessRunner.swift" : "7b2d76caf967d66c025e615405e15966a5601ab13ffaf314d11a026110c5843e",
     "Anything Machine/Build/AgentOutputParser.swift" : "9da0208700ea6b6643b7e76801add31ee01c9387ed17aec6a6eadfeea900933c",
-    "Anything Machine/Build/BuildPrompt.swift" : "d37a12a042c2250ca2d5ca231f5b1b96f260e6aceb4c795e4aaa6ca6a994f57e",
-    "Anything Machine/Build/BuildSystem.swift" : "c9e42de48cb03fdb5244dd092fd1ae5a2c714e8fdb42e5c3659b74d9cc1775ab",
+    "Anything Machine/Build/BuildPrompt.swift" : "b5d24c72e10eb78e9905af0a3867b775e7cafd20c65d57e7bea218bf495b1a76",
+    "Anything Machine/Build/BuildSystem.swift" : "1cb790cd4bbc53a7968e9675f3b1543369e7548b5298c5f9d1a14435369d5e06",
+    "Anything Machine/Model/AMNode.swift" : "c5b08ffb670895f2200c0f9550fe82ab2fbd6faef876b8051044be287a35bb1d",
     "Anything Machine/Model/Project.swift" : "a73775e195bc8a78878fadfba6fd684da49ad9964dbf132e7fddf19576a60598",
     "Anything Machine/Model/ProjectMap.swift" : "9a236490b04007ba8e80e8ebe224e645282b3278ab56d6d80deb9fc6bcc26928",
     "Anything Machine/Views/LogView.swift" : "a96736c63dd72a2684d39dc164c4d72440c771a2e43c8830ece075b1bcfbf8f1"
@@ -286,14 +288,35 @@
         }
       ]
     },
-    "3cd5b652" : {
-      "builtText" : "a removed node comes with its code, so the agent removes it unless a remaining node relies on it",
+    "357f5937" : {
+      "builtText" : "agent sessions aren't saved to disk; the app's own log is the only record of a run",
       "code" : [
         {
-          "endLine" : 155,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 88,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+        },
+        {
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 104,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+        }
+      ]
+    },
+    "3cd5b652" : {
+      "builtText" : "the building run starts fresh and never sees an edited node's old text or code, so it builds the node from its new text alone",
+      "code" : [
+        {
+          "endLine" : 228,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 222,
+          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+        },
+        {
+          "endLine" : 313,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 144,
-          "symbol" : "BuildPrompt.make(project:targets:removed:)"
+          "startLine" : 216,
+          "symbol" : "BuildPrompt.make(project:targets:focused:)"
         }
       ]
     },
@@ -337,13 +360,19 @@
       ]
     },
     "4ba62a97" : {
-      "builtText" : "an edited node whose old code isn't accounted for stays unimplemented with a problem, and the next build lists that code again",
+      "builtText" : "an edited node whose old code isn't accounted for stays unimplemented with a problem, isn't built, and the next build tries to delete that code again",
       "code" : [
         {
-          "endLine" : 277,
+          "endLine" : 350,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 269,
-          "symbol" : "BuildSystem.applyBuildReport(_:targets:removed:replaced:project:)"
+          "startLine" : 333,
+          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
+        },
+        {
+          "endLine" : 205,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 195,
+          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
     },
@@ -353,6 +382,29 @@
         {
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "symbol" : "BuildSystem"
+        }
+      ]
+    },
+    "502be7f5" : {
+      "builtText" : "a reported bug stays with the node until verification passes it",
+      "code" : [
+        {
+          "endLine" : 47,
+          "file" : "Anything Machine/Model/AMNode.swift",
+          "startLine" : 46,
+          "symbol" : "AMNode.isBug"
+        },
+        {
+          "endLine" : 194,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 188,
+          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+        },
+        {
+          "endLine" : 441,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 434,
+          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
         }
       ]
     },
@@ -405,10 +457,10 @@
       "builtText" : "code comments never restate nodes, because the instructions are the only spec",
       "code" : [
         {
-          "endLine" : 284,
+          "endLine" : 272,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 278,
-          "symbol" : "BuildPrompt.make(project:targets:removed:replaced:focused:)"
+          "startLine" : 266,
+          "symbol" : "BuildPrompt.make(project:targets:focused:)"
         }
       ]
     },
@@ -438,10 +490,10 @@
       "builtText" : "no fallbacks, compatibility code, feature flags, or handling for older versions or data, unless a node asks for it",
       "code" : [
         {
-          "endLine" : 284,
+          "endLine" : 272,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 278,
-          "symbol" : "BuildPrompt.make(project:targets:removed:replaced:focused:)"
+          "startLine" : 266,
+          "symbol" : "BuildPrompt.make(project:targets:focused:)"
         }
       ]
     },
@@ -466,16 +518,16 @@
       "builtText" : "the old code is never a starting point, a fallback, or a hint about what the new text means",
       "code" : [
         {
-          "endLine" : 240,
+          "endLine" : 367,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 227,
-          "symbol" : "BuildPrompt.make(project:targets:removed:replaced:focused:)"
+          "startLine" : 317,
+          "symbol" : "DeletePrompt.make(project:removed:replaced:)"
         },
         {
-          "endLine" : 181,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 169,
-          "symbol" : "AnythingMachinePrompt.startHere(_:project:)"
+          "endLine" : 284,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 275,
+          "symbol" : "BuildSystem.oldCodeSources(_:)"
         }
       ]
     },
@@ -595,6 +647,17 @@
         }
       ]
     },
+    "8dc4bbc7" : {
+      "builtText" : "once the old code is deleted, the map forgets the node's old text and code",
+      "code" : [
+        {
+          "endLine" : 355,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 351,
+          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
+        }
+      ]
+    },
     "8fcb6160" : {
       "builtText" : "for each node id, it records the node's text when it was built and the code that implements it",
       "code" : [
@@ -669,14 +732,25 @@
         }
       ]
     },
+    "aca05b9c" : {
+      "builtText" : "a node's problem, like a reported bug or a failed verification, goes to the agent with the node, so the build fixes that problem",
+      "code" : [
+        {
+          "endLine" : 264,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 248,
+          "symbol" : "BuildPrompt.make(_:targets:removed:replaced:focused:)"
+        }
+      ]
+    },
     "acb8eb3f" : {
       "builtText" : "code no node needs is deleted, including anything a change leaves unused",
       "code" : [
         {
-          "endLine" : 284,
+          "endLine" : 272,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 278,
-          "symbol" : "BuildPrompt.make(project:targets:removed:replaced:focused:)"
+          "startLine" : 266,
+          "symbol" : "BuildPrompt.make(project:targets:focused:)"
         }
       ]
     },
@@ -741,6 +815,23 @@
         }
       ]
     },
+    "bfd3f20a" : {
+      "builtText" : "a node with a reported bug is checked for that bug too, and passes only when the reported behavior is gone",
+      "code" : [
+        {
+          "endLine" : 212,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 197,
+          "symbol" : "AnythingMachinePrompt.describe(_:project:)"
+        },
+        {
+          "endLine" : 420,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 419,
+          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+        }
+      ]
+    },
     "c0bf0687" : {
       "builtText" : "sends every unimplemented node to the chosen agent, with the whole tree and the `map` as context",
       "code" : [
@@ -765,19 +856,25 @@
       ]
     },
     "c1a42902" : {
-      "builtText" : "an edited node's old text and code are listed for deletion, and its new text is built as if the node were new",
+      "builtText" : "before building, a separate agent run deletes the code of edited and removed nodes, and it's the only run that ever reads that code",
       "code" : [
         {
-          "endLine" : 165,
+          "endLine" : 205,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 159,
+          "startLine" : 195,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         },
         {
-          "endLine" : 262,
+          "endLine" : 357,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 289,
+          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
+        },
+        {
+          "endLine" : 367,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 227,
-          "symbol" : "BuildPrompt.make(project:targets:removed:replaced:focused:)"
+          "startLine" : 317,
+          "symbol" : "DeletePrompt.make(project:removed:replaced:)"
         }
       ]
     },
@@ -838,14 +935,31 @@
         }
       ]
     },
+    "d27364d9" : {
+      "builtText" : "the building run can't read version history, earlier runs' logs, or saved agent sessions",
+      "code" : [
+        {
+          "endLine" : 284,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 275,
+          "symbol" : "BuildSystem.oldCodeSources(_:)"
+        },
+        {
+          "endLine" : 108,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 98,
+          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+        }
+      ]
+    },
     "d646045d" : {
       "builtText" : "a removed node whose old code isn't accounted for stays in the map, and the next build tries again",
       "code" : [
         {
-          "endLine" : 266,
+          "endLine" : 350,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 257,
-          "symbol" : "BuildSystem.applyBuildReport(_:targets:removed:replaced:project:)"
+          "startLine" : 333,
+          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
         }
       ]
     },
@@ -901,7 +1015,7 @@
       ]
     },
     "e66eaf26" : {
-      "builtText" : "for each edited or removed node, the report says whether each piece of its old code was deleted, trimmed or kept, and why anything was kept",
+      "builtText" : "for each edited or removed node, the deleting run reports whether each piece of its old code was deleted, trimmed or kept, and why anything was kept",
       "code" : [
         {
           "endLine" : 33,
@@ -910,15 +1024,16 @@
           "symbol" : "OldCodeOutcome"
         },
         {
+          "endLine" : 367,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 332,
-          "symbol" : "BuildPrompt.make(project:targets:removed:replaced:focused:)"
+          "startLine" : 317,
+          "symbol" : "DeletePrompt.make(project:removed:replaced:)"
         },
         {
-          "endLine" : 253,
+          "endLine" : 350,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 247,
-          "symbol" : "BuildSystem.applyBuildReport(_:targets:removed:replaced:project:)"
+          "startLine" : 333,
+          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
         }
       ]
     },
@@ -949,13 +1064,13 @@
       ]
     },
     "f0356690" : {
-      "builtText" : "the agent deletes that old code before building, leaving only the parts other nodes still use",
+      "builtText" : "it deletes only that code, leaving the parts other nodes still use, with no comments, placeholders or traces of what was there",
       "code" : [
         {
-          "endLine" : 240,
+          "endLine" : 367,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 227,
-          "symbol" : "BuildPrompt.make(project:targets:removed:replaced:focused:)"
+          "startLine" : 317,
+          "symbol" : "DeletePrompt.make(project:removed:replaced:)"
         }
       ]
     },

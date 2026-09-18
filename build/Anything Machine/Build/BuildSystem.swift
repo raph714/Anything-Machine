@@ -153,7 +153,7 @@ final class BuildSystem {
         let buildIsEmpty = ((try? fm.contentsOfDirectory(atPath: project.buildURL.path)) ?? []).isEmpty
         let activeLines = project.activeLines
         // Building one line on its own leaves the rest alone, removed lines included.
-        let targets = explicitTargets?.filter { !$0.node.text.isEmpty }
+        var targets = explicitTargets?.filter { !$0.node.text.isEmpty }
             ?? activeLines.filter { buildIsEmpty || $0.node.status != .implemented }
         let removed = explicitTargets == nil && !buildIsEmpty ? project.removedLines : []
         // Targets rewritten since their code was built. Their old code is deleted before the new text is built.
@@ -179,30 +179,53 @@ final class BuildSystem {
         phase = .building(agent)
         stopRequested = false
         runStats = RunStats(startedAt: Date())
-        statusMessage = "Building with \(agent.displayName)…"
-        var scope: [String] = []
-        if !targets.isEmpty { scope.append("\(targets.count) changed \(targets.count == 1 ? "line" : "lines")") }
-        if !removed.isEmpty { scope.append("\(removed.count) removed \(removed.count == 1 ? "line" : "lines")") }
-        append(.info, scope.isEmpty ? "Writing the launcher with \(agent.displayName)" : "Building \(scope.joined(separator: " and ")) with \(agent.displayName)")
 
         for target in targets {
             target.node.status = .inProgress
-            target.node.issue = nil
+            if !target.node.isBug {
+                target.node.issue = nil
+            }
             target.node.verification = nil
         }
 
         let stamp = Self.timestamp()
         try? fm.createDirectory(at: project.buildURL, withIntermediateDirectories: true)
         try? fm.createDirectory(at: project.metadataURL, withIntermediateDirectories: true)
+
+        // Old code is deleted in a run of its own. The run that builds starts fresh, so it has never seen that code.
+        var deletion = DeletionOutcome()
+        if !removed.isEmpty || !replaced.isEmpty {
+            guard let outcome = await performDeletion(removed: removed, replaced: replaced, stamp: stamp, project: project) else {
+                revert(targets)
+                finishPhase()
+                return false
+            }
+            deletion = outcome
+            // A line whose old code may still be in the product isn't built until that code is gone.
+            targets.removeAll { deletion.unaccounted.contains($0.node.lineID) }
+        }
+
+        guard !targets.isEmpty || launcherMissing else {
+            statusMessage = deletion.succeeded ? "Build finished: old code deleted" : "Build finished with problems"
+            append(deletion.succeeded ? .success : .warning, statusMessage)
+            finishPhase()
+            return deletion.succeeded
+        }
+
+        statusMessage = "Building with \(agent.displayName)…"
+        append(.info, targets.isEmpty
+            ? "Writing the launcher with \(agent.displayName)"
+            : "Building \(targets.count) changed \(targets.count == 1 ? "line" : "lines") with \(agent.displayName)")
         try? fm.removeItem(at: project.reportURL)
 
         let run = await runAgent(
-            prompt: BuildPrompt.make(project: project, targets: targets, removed: removed, replaced: replaced, focused: explicitTargets != nil),
+            prompt: BuildPrompt.make(project: project, targets: targets, focused: explicitTargets != nil),
             logName: "build-\(stamp)",
             workingDirectory: project.buildURL,
             additionalDirectories: [project.metadataURL],
             access: .edit(canRunCommands: project.state.agentCanRunCommands),
-            sharedContext: AnythingMachinePrompt.shared(project)
+            sharedContext: AnythingMachinePrompt.shared(project),
+            deniedTools: oldCodeSources(project)
         )
 
         guard let run, !stopRequested else {
@@ -215,11 +238,11 @@ final class BuildSystem {
 
         guard let report = AgentReport.read(from: project.reportURL) else {
             revert(targets)
-            if targets.isEmpty && removed.isEmpty && fm.fileExists(atPath: project.runScriptURL.path) {
+            if targets.isEmpty && fm.fileExists(atPath: project.runScriptURL.path) {
                 append(.success, "Wrote the launcher.")
                 statusMessage = "Build succeeded"
                 finishPhase()
-                return true
+                return deletion.succeeded
             }
             append(.error, run.exitCode == 0
                 ? "\(agent.displayName) finished without writing its build report, so no lines were marked implemented."
@@ -230,53 +253,118 @@ final class BuildSystem {
         }
         try? fm.moveItem(at: project.reportURL, to: project.logsURL.appending(path: "build-\(stamp)-report.json"))
 
-        let outcome = applyBuildReport(report, targets: targets, removed: removed, replaced: replaced, project: project)
+        let outcome = applyBuildReport(report, targets: targets, deletion: deletion, project: project)
         finishPhase()
 
         return outcome.succeeded
     }
 
-    private func applyBuildReport(_ report: AgentReport, targets: [InstructionLine], removed: [RemovedLine], replaced: [RemovedLine], project: Project) -> (built: [InstructionLine], succeeded: Bool) {
+    /// What the deletion run left for the build to know about.
+    private struct DeletionOutcome {
+        /// Rewritten lines whose old code the deletion run didn't account for.
+        var unaccounted: Set<String> = []
+        var removedCount = 0
+        /// Removed lines whose code the deletion run didn't account for. The map keeps them, so the next build tries again.
+        var unconfirmedRemovals = 0
+
+        var succeeded: Bool { unaccounted.isEmpty && unconfirmedRemovals == 0 }
+    }
+
+    /// Places copies of old code live outside the product: version history, earlier runs' prompts and output, and
+    /// Claude Code's saved sessions. The build run is denied all of them, so it builds a rewritten line from its text alone.
+    private func oldCodeSources(_ project: Project) -> [String] {
+        let sessions = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".claude/projects").path
+        return [
+            "Bash(git:*)",
+            "Read(/\(project.logsURL.path)/**)",
+            "Bash(*.anything/logs*)",
+            "Read(/\(sessions)/**)",
+            "Bash(*.claude/projects*)",
+        ]
+    }
+
+    /// Has the agent delete the code of removed and rewritten lines. This run is the only one that reads that code.
+    /// Its map entries are cleared once the code is gone, so the build run can't find the old text or code there either.
+    /// Returns nil when the run didn't finish.
+    private func performDeletion(removed: [RemovedLine], replaced: [RemovedLine], stamp: String, project: Project) async -> DeletionOutcome? {
+        let fm = FileManager.default
+        let agent = project.state.agent
+        statusMessage = "Deleting old code with \(agent.displayName)…"
+        var scope: [String] = []
+        if !replaced.isEmpty { scope.append("\(replaced.count) rewritten \(replaced.count == 1 ? "line" : "lines")") }
+        if !removed.isEmpty { scope.append("\(removed.count) removed \(removed.count == 1 ? "line" : "lines")") }
+        append(.info, "Deleting the old code for \(scope.joined(separator: " and ")) with \(agent.displayName)")
+        try? fm.removeItem(at: project.reportURL)
+
+        let run = await runAgent(
+            prompt: DeletePrompt.make(project: project, removed: removed, replaced: replaced),
+            logName: "delete-\(stamp)",
+            workingDirectory: project.buildURL,
+            additionalDirectories: [project.metadataURL],
+            access: .edit(canRunCommands: project.state.agentCanRunCommands),
+            sharedContext: AnythingMachinePrompt.shared(project)
+        )
+
+        guard let run, !stopRequested else {
+            append(.warning, stopRequested ? "Build stopped." : "The run that deletes old code didn't start.")
+            statusMessage = stopRequested ? "Build stopped" : "Build failed"
+            return nil
+        }
+        guard let report = AgentReport.read(from: project.reportURL) else {
+            append(.error, run.exitCode == 0
+                ? "\(agent.displayName) finished without saying what it deleted, so nothing was built."
+                : "\(agent.displayName) exited with code \(run.exitCode) while deleting old code, so nothing was built.")
+            statusMessage = "Build failed"
+            return nil
+        }
+        try? fm.moveItem(at: project.reportURL, to: project.logsURL.appending(path: "delete-\(stamp)-report.json"))
+        if let summary = report.summary, !summary.isEmpty {
+            append(.agent, summary)
+        }
+
+        var outcome = DeletionOutcome()
+        var mapChanges: [(instructionPath: String, lineID: String, entry: MapEntry?)] = []
+        for old in removed + replaced {
+            let isRemoved = removed.contains { $0.id == old.id }
+            let outcomes = report.nodes.first { $0.id == old.lineID }?.oldCode ?? []
+            for kept in outcomes where kept.result == "kept" {
+                append(.info, "Kept old code for “\(old.entry.builtText)”: \(kept.file)\(kept.symbol.map { " › \($0)" } ?? "") — \(kept.reason ?? "no reason given")")
+            }
+            let left = old.entry.code.filter { location in !outcomes.contains { $0.covers(location) } }
+            guard left.isEmpty else {
+                let places = left.map(\.summary).joined(separator: "; ")
+                if isRemoved {
+                    outcome.unconfirmedRemovals += 1
+                    append(.warning, "The agent didn't say what happened to the code for removed line “\(old.entry.builtText)”: \(places). The next build tries again.")
+                } else {
+                    outcome.unaccounted.insert(old.lineID)
+                    append(.warning, "The agent didn't say whether it deleted the old code for “\(old.entry.builtText)”, so the line wasn't built: \(places)")
+                    if let line = project.locate(lineID: old.lineID) {
+                        line.node.status = .unimplemented
+                        if !line.node.isBug {
+                            line.node.issue = "The old code for this line may still be in the product, so it wasn't built. The next build tries to delete it again: \(places)"
+                        }
+                    }
+                }
+                continue
+            }
+            // The code is gone, so the map forgets the old text and where it was.
+            mapChanges.append((old.instructionPath, old.lineID, nil))
+            if isRemoved { outcome.removedCount += 1 }
+        }
+        project.map.update(mapChanges, buildURL: project.buildURL)
+        return outcome
+    }
+
+    private func applyBuildReport(_ report: AgentReport, targets: [InstructionLine], deletion: DeletionOutcome, project: Project) -> (built: [InstructionLine], succeeded: Bool) {
         var built: [InstructionLine] = []
         var issues = 0
-        var confirmedRemovals = Set<String>()
-        var leftovers = 0
         var mapChanges: [(instructionPath: String, lineID: String, entry: MapEntry?)] = []
-
-        /// Old code the report doesn't say it deleted, trimmed or kept. Kept code and its reason go in the log.
-        func unaccounted(_ old: RemovedLine, in entry: ReportedLine) -> [CodeLocation] {
-            let outcomes = entry.oldCode ?? []
-            for outcome in outcomes where outcome.result == "kept" {
-                append(.info, "Kept old code for “\(old.entry.builtText)”: \(outcome.file)\(outcome.symbol.map { " › \($0)" } ?? "") — \(outcome.reason ?? "no reason given")")
-            }
-            return old.entry.code.filter { location in !outcomes.contains { $0.covers(location) } }
-        }
 
         for entry in report.nodes {
             switch entry.result {
-            case "removed":
-                guard let line = removed.first(where: { $0.lineID == entry.id }) else { continue }
-                let leftCode = unaccounted(line, in: entry)
-                guard leftCode.isEmpty else {
-                    // Its map entry stays, so the next build asks again.
-                    append(.warning, "The agent didn't say what happened to the old code for “\(line.entry.builtText)”: \(leftCode.map(\.summary).joined(separator: "; "))")
-                    continue
-                }
-                mapChanges.append((line.instructionPath, line.lineID, nil))
-                confirmedRemovals.insert(line.lineID)
             case "implemented":
                 guard let line = project.locate(lineID: entry.id) else { continue }
-                if let old = replaced.first(where: { $0.lineID == entry.id }) {
-                    let leftCode = unaccounted(old, in: entry)
-                    guard leftCode.isEmpty else {
-                        // Not built until its old code is accounted for. The map keeps the old entry, so the next build
-                        // lists that code for deletion again, and verification can't clear the problem in the meantime.
-                        leftovers += 1
-                        line.node.status = .unimplemented
-                        line.node.issue = "The build didn't say whether it deleted this line's old code, so it may still be in the product: \(leftCode.map(\.summary).joined(separator: "; "))"
-                        continue
-                    }
-                }
                 let existing = project.map.entry(for: line.node.lineID, in: line.file.relativePath)
                 let code = entry.locations ?? existing?.code ?? []
                 mapChanges.append((line.file.relativePath, line.node.lineID, MapEntry(builtText: line.node.text, code: code)))
@@ -289,6 +377,7 @@ final class BuildSystem {
                 if line.node.status == .inProgress { issues += 1 }
                 line.node.status = .unimplemented
                 line.node.issue = entry.issue ?? "The agent couldn't implement this line."
+                line.node.isBug = false
             }
         }
         project.map.update(mapChanges, buildURL: project.buildURL)
@@ -297,7 +386,6 @@ final class BuildSystem {
             target.node.status == .inProgress && !built.contains(where: { $0.node === target.node })
         }
         revert(missing)
-        let unconfirmed = removed.filter { !confirmedRemovals.contains($0.lineID) }
 
         if let summary = report.summary, !summary.isEmpty {
             append(.agent, summary)
@@ -305,19 +393,17 @@ final class BuildSystem {
         if !missing.isEmpty {
             append(.warning, "The agent didn't report on \(missing.count) \(missing.count == 1 ? "line" : "lines"). They stay unimplemented.")
         }
-        if !unconfirmed.isEmpty {
-            append(.warning, "The agent didn't confirm removing the code for \(unconfirmed.count) removed \(unconfirmed.count == 1 ? "line" : "lines"). The next build tries again.")
-        }
         for (file, node) in project.nodesWithIssues where targets.contains(where: { $0.node === node }) {
             append(.warning, "\(file.name): \(node.text) — \(node.issue ?? "")")
         }
 
         var parts = ["\(built.count) built"]
-        if !confirmedRemovals.isEmpty { parts.append("\(confirmedRemovals.count) removed") }
+        if deletion.removedCount > 0 { parts.append("\(deletion.removedCount) removed") }
         if issues > 0 { parts.append("\(issues) \(issues == 1 ? "issue" : "issues")") }
-        if leftovers > 0 { parts.append("\(leftovers) with old code unaccounted for") }
+        if !deletion.unaccounted.isEmpty { parts.append("\(deletion.unaccounted.count) not built because old code may remain") }
+        if deletion.unconfirmedRemovals > 0 { parts.append("\(deletion.unconfirmedRemovals) removals unconfirmed") }
         if !missing.isEmpty { parts.append("\(missing.count) not built") }
-        let succeeded = issues == 0 && leftovers == 0 && missing.isEmpty && unconfirmed.isEmpty
+        let succeeded = issues == 0 && missing.isEmpty && deletion.succeeded
         statusMessage = "Build \(succeeded ? "finished" : "finished with problems"): \(parts.joined(separator: ", "))"
         append(succeeded ? .success : .warning, statusMessage)
         return (built, succeeded)
@@ -430,6 +516,7 @@ final class BuildSystem {
             case "passed":
                 node.status = .implemented
                 node.issue = nil
+                node.isBug = false
                 node.verification = Verification(result: .passed, evidence: evidence, date: now)
                 let existing = project.map.entry(for: node.lineID, in: line.file.relativePath)
                 mapChanges.append((line.file.relativePath, node.lineID, MapEntry(builtText: node.text, code: entry.locations ?? existing?.code ?? [])))
@@ -683,7 +770,8 @@ final class BuildSystem {
         access: AgentAccess,
         effort: AgentEffort = .standard,
         allowsHelpers: Bool = true,
-        sharedContext: String? = nil
+        sharedContext: String? = nil,
+        deniedTools: [String] = []
     ) async -> AgentRun? {
         guard let project else { return nil }
         let agent = project.state.agent
@@ -723,7 +811,7 @@ final class BuildSystem {
         // Steps and conversation size are counted separately for the main agent (key "") and each helper agent it starts.
         var steps: [String: Int] = [:]
         var lastContext: [String: Int] = [:]
-        let arguments = agent.arguments(workingDirectory: workingDirectory, additionalDirectories: additionalDirectories, access: access, effort: effort, allowsHelpers: allowsHelpers, systemPromptFile: systemPromptFile)
+        let arguments = agent.arguments(workingDirectory: workingDirectory, additionalDirectories: additionalDirectories, access: access, effort: effort, allowsHelpers: allowsHelpers, systemPromptFile: systemPromptFile, deniedTools: deniedTools)
         Logger.anythingMachine.info("Starting \(agent.displayName, privacy: .public) for \(logName, privacy: .public): \(arguments.joined(separator: " "), privacy: .public)")
 
         do {

@@ -66,7 +66,8 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
     /// `additionalDirectories` are folders outside the working directory the agent may also use.
     /// Without `allowsHelpers`, Claude Code can't hand work to a helper agent, which skims files on a smaller model.
     /// `systemPromptFile` is appended to Claude Code's system prompt. Codex has no equivalent, so its caller puts that text in the prompt.
-    func arguments(workingDirectory: URL, additionalDirectories: [URL], access: AgentAccess, effort: AgentEffort = .standard, allowsHelpers: Bool = true, systemPromptFile: URL? = nil) -> [String] {
+    /// `deniedTools` are Claude Code permission rules, like `Bash(git:*)`, that the run can't use. Codex has no equivalent.
+    func arguments(workingDirectory: URL, additionalDirectories: [URL], access: AgentAccess, effort: AgentEffort = .standard, allowsHelpers: Bool = true, systemPromptFile: URL? = nil, deniedTools: [String] = []) -> [String] {
         var extraDirectories = additionalDirectories.flatMap { ["--add-dir", $0.path] }
         if let systemPromptFile, self == .claudeCode {
             extraDirectories += ["--append-system-prompt-file", systemPromptFile.path]
@@ -84,6 +85,7 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
                     "-p",
                     "--output-format", "stream-json",
                     "--verbose",
+                    "--no-session-persistence",
                     "--permission-mode", "default",
                 ] + extraDirectories + [
                     "--tools", "Read,Glob,Grep",
@@ -92,15 +94,18 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
                 let tools = canRunCommands ? "Read Write Edit Glob Grep Bash" : "Read Write Edit Glob Grep"
                 // Allowed tools only skip the permission prompt; a tool has to be disallowed to keep it out of the session.
                 // The helper tool is named Agent in tool calls and Task in the session's tool list.
-                let blocked = allowsHelpers ? [] : ["--disallowedTools", "Agent Task"]
+                // Each rule is its own argument, so paths with spaces stay whole.
+                let blocked = (allowsHelpers ? [] : ["Agent", "Task"]) + deniedTools
                 return [
                     "-p",
                     "--output-format", "stream-json",
                     "--verbose",
+                    // The app keeps its own log of every run. A saved session would be one more copy of the code it read.
+                    "--no-session-persistence",
                     "--permission-mode", "acceptEdits",
                 ] + extraDirectories + [
                     "--allowedTools", tools,
-                ] + blocked
+                ] + (blocked.isEmpty ? [] : ["--disallowedTools"] + blocked)
             }
         case .codex:
             return [

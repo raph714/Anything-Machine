@@ -1,32 +1,39 @@
 {
   "fingerprints" : {
-    "Anything Machine/Agents/Agents.swift" : "a304a5917986c75903aac9398fb1de1707cf877870651748c1dd2efb972e657a",
+    "Anything Machine/Agents/Agents.swift" : "3d9e83c378f30a633aca73222e5aabc5ae11c49bb0f8ceab6feef867138b23ab",
     "Anything Machine/Anything_MachineApp.swift" : "a60f1264ee78a733808e8fbba40bc398fbf38980e2b5c1c43c77523602960de6",
-    "Anything Machine/Build/BuildPrompt.swift" : "da297941197ff4e27d31a1f5fb88b6f6be5f43463582b2a641a64cb9bfba3991",
-    "Anything Machine/Build/BuildSystem.swift" : "ab8a7ffd4e61a8e95c1d972fc35affbc71a91210d1f5315e868dbd8d617e40c0",
+    "Anything Machine/Build/BuildPrompt.swift" : "b5d24c72e10eb78e9905af0a3867b775e7cafd20c65d57e7bea218bf495b1a76",
+    "Anything Machine/Build/BuildSystem.swift" : "1cb790cd4bbc53a7968e9675f3b1543369e7548b5298c5f9d1a14435369d5e06",
     "Anything Machine/Model/AMFormat.swift" : "2d5a9f4b12d884857dd374d7bb6390a23a0ae2a7b67b85d245478a3014ec4548",
-    "Anything Machine/Model/AMNode.swift" : "eeedb91e62ada95e2fe74ca85aa05687eb978f77c2c730ea819c778ff185d95b",
+    "Anything Machine/Model/AMNode.swift" : "c5b08ffb670895f2200c0f9550fe82ab2fbd6faef876b8051044be287a35bb1d",
     "Anything Machine/Model/EditorState.swift" : "15206fae407d33a1a65cb956309d613e601e744a4eb325dd916059ebfe69d7f7",
-    "Anything Machine/Model/EditorUndo.swift" : "8e1530c814a493cf27c058a96f24882efa79d84893afa7b4b99d0d2aa7276930",
+    "Anything Machine/Model/EditorUndo.swift" : "1d853923d5008bb0d30d2d45404c8a6f9537249161e8b5948a68feef2f0dd8c2",
     "Anything Machine/Model/FolderWatcher.swift" : "8b1c8df08cce30b080646b03047482f871a4b1ec9af995b42215c8aac0956d45",
-    "Anything Machine/Model/InstructionFile.swift" : "21972f063c1412ecc1e7e6c82c39a98ea4e97713bc4d2c08d4309cf4c5cd605d",
-    "Anything Machine/Model/NodeActions.swift" : "bd132e626af023be53060f06e65538f9316f1a4204eb9b2f3c3a6dd90ab8d879",
+    "Anything Machine/Model/InstructionFile.swift" : "efc603e57a5d07fb0ae6e4050aa40f646bf8c26b42ae84a5231ff9d337fc7048",
+    "Anything Machine/Model/NodeActions.swift" : "fc522b9389a55b7ace9755c6a2f0215a76ae2850b6eab37db3c8903ac9880921",
     "Anything Machine/Model/Project.swift" : "a73775e195bc8a78878fadfba6fd684da49ad9964dbf132e7fddf19576a60598",
     "Anything Machine/Model/ProjectMap.swift" : "9a236490b04007ba8e80e8ebe224e645282b3278ab56d6d80deb9fc6bcc26928",
-    "Anything Machine/Views/NodeRow.swift" : "ab29205b8e428aa21f74718f8dfbe26a13016e4b3e238d491be6f29cf223f2e6",
+    "Anything Machine/Views/InspectorView.swift" : "454dffca3d6ef5aa64ce947361c350f2efc3daa9e8c256b11d482692f7a8ce06",
+    "Anything Machine/Views/NodeRow.swift" : "0db32be5d5db2b967b68b0eb1cb051f283fe15f0887dbb20f7489190b92c96ac",
     "Anything Machine/Views/NodeTextField.swift" : "887ed4361b03f7b114785727f2d859ca25727769d92753a3309c70ed2ac97d50",
-    "Anything Machine/Views/TreeEditorView.swift" : "f90be765572ef172a7089502e8867c23f687c1df8c691357eaea0f8673603681"
+    "Anything Machine/Views/ProjectView.swift" : "c022e902781396dd7070aedf822ebc2a6fa1cc4175e5930abc2f2b5fd3b0e18f",
+    "Anything Machine/Views/TreeEditorView.swift" : "0bd797681fe491e602c053618cc699c73ce2b7121bdcba9b23edd839ecd4467f"
   },
   "lines" : {
     "006f847f" : {
-      "builtText" : "the colored dot is shown on the right side of the node next to the ... button",
+      "builtText" : "the colored dot is shown on the right side of the node",
       "code" : [
         {
-          "endLine" : 47,
+          "endLine" : 52,
           "file" : "Anything Machine/Views/NodeRow.swift",
-          "note" : "StatusDot at line 43 is placed directly before NodeMenu at line 46 in the HStack",
-          "startLine" : 43,
+          "startLine" : 37,
           "symbol" : "NodeRow.body"
+        },
+        {
+          "endLine" : 146,
+          "file" : "Anything Machine/Views/NodeRow.swift",
+          "startLine" : 100,
+          "symbol" : "StatusDot"
         }
       ]
     },
@@ -71,6 +78,18 @@
           "file" : "Anything Machine/Views/NodeRow.swift",
           "startLine" : 115,
           "symbol" : "NodeRow.moveHandle"
+        }
+      ]
+    },
+    "08705d6c" : {
+      "builtText" : "the gutter is always flush with the left side of the view",
+      "code" : [
+        {
+          "endLine" : 113,
+          "file" : "Anything Machine/Views/NodeRow.swift",
+          "note" : "HStack of Rectangle bands starts at x=0; depth indentation arises from the ribbon width growing with each ancestor band, keeping the gutter origin flush-left",
+          "startLine" : 87,
+          "symbol" : "NodeRow.gutter"
         }
       ]
     },
@@ -153,6 +172,17 @@
           "file" : "Anything Machine/Model/AMNode.swift",
           "startLine" : 24,
           "symbol" : "AMNode"
+        }
+      ]
+    },
+    "19fbf7bf" : {
+      "builtText" : "the inspector goes from top to bottom of window just like the file browser on the left.",
+      "code" : [
+        {
+          "endLine" : 95,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "startLine" : 54,
+          "symbol" : "ProjectView.body"
         }
       ]
     },
@@ -352,13 +382,13 @@
       ]
     },
     "38114513" : {
-      "builtText" : "allow the user to change a node's status from its menu",
+      "builtText" : "allow the user to change a node's status from the inspector",
       "code" : [
         {
-          "endLine" : 222,
-          "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 215,
-          "symbol" : "NodeMenu.body"
+          "endLine" : 133,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 118,
+          "symbol" : "NodeInspector.statusSection"
         }
       ]
     },
@@ -413,13 +443,37 @@
       ]
     },
     "481bef68" : {
-      "builtText" : "buttons under it include build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI.",
+      "builtText" : "the inspector has build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI.",
       "code" : [
         {
-          "endLine" : 93,
-          "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 58,
-          "symbol" : "NodeRow.body"
+          "endLine" : 89,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 77,
+          "symbol" : "NodeInspector.buildVerifySection"
+        },
+        {
+          "endLine" : 101,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 92,
+          "symbol" : "NodeInspector.structureSection"
+        },
+        {
+          "endLine" : 115,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 104,
+          "symbol" : "NodeInspector.branchSection"
+        },
+        {
+          "endLine" : 133,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 118,
+          "symbol" : "NodeInspector.statusSection"
+        },
+        {
+          "endLine" : 144,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 136,
+          "symbol" : "NodeInspector.navigationSection"
         }
       ]
     },
@@ -647,13 +701,24 @@
       ]
     },
     "79b8113f" : {
-      "builtText" : "branches are shown as a drop down menu, to make it easy to inspect the sub trees from each option.",
+      "builtText" : "branches are shown as a drop down menu in the inspector, to make it easy to inspect the sub trees from each option.",
       "code" : [
         {
-          "endLine" : 207,
-          "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 175,
-          "symbol" : "BranchMenu.body"
+          "endLine" : 115,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 104,
+          "symbol" : "NodeInspector.branchSection"
+        }
+      ]
+    },
+    "7a90bbf5" : {
+      "builtText" : "the inspector has a report bug button, for when the product doesn't do what a node says",
+      "code" : [
+        {
+          "endLine" : 101,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 86,
+          "symbol" : "NodeInspector.buildVerifySection"
         }
       ]
     },
@@ -726,6 +791,29 @@
         }
       ]
     },
+    "8280bc52" : {
+      "builtText" : "it also has show all children, delete, and the node's code from the map, where clicking a location opens its file",
+      "code" : [
+        {
+          "endLine" : 101,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 92,
+          "symbol" : "NodeInspector.structureSection"
+        },
+        {
+          "endLine" : 171,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 156,
+          "symbol" : "NodeInspector.codeSection"
+        },
+        {
+          "endLine" : 176,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 173,
+          "symbol" : "NodeInspector.deleteSection"
+        }
+      ]
+    },
     "85430c05" : {
       "builtText" : "branches can be pruned",
       "code" : [
@@ -745,6 +833,24 @@
           "file" : "Anything Machine/Views/NodeTextField.swift",
           "startLine" : 197,
           "symbol" : "NodeTextField.Coordinator.control(_:textView:doCommandBy:)"
+        }
+      ]
+    },
+    "88d97ac4" : {
+      "builtText" : "the gutter looks like a ribbon, similar to xcode, with different colors representing click targets to expand/contract nodes",
+      "code" : [
+        {
+          "endLine" : 113,
+          "file" : "Anything Machine/Views/NodeRow.swift",
+          "note" : "Ancestor bands use levelColors at 30% opacity; the current-depth band uses 55% opacity (15% for leaves) with a chevron overlay, forming a multi-color ribbon of click targets",
+          "startLine" : 87,
+          "symbol" : "NodeRow.gutter"
+        },
+        {
+          "endLine" : 19,
+          "file" : "Anything Machine/Views/NodeRow.swift",
+          "startLine" : 19,
+          "symbol" : "NodeRow.gutterBandWidth"
         }
       ]
     },
@@ -771,15 +877,49 @@
         }
       ]
     },
-    "8cca162e" : {
-      "builtText" : "hovering a node shows buttons under it",
+    "8b27b44c" : {
+      "builtText" : "the author describes what's wrong, and the description becomes the node's problem, marked as a bug",
       "code" : [
         {
-          "endLine" : 91,
-          "file" : "Anything Machine/Views/NodeRow.swift",
-          "note" : "isHovering state drives visibility of the button bar under each node",
-          "startLine" : 58,
-          "symbol" : "NodeRow.body"
+          "endLine" : 119,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 103,
+          "symbol" : "NodeInspector.reportBug()"
+        },
+        {
+          "endLine" : 37,
+          "file" : "Anything Machine/Model/NodeActions.swift",
+          "startLine" : 37,
+          "symbol" : "NodeAction.reportBug"
+        },
+        {
+          "endLine" : 190,
+          "file" : "Anything Machine/Model/NodeActions.swift",
+          "startLine" : 186,
+          "symbol" : "Project.apply(_:on:in:) case .reportBug"
+        }
+      ]
+    },
+    "8cca162e" : {
+      "builtText" : "the inspector on the right side of the window shows the controls for the selected node",
+      "code" : [
+        {
+          "endLine" : 22,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 8,
+          "symbol" : "InspectorView"
+        },
+        {
+          "endLine" : 171,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 25,
+          "symbol" : "NodeInspector"
+        },
+        {
+          "endLine" : 85,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "startLine" : 53,
+          "symbol" : "ProjectView.body"
         }
       ]
     },
@@ -875,6 +1015,17 @@
         }
       ]
     },
+    "a31fb341" : {
+      "builtText" : "a node with a reported bug goes back to unimplemented, so the next build fixes it",
+      "code" : [
+        {
+          "endLine" : 190,
+          "file" : "Anything Machine/Model/NodeActions.swift",
+          "startLine" : 186,
+          "symbol" : "Project.apply(_:on:in:) case .reportBug"
+        }
+      ]
+    },
     "a90d49c4" : {
       "builtText" : "agent: a local coding agent, claude code or codex, that does the ai work with the person's own sign-in",
       "code" : [
@@ -933,12 +1084,37 @@
       ]
     },
     "b00d2604" : {
-      "builtText" : "buttons under the problem verify the node again, mark it verified, or dismiss the problem",
+      "builtText" : "the inspector has buttons to verify the node again, mark it verified, or dismiss the problem",
       "code" : [
         {
-          "endLine" : 66,
+          "endLine" : 153,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 148,
+          "symbol" : "NodeInspector.issueSection"
+        },
+        {
+          "endLine" : 89,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 77,
+          "symbol" : "NodeInspector.buildVerifySection"
+        }
+      ]
+    },
+    "b4369302" : {
+      "builtText" : "the gutter does not indent with the text",
+      "code" : [
+        {
+          "endLine" : 107,
           "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 49,
+          "note" : "Gutter is now a single fixed-width band; no ForEach over depth levels",
+          "startLine" : 88,
+          "symbol" : "NodeRow.gutter"
+        },
+        {
+          "endLine" : 59,
+          "file" : "Anything Machine/Views/NodeRow.swift",
+          "note" : "Text content indented via padding(.leading, 6 + depth * indentWidth) instead of gutter width",
+          "startLine" : 59,
           "symbol" : "NodeRow.body"
         }
       ]
@@ -1121,36 +1297,48 @@
       ]
     },
     "e99afeca" : {
-      "builtText" : "a control on each node to open and close the next layer",
+      "builtText" : "a gutter on the left side of the view allows expanding and contracting nodes like to xcode",
       "code" : [
         {
           "endLine" : 103,
           "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 85,
-          "symbol" : "NodeRow.disclosure"
+          "startLine" : 86,
+          "symbol" : "NodeRow.gutter"
+        },
+        {
+          "endLine" : 75,
+          "file" : "Anything Machine/Views/NodeRow.swift",
+          "startLine" : 20,
+          "symbol" : "NodeRow.body"
         }
       ]
     },
     "f36b6b06" : {
-      "builtText" : "node status and controls displayed as a colored dot and a dropdown menu hidden by \"...\"",
+      "builtText" : "each node shows its status as a colored dot, and its controls are in the inspector",
       "code" : [
         {
-          "endLine" : 185,
+          "endLine" : 68,
           "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 131,
+          "startLine" : 22,
+          "symbol" : "NodeRow.body"
+        },
+        {
+          "endLine" : 146,
+          "file" : "Anything Machine/Views/NodeRow.swift",
+          "startLine" : 100,
           "symbol" : "StatusDot"
         },
         {
-          "endLine" : 281,
-          "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 232,
-          "symbol" : "NodeMenu"
+          "endLine" : 22,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 8,
+          "symbol" : "InspectorView"
         },
         {
-          "endLine" : 47,
-          "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 18,
-          "symbol" : "NodeRow.body"
+          "endLine" : 171,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 25,
+          "symbol" : "NodeInspector"
         }
       ]
     },

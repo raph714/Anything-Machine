@@ -6,8 +6,6 @@ struct NodeRow: View {
     let depth: Int
     let isFocused: Bool
     let focusRequest: FocusRequest?
-    /// Where this line's code lives, from the map.
-    let code: [CodeLocation]
     /// All node texts in the project, for [[link]] autocomplete.
     var allNodeTexts: [String] = []
     /// Called when the user command-clicks a [[link]]. Returns a Bool for discardable chaining.
@@ -18,15 +16,16 @@ struct NodeRow: View {
     @State private var isDropTarget = false
 
     private static let levelColors: [Color] = [.blue, .purple, .teal, .orange, .pink, .green]
+    private static let gutterBandWidth: CGFloat = 12
+    private static let indentWidth: CGFloat = 12
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
+            gutter
             moveHandle
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    disclosure
-
                     NodeTextField(
                         text: node.text,
                         placeholder: depth == 0 ? "What are you making?" : "Add detail",
@@ -47,14 +46,7 @@ struct NodeRow: View {
                             .help("This line is long. Try splitting it into shorter lines indented under it.")
                     }
 
-                    if !node.alternates.isEmpty {
-                        BranchMenu(node: node, perform: perform)
-                    }
-
                     StatusDot(status: node.status, hasIssue: node.issue != nil, verification: node.verification)
-
-                    NodeMenu(node: node, code: code, perform: perform)
-                        .opacity(isHovering || isFocused ? 1 : 0)
                 }
 
                 if let issue = node.issue {
@@ -62,47 +54,9 @@ struct NodeRow: View {
                         .font(.callout)
                         .foregroundStyle(.red)
                         .textSelection(.enabled)
-                        .padding(.leading, 36)
-                }
-
-                if isHovering || isFocused || node.issue != nil {
-                    HStack(spacing: 8) {
-                        Button("Build") { _ = perform(.build) }
-                            .help(buildCount == 1
-                                ? "Have the agent build this line"
-                                : "Have the agent build the \(buildCount) lines here that still need building")
-                        Button(node.issue == nil ? "Verify" : "Verify Again") { _ = perform(.verify) }
-                            .help("Check this line against the product")
-                        Button("Add Child") { _ = perform(.addChild) }
-                            .help("Add a child line to refine this one")
-                        Button("Add Branch") { _ = perform(.addBranch) }
-                            .help("Add an alternate version of this line")
-                        if !node.alternates.isEmpty {
-                            BranchMenu(node: node, perform: perform)
-                        }
-                        Picker("Status", selection: Binding(get: { node.status }, set: { _ = perform(.setStatus($0)) })) {
-                            ForEach(NodeStatus.allCases) { status in
-                                Text(status.label).tag(status)
-                            }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
-                        Button("Navigate To") { _ = perform(.navigateTo) }
-                            .help("View this line as the root of the tree")
-                        Button("Expand with AI") { _ = perform(.expandWithAI) }
-                            .help("Break this line down into sub-processes using AI")
-                        if node.issue != nil {
-                            Button("Mark as Verified") { _ = perform(.markVerified) }
-                                .help("Vouch for this line yourself, when the check was wrong")
-                            Button("Dismiss") { _ = perform(.dismissIssue) }
-                                .help("Clear this problem and leave the line as it is")
-                        }
-                    }
-                    .controlSize(.small)
-                    .padding(.leading, 36)
                 }
             }
-            .padding(.leading, CGFloat(depth) * 22 + 8)
+            .padding(.leading, 6 + CGFloat(depth) * Self.indentWidth)
             .padding(.trailing, 8)
             .padding(.vertical, 3)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -122,13 +76,6 @@ struct NodeRow: View {
         }
     }
 
-    /// How many lines a Build here would send: those in this line's subtree that aren't implemented yet.
-    private var buildCount: Int {
-        var count = 0
-        node.forEach { if !$0.text.isEmpty && $0.status != .implemented { count += 1 } }
-        return max(count, 1)
-    }
-
     private var background: some View {
         ZStack {
             Self.levelColors[depth % Self.levelColors.count].opacity(0.05)
@@ -136,6 +83,27 @@ struct NodeRow: View {
                 Color.accentColor.opacity(0.12)
             }
         }
+    }
+
+    private var gutter: some View {
+        Button {
+            _ = perform(.toggleExpanded)
+        } label: {
+            ZStack {
+                Rectangle()
+                    .fill(Self.levelColors[depth % Self.levelColors.count]
+                        .opacity(node.children.isEmpty ? 0.15 : 0.55))
+                if !node.children.isEmpty {
+                    Image(systemName: node.isExpanded ? "chevron.down" : "chevron.right")
+                        .font(.system(size: 7, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+            }
+            .frame(width: Self.gutterBandWidth)
+        }
+        .buttonStyle(.plain)
+        .disabled(node.children.isEmpty)
+        .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder
@@ -153,25 +121,6 @@ struct NodeRow: View {
         }
     }
 
-    @ViewBuilder
-    private var disclosure: some View {
-        if node.children.isEmpty {
-            Color.clear.frame(width: 14, height: 14)
-        } else {
-            Button {
-                _ = perform(NSEvent.modifierFlags.contains(.option) ? .expandAll : .toggleExpanded)
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
-                    .rotationEffect(.degrees(node.isExpanded ? 90 : 0))
-                    .frame(width: 14, height: 14)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .help(node.isExpanded ? "Hide children (Option-click to show all)" : "Show children (Option-click to show all)")
-        }
-    }
 }
 
 struct StatusDot: View {
@@ -230,7 +179,7 @@ struct StatusDot: View {
     }
 }
 
-private struct BranchMenu: View {
+struct BranchMenu: View {
     let node: AMNode
     let perform: (NodeAction) -> Bool
 
@@ -272,55 +221,5 @@ private struct BranchMenu: View {
             meta = " — \(at.formatted(date: .abbreviated, time: .omitted))"
         }
         return text + children + meta
-    }
-}
-
-private struct NodeMenu: View {
-    let node: AMNode
-    let code: [CodeLocation]
-    let perform: (NodeAction) -> Bool
-
-    var body: some View {
-        Menu {
-            Picker("Status", selection: Binding(get: { node.status }, set: { _ = perform(.setStatus($0)) })) {
-                ForEach(NodeStatus.allCases) { status in
-                    Text(status.label).tag(status)
-                }
-            }
-            Divider()
-            Button("Add Child") { _ = perform(.addChild) }
-            Button("Add Branch") { _ = perform(.addBranch) }
-            if !node.children.isEmpty {
-                Button("Show All Children") { _ = perform(.expandAll) }
-            }
-            Divider()
-            Button("Build This Line") { _ = perform(.build) }
-                .disabled(node.text.isEmpty)
-            Button("Verify This Line") { _ = perform(.verify) }
-                .disabled(node.text.isEmpty)
-            if node.issue != nil || node.verification?.result != .passed {
-                Button("Mark as Verified") { _ = perform(.markVerified) }
-            }
-            if node.issue != nil {
-                Button("Dismiss Problem") { _ = perform(.dismissIssue) }
-            }
-            if !code.isEmpty {
-                Menu("Code") {
-                    ForEach(code, id: \.self) { location in
-                        Button(location.summary) { _ = perform(.openCode(location)) }
-                    }
-                }
-            }
-            Divider()
-            Button("Navigate to This Line") { _ = perform(.navigateTo) }
-            Divider()
-            Button("Delete Line", role: .destructive) { _ = perform(.delete) }
-        } label: {
-            Image(systemName: "ellipsis")
-                .frame(width: 18, height: 14)
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
     }
 }

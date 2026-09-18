@@ -33,6 +33,8 @@ enum NodeAction {
     case markVerified
     /// Clears a problem without changing anything else.
     case dismissIssue
+    /// Records the author's description of wrong behavior as the node's problem, and marks it as a bug.
+    case reportBug(String)
     /// Shows a product file the map links to this line.
     case openCode(CodeLocation)
     /// Uses this node as the root of the tree view, showing only its subtree.
@@ -91,6 +93,7 @@ extension Project {
         case .delete: ("Delete Line", false)
         case .markVerified: ("Mark as Verified", true)
         case .dismissIssue: ("Dismiss Problem", true)
+        case .reportBug: ("Report Bug", true)
         case .focused, .toggleExpanded, .expandAll, .build, .verify, .openCode, .navigateTo, .expandWithAI, .navigateToLinkedNode: nil
         }
     }
@@ -128,7 +131,7 @@ extension Project {
             return true
         case .setStatus(let status):
             node.status = status
-            if status == .implemented { node.issue = nil }
+            if status == .implemented { node.issue = nil; node.isBug = false }
         case .addChild:
             let child = AMNode(text: "")
             node.addChild(child)
@@ -174,10 +177,17 @@ extension Project {
         case .markVerified:
             node.status = .implemented
             node.issue = nil
+            node.isBug = false
             node.verification = Verification(result: .passed, evidence: "Manually verified.", date: Date())
         case .dismissIssue:
             guard node.issue != nil else { return false }
             node.issue = nil
+            node.isBug = false
+        case .reportBug(let description):
+            node.status = .unimplemented
+            node.issue = description
+            node.isBug = true
+            node.verification = nil
         case .openCode(let location):
             selectedURL = buildURL.appending(path: location.file)
             return true

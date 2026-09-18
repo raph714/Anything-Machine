@@ -79,10 +79,12 @@ extension Project {
             if let now = currentByID[record.id], now.text == record.text {
                 record.status = now.status
                 record.issue = now.issue
+                record.isBug = now.isBug
                 record.verification = now.verification
             } else if let builtText = map.entry(for: record.id, in: file.relativePath)?.builtText, builtText != record.text {
                 record.status = .unimplemented
                 record.issue = nil
+                record.isBug = nil
                 record.verification = nil
             }
             return record

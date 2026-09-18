@@ -206,6 +206,9 @@ enum AnythingMachinePrompt {
         } else {
             text += "\n  - No code mapped yet"
         }
+        if line.node.isBug, let issue = line.node.issue {
+            text += "\n  - Reported bug: \(issue)"
+        }
         return text
     }
 }
@@ -213,9 +216,8 @@ enum AnythingMachinePrompt {
 enum BuildPrompt {
     /// `focused` is a build of particular lines rather than everything that changed. It also points at the code
     /// the map already knows about. The instructions and the map come from `AnythingMachinePrompt.shared`.
-    /// `replaced` are targets whose text changed since their code was built. Their old code is listed for deletion
-    /// with the removed lines, and their new text is built as if the line were new, so the old code can't shape it.
-    static func make(project: Project, targets: [InstructionLine], removed: [RemovedLine], replaced: [RemovedLine], focused: Bool = false) -> String {
+    /// Removed and rewritten lines' code was deleted by an earlier run, and this prompt never mentions it.
+    static func make(project: Project, targets: [InstructionLine], focused: Bool = false) -> String {
         let workspace = project.buildIsProjectFolder
             ? """
             Your current working directory is the project folder, and the code already in it is the product. The instruction files and the project file `\(project.fileURL.lastPathComponent)` live alongside the code. Change the code in place. Never modify, move or delete the `.am` files, the project file, or the `.anything` folder, apart from the files this prompt asks you to write.
@@ -224,26 +226,9 @@ enum BuildPrompt {
             Your current working directory is the build folder, which holds the product. Write all code there, and nowhere else. Never modify the project's `.am` instruction files.
             """
 
-        let oldLines = removed.map { ($0, "removed") } + replaced.map { ($0, "rewritten") }
-        let deleteSection = oldLines.isEmpty ? "" : """
-        ## Delete old code first
-
-        Before you build anything, delete the code below. Each entry is a line that was removed from the instructions or rewritten, with its old text and the code that implemented it. None of it is a fallback or a starting point: don't keep it, don't copy from it, and don't read it for hints about what a rewritten line means. A rewritten line is built again from its new text alone.
-
-        Some locations also hold code for lines that still exist. Delete only what implements the old text, and leave the rest.
-
-        \(oldLines.map { line, change in
-            let code = line.entry.code.map { "  - \($0.summary)" }.joined(separator: "\n")
-            return "- `\(line.lineID)` \(change), in \(line.instructionPath). It said: \(line.entry.builtText)\n" + code
-        }.joined(separator: "\n"))
-
-        """
-
         let whatToBuild: String
-        if targets.isEmpty && removed.isEmpty {
+        if targets.isEmpty {
             whatToBuild = "No lines changed, but the launcher at `\(project.runScriptURL.path)` is missing. Only write the launcher."
-        } else if targets.isEmpty {
-            whatToBuild = "No lines were added or changed. Only delete the old code listed above."
         } else {
             let list = targets.map { line -> String in
                 var text = "- `\(line.node.lineID)` \(line.node.text)"
@@ -252,6 +237,9 @@ enum BuildPrompt {
                    entry.builtText == line.node.text, !entry.code.isEmpty {
                     text += "\n  - Its code: " + entry.code.map(\.summary).joined(separator: "; ")
                 }
+                if let issue = line.node.issue {
+                    text += "\n  - Problem to fix: \(issue)"
+                }
                 return text
             }
             whatToBuild = """
@@ -259,7 +247,7 @@ enum BuildPrompt {
 
             \(list.joined(separator: "\n"))
 
-            A line that was rewritten is built as if it were new. Work out everything its text covers, every case and not just the first one that comes to mind, and implement all of it. Lines that aren't listed here are already built. Change their code only when these lines require it.
+            For each line, work out everything its text covers, every case and not just the first one that comes to mind, and implement all of it. Lines that aren't listed here are already built. Change their code only when these lines require it.
             """
         }
 
@@ -285,7 +273,6 @@ enum BuildPrompt {
 
         \(AnythingMachinePrompt.unbuilt(project))
 
-        \(deleteSection)
         ## What to build now
 
         \(whatToBuild)
@@ -313,23 +300,68 @@ enum BuildPrompt {
           "summary": "One or two sentences about what changed.",
           "nodes": [
             { "id": "a1b2c3d4", "result": "implemented", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()", "startLine": 12, "endLine": 40 }] },
-            { "id": "b2c3d4e5", "result": "implemented", "code": [{ "file": "Sources/Editor.swift", "symbol": "Editor.joinLine()" }], "oldCode": [
-              { "file": "Sources/Editor.swift", "symbol": "Editor.handleKey(_:)", "result": "trimmed" },
-              { "file": "Sources/Outdent.swift", "result": "deleted" }
-            ] },
-            { "id": "e5f6a7b8", "result": "issue", "issue": "Short question for the author." },
-            { "id": "c9d0e1f2", "result": "removed", "oldCode": [
-              { "file": "Sources/Theme.swift", "symbol": "Theme.accent", "result": "kept", "reason": "`d4e5f6a7` still uses it." }
-            ] }
+            { "id": "e5f6a7b8", "result": "issue", "issue": "Short question for the author." }
           ]
         }
         ```
 
         \(AnythingMachinePrompt.codeFormat)
 
-        Include one entry for every line under "What to build now" and every removed line. For each implemented line, list all of its code as it is now; that replaces what the map had. You may also include other implemented lines whose code you moved or changed, with their new locations.
+        Include one entry for every line under "What to build now". For each implemented line, list all of its code as it is now; that replaces what the map had. You may also include other implemented lines whose code you moved or changed, with their new locations.
+        """
+    }
+}
 
-        Every line under "Delete old code first" also lists, in `oldCode`, what happened to each of its old locations, with the same `file` and `symbol`: `deleted` when it's gone, `trimmed` when the location stays for other lines but the old line's part is gone, or `kept` with a `reason` naming the line that still needs it. Any location you leave out shows the author a problem on that line.
+/// Asks the agent to delete the code of removed and rewritten lines, and nothing else. It's the only run that reads
+/// that code: the build run that follows starts fresh, so a rewritten line is built from its new text alone.
+enum DeletePrompt {
+    static func make(project: Project, removed: [RemovedLine], replaced: [RemovedLine]) -> String {
+        let workspace = project.buildIsProjectFolder
+            ? "Your current working directory is the project folder, and the code already in it is the product. Never modify, move or delete the `.am` files, the project file `\(project.fileURL.lastPathComponent)`, or the `.anything` folder, apart from the report this prompt asks you to write."
+            : "Your current working directory is the build folder, which holds the product. Never modify the project's `.am` instruction files."
+        let oldLines = removed.map { ($0, "removed from the instructions") } + replaced.map { ($0, "rewritten") }
+
+        return """
+        You are deleting old code from "\(project.name)", an Anything Machine project, before it's built again.
+
+        ## Your workspace
+
+        \(workspace)
+
+        ## Code to delete
+
+        Each entry is a line that was removed from the instructions or rewritten, with its text when it was built and the code that implemented it. Delete all of that code.
+
+        - Only delete. Don't write new code, and don't implement or prepare anything for a rewritten line: a separate run builds it afterwards from its new text alone.
+        - Some locations also hold code for lines that are still in the instructions and weren't changed. Delete only what implements the old text, and leave the rest working.
+        - When deleting leaves something unused, like a helper, a case, a setting, an import or a file, delete that too. Remove calls to what you deleted, so the product still builds.
+        - Leave no trace of what was there: no comments about removed code, no placeholders, no TODOs.
+
+        \(oldLines.map { line, change in
+            let code = line.entry.code.map { "  - \($0.summary)" }.joined(separator: "\n")
+            return "- `\(line.lineID)` \(change), in \(line.instructionPath). It said: \(line.entry.builtText)\n" + code
+        }.joined(separator: "\n"))
+
+        ## Report
+
+        When you are done, write this report to `\(project.reportURL.path)`:
+
+        ```json
+        {
+          "summary": "One sentence about what was deleted.",
+          "nodes": [
+            { "id": "b2c3d4e5", "result": "deleted", "oldCode": [
+              { "file": "Sources/Editor.swift", "symbol": "Editor.handleKey(_:)", "result": "trimmed" },
+              { "file": "Sources/Outdent.swift", "result": "deleted" }
+            ] },
+            { "id": "c9d0e1f2", "result": "deleted", "oldCode": [
+              { "file": "Sources/Theme.swift", "symbol": "Theme.accent", "result": "kept", "reason": "`d4e5f6a7` still uses it." }
+            ] }
+          ]
+        }
+        ```
+
+        Include one entry for every line above. In `oldCode`, say what happened to each of its locations, with the same `file` and `symbol`: `deleted` when it's gone, `trimmed` when the location stays for other lines but the old line's part is gone, or `kept` with a `reason` naming the unchanged line that still needs it. A rewritten line whose locations you leave out isn't built, and the author sees a problem on it.
         """
     }
 }
@@ -410,6 +442,9 @@ enum VerifyPrompt {
             "For each line below, find out whether the product does what the line says, the way the author will use it. Use the strongest evidence you can get: use the running product first, then run tests, and read the code only as a last resort. Never report a pass you didn't see."
         }
 
+        let bugLines = lines.filter { $0.node.isBug }
+        let bugNote = bugLines.isEmpty ? "" : "\nA line with a reported bug passes only when that specific behavior is gone — check that the reported behavior is no longer present, not just that the line works in general.\n"
+
         return """
         You are verifying "\(project.name)", an Anything Machine project: proving whether the product really does what its instructions say.
 
@@ -421,8 +456,7 @@ enum VerifyPrompt {
 
         \(evidence)
 
-        Work from each line's text, not from its code. Before you look at the product, work out every case the line covers, not just the first one that comes to mind. For a rule about nested lines, that means lines at several depths, not only the top. Then check each case. A line passes only when every case does. Comments, names and log messages in the code aren't evidence: a comment saying the code does what the line says proves nothing.
-
+        Work from each line's text, not from its code. Before you look at the product, work out every case the line covers, not just the first one that comes to mind. For a rule about nested lines, that means lines at several depths, not only the top. Then check each case. A line passes only when every case does. Comments, names and log messages in the code aren't evidence: a comment saying the code does what the line says proves nothing.\(bugNote)
         \(lines.map { AnythingMachinePrompt.describe($0, project: project) }.joined(separator: "\n"))
 
         ## Report

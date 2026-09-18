@@ -61,7 +61,6 @@ struct TreeEditorView: View {
                             depth: row.depth,
                             isFocused: project.editor.focusedNodeID == row.node.id,
                             focusRequest: project.editor.focusRequest?.nodeID == row.node.id ? project.editor.focusRequest : nil,
-                            code: project.map.entry(for: row.node.lineID, in: file.relativePath)?.code ?? [],
                             allNodeTexts: allNodeTexts
                         ) { action in
                             project.perform(action, on: row.node, in: file)

@@ -9,10 +9,13 @@ building
 	build
 		sends every unimplemented node to the chosen agent, with the whole tree and the `map` as context
 			if the build folder is empty, every node is built again
-			an edited node's old text and code are listed for deletion, and its new text is built as if the node were new
-				the agent deletes that old code before building, leaving only the parts other nodes still use
+			before building, a separate agent run deletes the code of edited and removed nodes, and it's the only run that ever reads that code
+				it deletes only that code, leaving the parts other nodes still use, with no comments, placeholders or traces of what was there
 				the old code is never a starting point, a fallback, or a hint about what the new text means
-			a removed node comes with its code, so the agent removes it unless a remaining node relies on it
+			the building run starts fresh and never sees an edited node's old text or code, so it builds the node from its new text alone
+				once the old code is deleted, the map forgets the node's old text and code
+				the building run can't read version history, earlier runs' logs, or saved agent sessions
+				agent sessions aren't saved to disk; the app's own log is the only record of a run
 		the agent writes all product code in the build folder, choosing languages and tools unless the instructions say
 		everything the product saves or runs on this mac stays inside the build folder
 		code no node needs is deleted, including anything a change leaves unused
@@ -20,10 +23,12 @@ building
 			code comments never restate nodes, because the instructions are the only spec
 		the agent reports each node as implemented with its code, as an issue with a question, or as removed
 			nodes the agent doesn't report on go back to unimplemented
-			for each edited or removed node, the report says whether each piece of its old code was deleted, trimmed or kept, and why anything was kept
-			an edited node whose old code isn't accounted for stays unimplemented with a problem, and the next build lists that code again
+			for each edited or removed node, the deleting run reports whether each piece of its old code was deleted, trimmed or kept, and why anything was kept
+			an edited node whose old code isn't accounted for stays unimplemented with a problem, isn't built, and the next build tries to delete that code again
 			a removed node whose old code isn't accounted for stays in the map, and the next build tries again
 		built processes do not automatically call verify
+		a node's problem, like a reported bug or a failed verification, goes to the agent with the node, so the build fixes that problem
+			a reported bug stays with the node until verification passes it
 	verify
 		a separate agent run proves nodes work in the product, so the agent that wrote the code doesn't grade it
 		runs automatically after a build, and on demand for a single node or the nodes that need it
@@ -35,6 +40,7 @@ building
 		the agent never changes product files, and keeps any scratch files in the project's .anything folder
 		the agent works out every case a node covers from its text before checking, and a node passes only when every case does
 			code comments, names and log messages are not evidence
+		a node with a reported bug is checked for that bug too, and passes only when the reported behavior is gone
 		each node gets a result, with one sentence of evidence and the code that implements it
 			passed nodes are implemented and verified
 			failed nodes go back to unimplemented, with the failure as their issue

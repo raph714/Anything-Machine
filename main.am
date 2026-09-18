@@ -12,7 +12,7 @@ anything machine
 		product: the software built from a project's instructions, kept in the project's build folder
 		agent: a local coding agent, claude code or codex, that does the ai work with the person's own sign-in
 		map: the links between each node and the product code that implements it, for moving from code to nodes and back
-	desktop operation
+	desktop operation 
 		the machine is a native mac app, written in swift and swiftui
 			everything is local; there are no accounts, servers or network services of its own
 			each project opens in its own window, as described in `projects`
@@ -27,29 +27,34 @@ anything machine
 			each node can be navigated to, and used by the tree viewer as the root node.
 				when not viewing the root node, there is a navigation at the top to go up a level, using the parent of the current root as the new root.
 			the tree allows branching and pruning.
-				branches are shown as a drop down menu, to make it easy to inspect the sub trees from each option.
+				branches are shown as a drop down menu in the inspector, to make it easy to inspect the sub trees from each option.
 					drop down menu collapses when a selection is made.
 				there can be multiple branches on any node
 				branches can be pruned
 					or one branch can be kept, and the rest pruned
 				branches can be set as the primary branch
 					only the primary branch is written to the instruction file and built
-			node status and controls displayed as a colored dot and a dropdown menu hidden by "..."
+			each node shows its status as a colored dot, and its controls are in the inspector
 				valid status are unimplemented, in progress, and implemented.
 				a checkmark in the dot means the node was verified against the product
 				hovering the dot shows the last verification result, its evidence, and when it ran
 				problems with a node, such as a question from an agent, are shown in red under it
-					buttons under the problem verify the node again, mark it verified, or dismiss the problem
-				the colored dot is shown on the right side of the node next to the ... button
-			hovering a node shows buttons under it
+					the inspector has buttons to verify the node again, mark it verified, or dismiss the problem
+					the inspector has a report bug button, for when the product doesn't do what a node says
+						the author describes what's wrong, and the description becomes the node's problem, marked as a bug
+						a node with a reported bug goes back to unimplemented, so the next build fixes it
+				the colored dot is shown on the right side of the node
+			the inspector on the right side of the window shows the controls for the selected node
 				building a node also builds the nodes under it that still need building, since they refine it
-				buttons under it include build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI.
+				the inspector has build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI.
 					expand with ai uses the context of the rest of the instructions to break down a process into sub processes, maxing out at around 5 of them.
+					it also has show all children, delete, and the node's code from the map, where clicking a location opens its file
+				the inspector goes from top to bottom of window just like the file browser on the left.
 		allow the user to modify the tree
 			allow add, remove and edit nodes at any point in the tree
 				edited nodes are marked unimplemented
 				removed nodes stay in the `map` until the next build removes their code
-				allow the user to change a node's status from its menu
+				allow the user to change a node's status from the inspector
 			allow editing the tree from the keyboard
 				return adds a sibling node, splitting the text at the cursor, and never changes a node's level
 					pressing return mid-text splits the current node's text at the cursor: the text before stays on the current node, the text after moves to the new sibling
@@ -65,7 +70,10 @@ anything machine
 				the up and down arrows move between nodes
 			allow drag and drop nodes in the tree
 			allow show/hide children of nodes
-				a control on each node to open and close the next layer
+				a gutter on the left side of the view allows expanding and contracting nodes like to xcode
+					the gutter is always flush with the left side of the view
+					the gutter looks like a ribbon, similar to xcode, with different colors representing click targets to expand/contract nodes
+					the gutter does not indent with the text
 				a control on each node to open all the children, recursively
 				a global control to set all nodes to the same depth
 					the control indicates the current value
