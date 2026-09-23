@@ -107,13 +107,23 @@ extension Project {
             let oldText = node.text
             node.text = text
             // Keep [[references]] pointing at this node when its text changes.
+            // Updating the reference text in another node doesn't change what that node does,
+            // so we preserve its implementation status rather than marking it unimplemented.
             if !oldText.isEmpty, !text.isEmpty {
                 let oldRef = "[[\(oldText)]]"
                 let newRef = "[[\(text)]]"
                 for file in files {
                     file.root.forEach { other in
                         if other !== node, other.text.contains(oldRef) {
+                            let savedStatus = other.status
+                            let savedIssue = other.issue
+                            let savedIsBug = other.isBug
+                            let savedVerification = other.verification
                             other.text = other.text.replacingOccurrences(of: oldRef, with: newRef)
+                            other.status = savedStatus
+                            other.issue = savedIssue
+                            other.isBug = savedIsBug
+                            other.verification = savedVerification
                         }
                     }
                 }

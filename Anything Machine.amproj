@@ -1005,8 +1005,8 @@
         {
           "id" : "65df7b8b",
           "parent" : "ca9735d3",
-          "status" : "unimplemented",
-          "text" : "desktop operation "
+          "status" : "implemented",
+          "text" : "desktop operation"
         },
         {
           "id" : "0ece09d9",
@@ -1088,6 +1088,12 @@
           "parent" : "4fc1e645",
           "status" : "implemented",
           "text" : "the ide autocompletes nodes as well, in light gray, tab to complete"
+        },
+        {
+          "id" : "e2cfdec7",
+          "parent" : "aacf4334",
+          "status" : "implemented",
+          "text" : "the autocomplete shows after the cursor as the user types"
         },
         {
           "id" : "ca69ec8f",

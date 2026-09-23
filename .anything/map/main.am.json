@@ -10,14 +10,14 @@
     "Anything Machine/Model/EditorUndo.swift" : "1d853923d5008bb0d30d2d45404c8a6f9537249161e8b5948a68feef2f0dd8c2",
     "Anything Machine/Model/FolderWatcher.swift" : "8b1c8df08cce30b080646b03047482f871a4b1ec9af995b42215c8aac0956d45",
     "Anything Machine/Model/InstructionFile.swift" : "efc603e57a5d07fb0ae6e4050aa40f646bf8c26b42ae84a5231ff9d337fc7048",
-    "Anything Machine/Model/NodeActions.swift" : "fc522b9389a55b7ace9755c6a2f0215a76ae2850b6eab37db3c8903ac9880921",
+    "Anything Machine/Model/NodeActions.swift" : "40ca8c390498e2d3e54b363c03626e10d50ad1ca1ff20f176dc0348504ee6496",
     "Anything Machine/Model/Project.swift" : "a73775e195bc8a78878fadfba6fd684da49ad9964dbf132e7fddf19576a60598",
     "Anything Machine/Model/ProjectMap.swift" : "9a236490b04007ba8e80e8ebe224e645282b3278ab56d6d80deb9fc6bcc26928",
     "Anything Machine/Views/InspectorView.swift" : "454dffca3d6ef5aa64ce947361c350f2efc3daa9e8c256b11d482692f7a8ce06",
-    "Anything Machine/Views/NodeRow.swift" : "0db32be5d5db2b967b68b0eb1cb051f283fe15f0887dbb20f7489190b92c96ac",
-    "Anything Machine/Views/NodeTextField.swift" : "887ed4361b03f7b114785727f2d859ca25727769d92753a3309c70ed2ac97d50",
+    "Anything Machine/Views/NodeRow.swift" : "6e6ad2a5492af8ba63b87feebcdc218e508b551381c0ded1c829a4d13e7733b6",
+    "Anything Machine/Views/NodeTextField.swift" : "526da869bc978729cbdba8c8cbd3cacb148bc2d3d8ff3a6e72ebadc4881c4c96",
     "Anything Machine/Views/ProjectView.swift" : "c022e902781396dd7070aedf822ebc2a6fa1cc4175e5930abc2f2b5fd3b0e18f",
-    "Anything Machine/Views/TreeEditorView.swift" : "0bd797681fe491e602c053618cc699c73ce2b7121bdcba9b23edd839ecd4467f"
+    "Anything Machine/Views/TreeEditorView.swift" : "51c1002c23741a8eb554f0e9757aa32420035b9918c09f5d452bff4a49858513"
   },
   "lines" : {
     "006f847f" : {
@@ -526,19 +526,19 @@
       "builtText" : "nodes can be linked to directly, in the same way functions are referenced in code.",
       "code" : [
         {
-          "endLine" : 67,
-          "file" : "Anything Machine/Views/NodeTextField.swift",
-          "startLine" : 54,
-          "symbol" : "nodeAttributedText(_:)"
-        },
-        {
-          "endLine" : 200,
+          "endLine" : 90,
           "file" : "Anything Machine/Views/NodeTextField.swift",
           "startLine" : 70,
+          "symbol" : "nodeAttributedText(_:isLinked:)"
+        },
+        {
+          "endLine" : 252,
+          "file" : "Anything Machine/Views/NodeTextField.swift",
+          "startLine" : 93,
           "symbol" : "NodeTextField"
         },
         {
-          "endLine" : 40,
+          "endLine" : 38,
           "file" : "Anything Machine/Views/NodeRow.swift",
           "startLine" : 4,
           "symbol" : "NodeRow"
@@ -548,6 +548,12 @@
           "file" : "Anything Machine/Model/NodeActions.swift",
           "startLine" : 44,
           "symbol" : "NodeAction"
+        },
+        {
+          "endLine" : 70,
+          "file" : "Anything Machine/Views/TreeEditorView.swift",
+          "startLine" : 55,
+          "symbol" : "TreeEditorView.linkedNodeTexts"
         }
       ]
     },
@@ -1265,6 +1271,47 @@
           "file" : "Anything Machine/Model/EditorState.swift",
           "startLine" : 69,
           "symbol" : "EditorState.setDepth(_:in:)"
+        }
+      ]
+    },
+    "e2cfdec7" : {
+      "builtText" : "the autocomplete shows after the cursor as the user types",
+      "code" : [
+        {
+          "endLine" : 221,
+          "file" : "Anything Machine/Views/NodeTextField.swift",
+          "startLine" : 195,
+          "symbol" : "NodeTextField.Coordinator.tryShowInlineCompletion(in:)"
+        },
+        {
+          "endLine" : 235,
+          "file" : "Anything Machine/Views/NodeTextField.swift",
+          "startLine" : 223,
+          "symbol" : "NodeTextField.Coordinator.removeGhost(from:)"
+        },
+        {
+          "endLine" : 244,
+          "file" : "Anything Machine/Views/NodeTextField.swift",
+          "startLine" : 237,
+          "symbol" : "NodeTextField.Coordinator.hasGhostText(in:)"
+        },
+        {
+          "endLine" : 263,
+          "file" : "Anything Machine/Views/NodeTextField.swift",
+          "startLine" : 246,
+          "symbol" : "NodeTextField.Coordinator.acceptGhost(in:control:)"
+        },
+        {
+          "endLine" : 162,
+          "file" : "Anything Machine/Views/NodeTextField.swift",
+          "startLine" : 155,
+          "symbol" : "NodeTextField.Coordinator.controlTextDidChange(_:)"
+        },
+        {
+          "endLine" : 193,
+          "file" : "Anything Machine/Views/NodeTextField.swift",
+          "startLine" : 170,
+          "symbol" : "NodeTextField.Coordinator.control(_:textView:doCommandBy:)"
         }
       ]
     },

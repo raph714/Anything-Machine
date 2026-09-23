@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct TreeEditorView: View {
@@ -51,9 +52,26 @@ struct TreeEditorView: View {
         return texts
     }
 
+    /// Texts of nodes that are referenced via [[...]] somewhere in the project.
+    private var linkedNodeTexts: Set<String> {
+        var result = Set<String>()
+        guard let regex = try? NSRegularExpression(pattern: #"\[\[([^\]]+)\]\]"#) else { return result }
+        for f in project.files {
+            f.root.forEach { node in
+                let range = NSRange(node.text.startIndex..., in: node.text)
+                regex.enumerateMatches(in: node.text, range: range) { match, _, _ in
+                    guard let match, let r = Range(match.range(at: 1), in: node.text) else { return }
+                    result.insert(String(node.text[r]))
+                }
+            }
+        }
+        return result
+    }
+
     private func lines(_ rows: [VisibleRow]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
+                let linked = linkedNodeTexts
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(rows) { row in
                         NodeRow(
@@ -61,7 +79,8 @@ struct TreeEditorView: View {
                             depth: row.depth,
                             isFocused: project.editor.focusedNodeID == row.node.id,
                             focusRequest: project.editor.focusRequest?.nodeID == row.node.id ? project.editor.focusRequest : nil,
-                            allNodeTexts: allNodeTexts
+                            allNodeTexts: allNodeTexts,
+                            isLinked: linked.contains(row.node.text)
                         ) { action in
                             project.perform(action, on: row.node, in: file)
                         }

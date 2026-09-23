@@ -8,8 +8,8 @@ struct NodeRow: View {
     let focusRequest: FocusRequest?
     /// All node texts in the project, for [[link]] autocomplete.
     var allNodeTexts: [String] = []
-    /// Called when the user command-clicks a [[link]]. Returns a Bool for discardable chaining.
-    var onLinkClick: ((String) -> Void)?
+    /// True when another node links to this one via [[...]]; renders the text in blue.
+    var isLinked: Bool = false
     let perform: (NodeAction) -> Bool
 
     @State private var isHovering = false
@@ -31,6 +31,7 @@ struct NodeRow: View {
                         placeholder: depth == 0 ? "What are you making?" : "Add detail",
                         focusRequest: focusRequest,
                         completionItems: allNodeTexts,
+                        isLinked: isLinked,
                         onChange: { _ = perform(.textChanged($0)) },
                         onFocus: { _ = perform(.focused) },
                         onCommand: { command, caret in perform(.key(command, caret: caret)) },

@@ -66,13 +66,17 @@ final class OutlineTextField: NSTextField {
     }
 }
 
-/// Returns an attributed string where [[...]] patterns are highlighted in blue.
-func nodeAttributedText(_ text: String) -> NSAttributedString {
+/// Returns an attributed string for a node's text.
+/// When `isLinked` is true (something else links to this node via [[...]]), the entire text is blue.
+/// Otherwise, any [[...]] patterns within the text are highlighted blue.
+func nodeAttributedText(_ text: String, isLinked: Bool = false) -> NSAttributedString {
     let baseFont = NSFont.systemFont(ofSize: NSFont.systemFontSize + 1)
+    let baseColor: NSColor = isLinked ? .systemBlue : .labelColor
     let result = NSMutableAttributedString(
         string: text,
-        attributes: [.font: baseFont, .foregroundColor: NSColor.labelColor]
+        attributes: [.font: baseFont, .foregroundColor: baseColor]
     )
+    guard !isLinked else { return result }
     let pattern = #"\[\[([^\]]+)\]\]"#
     guard let regex = try? NSRegularExpression(pattern: pattern) else { return result }
     let range = NSRange(text.startIndex..., in: text)
@@ -91,6 +95,8 @@ struct NodeTextField: NSViewRepresentable {
     let focusRequest: FocusRequest?
     /// Node texts available for [[link]] autocomplete.
     var completionItems: [String] = []
+    /// True when another node links to this one via [[...]]; renders text in blue.
+    var isLinked: Bool = false
     let onChange: (String) -> Void
     let onFocus: () -> Void
     let onCommand: (EditorKeyCommand, Int) -> Bool
@@ -130,13 +136,12 @@ struct NodeTextField: NSViewRepresentable {
             coordinator.applyPendingFocus(to: field)
         }
         field.placeholderString = placeholder
-        if field.stringValue != text {
-            field.stringValue = text
-        }
-        // Show [[link]] highlighting when not actively editing.
+        // Only update display when not actively editing; the field editor owns content during editing.
         if field.currentEditor() == nil {
-            let attributed = nodeAttributedText(text)
-            field.attributedStringValue = attributed
+            if field.stringValue != text {
+                field.stringValue = text
+            }
+            field.attributedStringValue = nodeAttributedText(text, isLinked: isLinked)
         }
         if let focusRequest, coordinator.handledSerial != focusRequest.serial {
             coordinator.pendingFocus = focusRequest
@@ -150,6 +155,8 @@ struct NodeTextField: NSViewRepresentable {
         var parent: NodeTextField
         var handledSerial = -1
         var pendingFocus: FocusRequest?
+        private var isInsertingGhost = false
+        private static let ghostKey = NSAttributedString.Key("am.ghostCompletion")
 
         init(parent: NodeTextField) {
             self.parent = parent
@@ -176,22 +183,20 @@ struct NodeTextField: NSViewRepresentable {
 
         func controlTextDidChange(_ notification: Notification) {
             guard let field = notification.object as? NSTextField else { return }
+            guard !isInsertingGhost else { return }
+            let editor = field.currentEditor() as? NSTextView
+            if let editor { removeGhost(from: editor) }
             parent.onChange(field.stringValue)
+            if let editor { tryShowInlineCompletion(in: editor) }
+        }
 
-            // Trigger [[link]] autocomplete when the cursor is inside an open [[ context.
+        func controlTextDidEndEditing(_ notification: Notification) {
+            guard let field = notification.object as? NSTextField else { return }
             if let editor = field.currentEditor() as? NSTextView {
-                let cursorPos = editor.selectedRange().location
-                if cursorPos > 1 {
-                    let textUpToCursor = String(editor.string.prefix(cursorPos))
-                    if textUpToCursor.contains("[[") && !textUpToCursor.hasSuffix("]]") {
-                        let lastOpen = textUpToCursor.range(of: "[[", options: .backwards)!
-                        let afterOpen = String(textUpToCursor[lastOpen.upperBound...])
-                        if !afterOpen.contains("]]") {
-                            DispatchQueue.main.async { editor.complete(nil) }
-                        }
-                    }
-                }
+                removeGhost(from: editor)
             }
+            // Reset display to clean model text, preventing ghost chars from rendering after editing ends.
+            field.attributedStringValue = nodeAttributedText(parent.text, isLinked: parent.isLinked)
         }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
@@ -201,42 +206,101 @@ struct NodeTextField: NSViewRepresentable {
 
             switch selector {
             case #selector(NSResponder.insertNewline(_:)):
+                removeGhost(from: textView)
                 return parent.onCommand(.newLine, caret)
             case #selector(NSResponder.insertTab(_:)):
+                if hasGhostText(in: textView) {
+                    acceptGhost(in: textView, control: control)
+                    return true
+                }
                 return parent.onCommand(.indent, caret)
             case #selector(NSResponder.moveUp(_:)):
+                removeGhost(from: textView)
                 return parent.onCommand(.focusPrevious, caret)
             case #selector(NSResponder.moveDown(_:)):
+                removeGhost(from: textView)
                 return parent.onCommand(.focusNext, caret)
             case #selector(NSResponder.deleteBackward(_:)):
+                removeGhost(from: textView)
                 guard range.length == 0, range.location == 0 else { return false }
                 return parent.onCommand(.outdent, caret)
             case #selector(NSResponder.cancelOperation(_:)):
+                removeGhost(from: textView)
                 return parent.onCommand(.escape, caret)
             default:
                 return false
             }
         }
 
-        /// Provides [[link]] completions shown as inline gray ghost text; Tab accepts.
-        func control(_ control: NSControl, textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem index: UnsafeMutablePointer<Int>) -> [String] {
-            let fullText = textView.string
-            let textUpToRange = String(fullText.prefix(charRange.location))
+        // MARK: - Inline ghost completion
 
-            guard let openBracketRange = textUpToRange.range(of: "[[", options: .backwards) else { return [] }
-            let afterBracket = String(textUpToRange[openBracketRange.upperBound...])
-            guard !afterBracket.contains("]]") else { return [] }
+        private func tryShowInlineCompletion(in textView: NSTextView) {
+            let cursorPos = textView.selectedRange().location
+            guard cursorPos >= 2 else { return }
+            let text = textView.string
+            let textUpToCursor = String(text.prefix(cursorPos))
 
-            let nsText = fullText as NSString
-            let partialWord = nsText.substring(with: charRange)
-            let fullPartial = afterBracket + partialWord
+            guard let openRange = textUpToCursor.range(of: "[[", options: .backwards) else { return }
+            let afterOpen = String(textUpToCursor[openRange.upperBound...])
+            guard !afterOpen.contains("]]") else { return }
 
-            index.pointee = -1
-            return parent.completionItems
-                .filter { $0.lowercased().hasPrefix(fullPartial.lowercased()) && $0 != parent.text }
-                .map { nodeText in
-                    String(nodeText.dropFirst(afterBracket.count)) + "]]"
+            guard let best = parent.completionItems.first(where: {
+                $0.lowercased().hasPrefix(afterOpen.lowercased()) && $0 != parent.text
+            }) else { return }
+
+            let suffix = String(best.dropFirst(afterOpen.count)) + "]]"
+            guard !suffix.isEmpty else { return }
+
+            let ghostAttr = NSAttributedString(string: suffix, attributes: [
+                .foregroundColor: NSColor.tertiaryLabelColor,
+                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize + 1),
+                Coordinator.ghostKey: true
+            ])
+            isInsertingGhost = true
+            textView.textStorage?.insert(ghostAttr, at: cursorPos)
+            textView.setSelectedRange(NSRange(location: cursorPos, length: 0))
+            isInsertingGhost = false
+        }
+
+        private func removeGhost(from textView: NSTextView) {
+            guard let storage = textView.textStorage, storage.length > 0 else { return }
+            var rangesToRemove: [NSRange] = []
+            storage.enumerateAttribute(Coordinator.ghostKey, in: NSRange(location: 0, length: storage.length), options: []) { val, range, _ in
+                if val != nil { rangesToRemove.append(range) }
+            }
+            guard !rangesToRemove.isEmpty else { return }
+            isInsertingGhost = true
+            for range in rangesToRemove.reversed() {
+                storage.deleteCharacters(in: range)
+            }
+            isInsertingGhost = false
+        }
+
+        private func hasGhostText(in textView: NSTextView) -> Bool {
+            guard let storage = textView.textStorage, storage.length > 0 else { return false }
+            var found = false
+            storage.enumerateAttribute(Coordinator.ghostKey, in: NSRange(location: 0, length: storage.length), options: []) { val, _, stop in
+                if val != nil { found = true; stop.pointee = true }
+            }
+            return found
+        }
+
+        private func acceptGhost(in textView: NSTextView, control: NSControl) {
+            guard let storage = textView.textStorage, storage.length > 0 else { return }
+            isInsertingGhost = true
+            var ghostEnd = 0
+            storage.enumerateAttribute(Coordinator.ghostKey, in: NSRange(location: 0, length: storage.length), options: []) { val, range, _ in
+                if val != nil {
+                    storage.removeAttribute(Coordinator.ghostKey, range: range)
+                    storage.addAttribute(.foregroundColor, value: NSColor.labelColor, range: range)
+                    ghostEnd = NSMaxRange(range)
                 }
+            }
+            textView.setSelectedRange(NSRange(location: ghostEnd, length: 0))
+            isInsertingGhost = false
+            if let field = control as? NSTextField {
+                parent.onChange(field.stringValue)
+            }
         }
     }
 }

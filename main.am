@@ -12,7 +12,7 @@ anything machine
 		product: the software built from a project's instructions, kept in the project's build folder
 		agent: a local coding agent, claude code or codex, that does the ai work with the person's own sign-in
 		map: the links between each node and the product code that implements it, for moving from code to nodes and back
-	desktop operation 
+	desktop operation
 		the machine is a native mac app, written in swift and swiftui
 			everything is local; there are no accounts, servers or network services of its own
 			each project opens in its own window, as described in `projects`
@@ -22,6 +22,7 @@ anything machine
 				nodes can be linked to directly, in the same way functions are referenced in code.
 					command click navigates to that node
 					the ide autocompletes nodes as well, in light gray, tab to complete
+						the autocomplete shows after the cursor as the user types
 					nodes that are linked show in blue text
 					nodes are linked directly, changes to their name affects their links as well.
 			each node can be navigated to, and used by the tree viewer as the root node.
