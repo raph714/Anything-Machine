@@ -9,6 +9,7 @@ extension Logger {
 enum BuildPhase: Equatable {
     case idle
     case checking(AgentKind)
+    case specifying(AgentKind)
     case building(AgentKind)
     case verifying(AgentKind)
     case importing(AgentKind)
@@ -26,6 +27,8 @@ struct RunStats: Equatable {
     /// Input tokens read back from the prompt cache. Each step of a run re-reads the conversation so far.
     var cachedInputTokens = 0
     var outputTokens = 0
+    /// What this operation has spent so far, added up from the runs it has made.
+    var costUSD = 0.0
 
     func summary(now: Date) -> String {
         var parts = ["\(toolCalls) tool \(toolCalls == 1 ? "call" : "calls")"]
@@ -35,6 +38,9 @@ struct RunStats: Equatable {
         }
         if outputTokens > 0 {
             parts.append("\(Self.compact(outputTokens)) out")
+        }
+        if costUSD > 0 {
+            parts.append(String(format: "$%.2f", costUSD))
         }
         parts.append(Self.duration((finishedAt ?? now).timeIntervalSince(startedAt)))
         return parts.joined(separator: " · ")
@@ -139,6 +145,23 @@ final class BuildSystem {
         log.removeAll()
     }
 
+    /// True once an operation has spent its budget. Checked between runs, so a run in flight always finishes.
+    /// The operation then stops and says how to carry on, rather than working through a whole allowance unasked.
+    private func budgetSpent(_ project: Project) -> Bool {
+        let budget = project.state.budgetUSD
+        guard budget > 0, let spent = runStats?.costUSD, spent >= budget else { return false }
+        return true
+    }
+
+    private func reportBudgetStop(_ project: Project, what: String, remaining: Int) {
+        let spent = runStats?.costUSD ?? 0
+        append(.warning, String(
+            format: "Stopped after spending $%.2f, the budget for one operation. %d %@ left. Choose %@ again to carry on, or raise the budget in the project file.",
+            spent, remaining, remaining == 1 ? "line is" : "lines are", what
+        ))
+        statusMessage = String(format: "Stopped at $%.2f: %d left", spent, remaining)
+    }
+
     // MARK: Build
 
     /// Returns true when every built line passed verification, with no issues left.
@@ -156,17 +179,23 @@ final class BuildSystem {
         var targets = explicitTargets?.filter { !$0.node.text.isEmpty }
             ?? activeLines.filter { buildIsEmpty || $0.node.status != .implemented }
         let removed = explicitTargets == nil && !buildIsEmpty ? project.removedLines : []
-        // Targets rewritten since their code was built. Their old code is deleted before the new text is built.
-        let replaced: [RemovedLine] = buildIsEmpty ? [] : targets.compactMap { target in
-            guard let entry = project.map.entry(for: target.node.lineID, in: target.file.relativePath),
-                  entry.builtText != target.node.text, !entry.code.isEmpty
-            else { return nil }
-            return RemovedLine(instructionPath: target.file.relativePath, lineID: target.node.lineID, entry: entry)
-        }
-        let launcherMissing = !fm.fileExists(atPath: project.runScriptURL.path)
+        // Built lines whose text, or the text around them, changed since their spec was written. Their spec is worked
+        // out again, and they are only built again if it comes out different from the spec their code was built from.
+        let staleSpecs = explicitTargets == nil && !buildIsEmpty
+            ? activeLines.filter { line in
+                guard line.node.status == .implemented,
+                      let spec = project.spec.entry(for: line.node.lineID, in: line.file.relativePath)
+                else { return false }
+                return spec.sourceHash != SpecStore.sourceHash(of: line.node)
+            }
+            : []
+        // Starting the product follows from what's in the build folder, so the app writes that script itself
+        // whenever it recognizes the product. Only an unfamiliar one is left for the build to write.
+        let writtenLauncher = Launcher.write(for: project.buildURL, named: project.name, to: project.runScriptURL)
+        let launcherMissing = writtenLauncher == nil && !fm.fileExists(atPath: project.runScriptURL.path)
 
         log.removeAll()
-        guard !targets.isEmpty || !removed.isEmpty || (launcherMissing && !activeLines.isEmpty) else {
+        guard !targets.isEmpty || !removed.isEmpty || !staleSpecs.isEmpty || (launcherMissing && !activeLines.isEmpty) else {
             append(.success, activeLines.isEmpty ? "There are no instructions to build yet." : "Everything is up to date.")
             statusMessage = activeLines.isEmpty ? "Nothing to build" : "Up to date"
             return !activeLines.isEmpty && project.nodesWithIssues.isEmpty
@@ -176,9 +205,65 @@ final class BuildSystem {
             append(.info, "The build folder is empty, so every line will be built again.")
         }
 
-        phase = .building(agent)
         stopRequested = false
         runStats = RunStats(startedAt: Date())
+
+        // Every line is specified from the instructions alone before any code is written or deleted, so the spec
+        // can't be shaped by code that already exists. Lines the spec run has a question about aren't built.
+        let needingSpec = targets.filter { target in
+            project.spec.entry(for: target.node.lineID, in: target.file.relativePath)?.sourceHash
+                != SpecStore.sourceHash(of: target.node)
+        } + staleSpecs
+        if !needingSpec.isEmpty {
+            guard let unspecified = await performSpec(needingSpec, project: project) else {
+                revert(targets)
+                finishPhase()
+                return false
+            }
+            targets.removeAll { unspecified.contains($0.node.lineID) }
+
+            // Code is addressed by the spec it was built from, so a re-specified line is built again only when its
+            // spec came out different. The rest keep the code they have, however much their wording moved around.
+            let rebuilds = project.linesNeedingRebuild.filter { line in
+                !unspecified.contains(line.node.lineID) && !targets.contains { $0.node === line.node }
+            }
+            for line in rebuilds {
+                line.node.status = .unimplemented
+                append(.info, "“\(line.node.text)” means something different now, so it's built again")
+            }
+            targets += rebuilds
+            let unchanged = staleSpecs.count - rebuilds.filter { line in staleSpecs.contains { $0.node === line.node } }.count
+            if unchanged > 0 {
+                append(.info, "\(unchanged) \(unchanged == 1 ? "line means" : "lines mean") the same as before, so their code stays as it is")
+            }
+        }
+
+        // Nothing is deleted or built from a spec the author hasn't read. The build stops here and picks up where it
+        // left off once they accept, so a misread line costs a glance instead of a build.
+        let pending = targets.filter { target in
+            project.spec.entry(for: target.node.lineID, in: target.file.relativePath)?.isApproved != true
+        }
+        if !pending.isEmpty {
+            revert(targets)
+            for line in pending {
+                append(.info, "Waiting for you: “\(line.node.text)”")
+            }
+            statusMessage = "\(pending.count) \(pending.count == 1 ? "spec" : "specs") waiting for you"
+            append(.warning, "Read what \(pending.count == 1 ? "this line means" : "these lines mean") in the inspector, accept it, then build again. Nothing has been changed.")
+            finishPhase()
+            return false
+        }
+
+        // Targets rewritten since their code was built. Their old code is deleted before the new text is built.
+        let replaced: [RemovedLine] = buildIsEmpty ? [] : targets.compactMap { target in
+            guard let entry = project.map.entry(for: target.node.lineID, in: target.file.relativePath),
+                  entry.builtText != target.node.text || entry.specHash != project.spec.entry(for: target.node.lineID, in: target.file.relativePath)?.hash,
+                  !entry.code.isEmpty
+            else { return nil }
+            return RemovedLine(instructionPath: target.file.relativePath, lineID: target.node.lineID, entry: entry)
+        }
+
+        phase = .building(agent)
 
         for target in targets {
             target.node.status = .inProgress
@@ -212,6 +297,9 @@ final class BuildSystem {
             return deletion.succeeded
         }
 
+        if let writtenLauncher {
+            append(.info, "Wrote the launcher for \(writtenLauncher.label)")
+        }
         statusMessage = "Building with \(agent.displayName)…"
         append(.info, targets.isEmpty
             ? "Writing the launcher with \(agent.displayName)"
@@ -219,7 +307,7 @@ final class BuildSystem {
         try? fm.removeItem(at: project.reportURL)
 
         let run = await runAgent(
-            prompt: BuildPrompt.make(project: project, targets: targets, focused: explicitTargets != nil),
+            prompt: BuildPrompt.make(project: project, targets: targets, focused: explicitTargets != nil, writesLauncher: writtenLauncher == nil),
             logName: "build-\(stamp)",
             workingDirectory: project.buildURL,
             additionalDirectories: [project.metadataURL],
@@ -236,7 +324,7 @@ final class BuildSystem {
             return false
         }
 
-        guard let report = AgentReport.read(from: project.reportURL) else {
+        guard let report = await readBuildReport(targets: targets, stamp: stamp, project: project) else {
             revert(targets)
             if targets.isEmpty && fm.fileExists(atPath: project.runScriptURL.path) {
                 append(.success, "Wrote the launcher.")
@@ -254,9 +342,136 @@ final class BuildSystem {
         try? fm.moveItem(at: project.reportURL, to: project.logsURL.appending(path: "build-\(stamp)-report.json"))
 
         let outcome = applyBuildReport(report, targets: targets, deletion: deletion, project: project)
+        noticeCollateralChanges(built: outcome.built, project: project)
         finishPhase()
 
-        return outcome.succeeded
+        // A line is implemented once its cases hold, so what was just built is checked against them straight away.
+        guard !outcome.built.isEmpty, !stopRequested else { return outcome.succeeded }
+        let verified = await performVerify(outcome.built, afterBuild: true)
+        return outcome.succeeded && verified
+    }
+
+    /// Has the agent write what each line means and the cases that prove it, from the instructions alone: the run
+    /// works in an empty folder, so it has no product to read. Returns the lines it couldn't specify, or nil if it
+    /// didn't finish. A line it has a question about gets that question as its problem and isn't built.
+    private func performSpec(_ lines: [InstructionLine], project: Project) async -> Set<String>? {
+        let agent = project.state.agent
+        phase = .specifying(agent)
+        let batches = VerifyPrompt.batches(for: lines)
+        statusMessage = "Working out what \(lines.count) \(lines.count == 1 ? "line means" : "lines mean")…"
+        append(.info, "Writing the spec for \(lines.count) \(lines.count == 1 ? "line" : "lines") with \(agent.displayName), from the instructions alone")
+        try? FileManager.default.createDirectory(at: project.spec.folder, withIntermediateDirectories: true)
+
+        var unspecified: Set<String> = []
+        var changes: [(instructionPath: String, lineID: String, spec: LineSpec?)] = []
+        for (index, batch) in batches.enumerated() {
+            if budgetSpent(project) {
+                let left = batches.dropFirst(index).flatMap { $0 }
+                for line in left { unspecified.insert(line.node.lineID) }
+                reportBudgetStop(project, what: "Build", remaining: left.count)
+                break
+            }
+            guard let report = await readLines(batch, project: project) else { return nil }
+            // A second reading, written without seeing the first. Where two readings of the same line describe
+            // different products, the line left that open, and no amount of care in one run would have caught it.
+            guard let second = await readLines(batch, project: project) else { return nil }
+            let disagreements = await compareReadings(batch, first: report, second: second, project: project)
+            for line in batch {
+                let reported = report.nodes.first { $0.id == line.node.lineID }
+                let cases = reported?.cases ?? []
+                if let question = disagreements[line.node.lineID] {
+                    unspecified.insert(line.node.lineID)
+                    line.node.status = .unimplemented
+                    line.node.issue = question
+                    line.node.isBug = false
+                    append(.warning, "Two readings of “\(line.node.text)” describe different products — \(question)")
+                    continue
+                }
+                if let question = reported?.question, !question.isEmpty {
+                    unspecified.insert(line.node.lineID)
+                    line.node.status = .unimplemented
+                    line.node.issue = question
+                    line.node.isBug = false
+                    append(.warning, "\(line.node.text) — \(question)")
+                    continue
+                }
+                guard !cases.isEmpty else {
+                    unspecified.insert(line.node.lineID)
+                    line.node.status = .unimplemented
+                    line.node.issue = "\(agent.displayName) didn't say what this line means, so it wasn't built."
+                    line.node.isBug = false
+                    append(.warning, "No spec for “\(line.node.text)”, so it wasn't built.")
+                    continue
+                }
+                changes.append((
+                    line.file.relativePath,
+                    line.node.lineID,
+                    LineSpec(
+                        behavior: reported?.behavior ?? [],
+                        cases: cases,
+                        sourceHash: SpecStore.sourceHash(of: line.node),
+                        date: Date()
+                    )
+                ))
+                append(.info, "“\(line.node.text)” — \(cases.count) \(cases.count == 1 ? "case" : "cases")")
+            }
+        }
+        project.spec.update(changes)
+        return unspecified
+    }
+
+    /// The build's report, asking once for it again when what the build wrote isn't in a shape the app can read.
+    /// The work is already in the product by then, so treating an unreadable report as "nothing was built" would
+    /// throw it away and build everything a second time.
+    private func readBuildReport(targets: [InstructionLine], stamp: String, project: Project) async -> AgentReport? {
+        let found = try? String(contentsOf: project.reportURL, encoding: .utf8)
+        if let report = AgentReport.read(from: project.reportURL), !report.nodes.isEmpty {
+            return report
+        }
+        guard !targets.isEmpty, !stopRequested else { return nil }
+
+        let agent = project.state.agent
+        append(.warning, found == nil
+            ? "\(agent.displayName) didn't write a build report. Asking for one."
+            : "\(agent.displayName) wrote a build report the app can't read. Asking for it again in the right shape.")
+        statusMessage = "Asking \(agent.displayName) for the build report…"
+        try? FileManager.default.removeItem(at: project.reportURL)
+
+        let run = await runAgent(
+            prompt: ReportPrompt.make(project: project, targets: targets, found: found),
+            logName: "report-\(stamp)",
+            workingDirectory: project.buildURL,
+            additionalDirectories: [project.metadataURL],
+            access: .edit(canRunCommands: project.state.agentCanRunCommands),
+            effort: .low,
+            sharedContext: AnythingMachinePrompt.shared(project),
+            deniedTools: oldCodeSources(project)
+        )
+        guard run != nil, !stopRequested else { return nil }
+        guard let report = AgentReport.read(from: project.reportURL), !report.nodes.isEmpty else {
+            append(.error, "The report still isn't readable. The lines stay unimplemented, and the next build starts from the code that's there.")
+            return nil
+        }
+        return report
+    }
+
+    /// Lines the build didn't set out to change, whose own code changed anyway. Their code is no longer the code that
+    /// passed, so they go back to needing a check rather than being taken on trust. Code elsewhere in the same file
+    /// doesn't count: a line owns its own lines, not the files they sit in.
+    private func noticeCollateralChanges(built: [InstructionLine], project: Project) {
+        let builtIDs = Set(built.map { $0.node.lineID })
+        var touched: [InstructionLine] = []
+        for line in project.activeLines {
+            guard !builtIDs.contains(line.node.lineID),
+                  line.node.status == .implemented,
+                  let recorded = line.node.verification?.codeHash,
+                  project.codeHash(of: line) != recorded
+            else { continue }
+            line.node.verification = nil
+            touched.append(line)
+        }
+        guard !touched.isEmpty else { return }
+        append(.warning, "The build also changed code belonging to \(touched.count) \(touched.count == 1 ? "line it wasn't building" : "lines it wasn't building"). \(touched.count == 1 ? "It needs" : "They need") verifying again: \(touched.map { "“\($0.node.text)”" }.joined(separator: ", "))")
     }
 
     /// What the deletion run left for the build to know about.
@@ -356,6 +571,61 @@ final class BuildSystem {
         return outcome
     }
 
+    /// One reading of what the lines mean, from the instructions alone.
+    private func readLines(_ batch: [InstructionLine], project: Project) async -> SpecReport? {
+        let agent = project.state.agent
+        let run = await runAgent(
+            prompt: SpecPrompt.make(project: project, lines: batch),
+            logName: "spec-\(Self.timestamp())",
+            workingDirectory: project.spec.folder,
+            additionalDirectories: [],
+            access: .readOnly,
+            sharedContext: AnythingMachinePrompt.shared(project, includingMap: false)
+        )
+        guard run != nil, !stopRequested else {
+            append(.warning, stopRequested ? "Build stopped." : "The run that works out what the lines mean didn't start.")
+            statusMessage = stopRequested ? "Build stopped" : "Build failed"
+            return nil
+        }
+        guard let report = run?.finalMessage.flatMap(SpecReport.parse(message:)) else {
+            append(.error, "\(agent.displayName) didn't say what the lines mean, so nothing was built.")
+            statusMessage = "Build failed"
+            return nil
+        }
+        return report
+    }
+
+    /// Asks whether the two readings describe the same product. Returns a question for each line where they don't.
+    private func compareReadings(_ batch: [InstructionLine], first: SpecReport, second: SpecReport, project: Project) async -> [String: String] {
+        let readings: [(line: InstructionLine, first: LineSpec, second: ReportedSpec)] = batch.compactMap { line in
+            guard let a = first.nodes.first(where: { $0.id == line.node.lineID }), let cases = a.cases, !cases.isEmpty,
+                  let b = second.nodes.first(where: { $0.id == line.node.lineID }), !(b.cases ?? []).isEmpty
+            else { return nil }
+            let spec = LineSpec(behavior: a.behavior ?? [], cases: cases, sourceHash: "", date: Date())
+            return (line, spec, b)
+        }
+        guard !readings.isEmpty, !stopRequested else { return [:] }
+
+        let run = await runAgent(
+            prompt: SpecComparePrompt.make(project: project, readings: readings),
+            logName: "compare-\(Self.timestamp())",
+            workingDirectory: project.spec.folder,
+            additionalDirectories: [],
+            access: .readOnly,
+            effort: .low,
+            sharedContext: AnythingMachinePrompt.shared(project, includingMap: false)
+        )
+        guard let report = run?.finalMessage.flatMap(SpecReport.parse(message:)) else {
+            append(.warning, "The two readings couldn't be compared, so the first one is used as it is.")
+            return [:]
+        }
+        var questions: [String: String] = [:]
+        for node in report.nodes where node.question?.isEmpty == false {
+            questions[node.id] = node.question
+        }
+        return questions
+    }
+
     private func applyBuildReport(_ report: AgentReport, targets: [InstructionLine], deletion: DeletionOutcome, project: Project) -> (built: [InstructionLine], succeeded: Bool) {
         var built: [InstructionLine] = []
         var issues = 0
@@ -367,7 +637,13 @@ final class BuildSystem {
                 guard let line = project.locate(lineID: entry.id) else { continue }
                 let existing = project.map.entry(for: line.node.lineID, in: line.file.relativePath)
                 let code = entry.locations ?? existing?.code ?? []
-                mapChanges.append((line.file.relativePath, line.node.lineID, MapEntry(builtText: line.node.text, code: code)))
+                let specHash = project.spec.entry(for: line.node.lineID, in: line.file.relativePath)?.hash
+                mapChanges.append((line.file.relativePath, line.node.lineID, MapEntry(
+                    builtText: line.node.text,
+                    code: code,
+                    specHash: specHash,
+                    interface: entry.interface ?? existing?.interface
+                )))
                 if line.node.status == .inProgress && !built.contains(where: { $0.node === line.node }) {
                     line.node.status = .implemented
                     built.append(line)
@@ -443,6 +719,11 @@ final class BuildSystem {
         var finishedBatches = 0
         var lastBatchFailed = false
         for (index, batch) in batches.enumerated() {
+            if budgetSpent(project) {
+                let remaining = batches.dropFirst(index).reduce(0) { $0 + $1.count }
+                reportBudgetStop(project, what: "Verify", remaining: remaining)
+                break
+            }
             statusMessage = batches.count == 1
                 ? "Verifying with \(agent.displayName)…"
                 : "Verifying \(index + 1) of \(batches.count) with \(agent.displayName)…"
@@ -489,7 +770,10 @@ final class BuildSystem {
             additionalDirectories: [project.metadataURL],
             access: .edit(canRunCommands: project.state.agentCanRunCommands),
             effort: depth == .review ? .low : .standard,
-            sharedContext: AnythingMachinePrompt.shared(project)
+            sharedContext: AnythingMachinePrompt.shared(project),
+            // Reading mapped code and judging cases against it is work a small model does well, and checking the
+            // whole tree costs more than anything else the app does.
+            model: depth == .review ? project.state.reviewModel : nil
         )
 
         let report = AgentReport.read(from: project.verifyReportURL)
@@ -507,6 +791,7 @@ final class BuildSystem {
         try? fm.moveItem(at: project.verifyReportURL, to: project.logsURL.appending(path: "verify-\(stamp)-report.json"))
 
         var mapChanges: [(instructionPath: String, lineID: String, entry: MapEntry?)] = []
+        var snapshotChanges: [(instructionPath: String, lineID: String, snapshot: LineSnapshot?)] = []
         let now = Date()
         for entry in report.nodes {
             guard let line = lines.first(where: { $0.node.lineID == entry.id }) else { continue }
@@ -517,9 +802,30 @@ final class BuildSystem {
                 node.status = .implemented
                 node.issue = nil
                 node.isBug = false
-                node.verification = Verification(result: .passed, evidence: evidence, date: now)
+                node.verification = Verification(
+                    result: .passed,
+                    evidence: evidence,
+                    date: now,
+                    codeHash: ProjectMap.codeHash(of: entry.locations ?? project.map.entry(for: node.lineID, in: line.file.relativePath)?.code ?? [], buildURL: project.buildURL)
+                )
+                // What the product was seen doing, kept for the next check to compare against.
+                if let observations = entry.observations, !observations.isEmpty,
+                   let specHash = project.spec.entry(for: node.lineID, in: line.file.relativePath)?.hash {
+                    snapshotChanges.append((line.file.relativePath, node.lineID, LineSnapshot(observations: observations, specHash: specHash, date: now)))
+                }
+                // Behavior that moved while the line kept asking for the same thing: the author decides what to do.
+                if let changed = entry.changed, !changed.isEmpty {
+                    node.issue = "The product does something different from the last check, and no change to this line asked for it: \(changed)"
+                    node.isBug = false
+                    append(.warning, "\(node.text) — behavior changed since the last check: \(changed)")
+                }
                 let existing = project.map.entry(for: node.lineID, in: line.file.relativePath)
-                mapChanges.append((line.file.relativePath, node.lineID, MapEntry(builtText: node.text, code: entry.locations ?? existing?.code ?? [])))
+                // Verifying doesn't change what the code was built from, so the spec it's addressed by carries over.
+                mapChanges.append((line.file.relativePath, node.lineID, MapEntry(
+                    builtText: node.text,
+                    code: entry.locations ?? existing?.code ?? [],
+                    specHash: existing?.specHash ?? project.spec.entry(for: node.lineID, in: line.file.relativePath)?.hash
+                )))
                 tally.passed += 1
             default:
                 node.status = .unimplemented
@@ -529,6 +835,7 @@ final class BuildSystem {
             }
         }
         project.map.update(mapChanges, buildURL: project.buildURL)
+        project.snapshot.update(snapshotChanges)
 
         var unreported = 0
         for (node, status) in previous where node.status == .inProgress {
@@ -771,7 +1078,8 @@ final class BuildSystem {
         effort: AgentEffort = .standard,
         allowsHelpers: Bool = true,
         sharedContext: String? = nil,
-        deniedTools: [String] = []
+        deniedTools: [String] = [],
+        model: String? = nil
     ) async -> AgentRun? {
         guard let project else { return nil }
         let agent = project.state.agent
@@ -811,7 +1119,7 @@ final class BuildSystem {
         // Steps and conversation size are counted separately for the main agent (key "") and each helper agent it starts.
         var steps: [String: Int] = [:]
         var lastContext: [String: Int] = [:]
-        let arguments = agent.arguments(workingDirectory: workingDirectory, additionalDirectories: additionalDirectories, access: access, effort: effort, allowsHelpers: allowsHelpers, systemPromptFile: systemPromptFile, deniedTools: deniedTools)
+        let arguments = agent.arguments(workingDirectory: workingDirectory, additionalDirectories: additionalDirectories, access: access, effort: effort, allowsHelpers: allowsHelpers, systemPromptFile: systemPromptFile, deniedTools: deniedTools, model: model)
         Logger.anythingMachine.info("Starting \(agent.displayName, privacy: .public) for \(logName, privacy: .public): \(arguments.joined(separator: " "), privacy: .public)")
 
         do {
@@ -838,6 +1146,9 @@ final class BuildSystem {
                         let elapsed = RunStats.duration(Date().timeIntervalSince(runStats?.startedAt ?? Date()))
                         let label = usage.helperID == nil ? "Step" : "Helper step"
                         self.append(.info, "\(label) \(step) · conversation \(RunStats.compact(context)) tokens (\(growth >= 0 ? "+" : "")\(RunStats.compact(growth))) · \(elapsed)", fromHelper: usage.helperID != nil)
+                    }
+                    if let cost = usage.costUSD {
+                        runStats?.costUSD += cost
                     }
                     if usage.isRunTotal {
                         runStats?.inputTokens = baseline.input + usage.inputTokens

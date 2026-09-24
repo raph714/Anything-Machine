@@ -49,6 +49,10 @@ final class Project {
     let editor = EditorState()
     let fileTree: FileTree
     let map: ProjectMap
+    /// What each line means and the cases it must satisfy, written before any code.
+    let spec: SpecStore
+    /// What the product was last seen doing for each line, so behavior that changes on its own gets noticed.
+    let snapshot: SnapshotStore
     private(set) var build: BuildSystem!
     private(set) var loadErrors: [String] = []
     private(set) var lastSaveError: String?
@@ -119,6 +123,8 @@ final class Project {
         lastStateData = data
         fileTree = FileTree(url: root)
         map = ProjectMap(folder: root.appending(path: ".anything/map", directoryHint: .isDirectory))
+        spec = SpecStore(folder: root.appending(path: ".anything/spec", directoryHint: .isDirectory))
+        snapshot = SnapshotStore(folder: root.appending(path: ".anything/snapshot", directoryHint: .isDirectory))
 
         // Early projects kept build products hidden in .anything/build.
         let fm = FileManager.default
@@ -236,6 +242,8 @@ final class Project {
         clearUndoHistory()
         loadFiles()
         map.reload()
+        spec.reload()
+        snapshot.reload()
         fileTree.refresh()
         if let selectedURL, !FileManager.default.fileExists(atPath: selectedURL.path) {
             self.selectedURL = files.first?.url
@@ -254,6 +262,12 @@ final class Project {
         fileTree.refresh()
         if paths.contains(where: { $0.contains("/.anything/map/") }) {
             map.reload()
+        }
+        if paths.contains(where: { $0.contains("/.anything/spec/") }) {
+            spec.reload()
+        }
+        if paths.contains(where: { $0.contains("/.anything/snapshot/") }) {
+            snapshot.reload()
         }
 
         var listChanged = false
@@ -429,6 +443,8 @@ final class Project {
         state.files = [:]
         // The old map points at code for the old instructions. Keeping it would make the next build remove that code.
         map.removeAll()
+        spec.removeAll()
+        snapshot.removeAll()
 
         if folderURL.path == rootURL.path {
             state.buildFolder = "."
@@ -564,14 +580,56 @@ final class Project {
         activeLines.filter { $0.node.issue != nil }
     }
 
-    /// Implemented lines that were never verified, or whose mapped code changed since the map last recorded it.
+    /// Lines with a spec the author hasn't accepted yet. Nothing is built from these.
+    var linesAwaitingApproval: [InstructionLine] {
+        activeLines.filter { line in
+            guard let entry = spec.entry(for: line.node.lineID, in: line.file.relativePath) else { return false }
+            return !entry.isApproved && entry.sourceHash == SpecStore.sourceHash(of: line.node)
+        }
+    }
+
+    /// Accepts the specs of the given lines, or of every line waiting.
+    func approveSpecs(_ lines: [InstructionLine]? = nil) {
+        let targets = lines ?? linesAwaitingApproval
+        spec.approve(targets.map { (instructionPath: $0.file.relativePath, lineID: $0.node.lineID) })
+    }
+
+    /// Lines whose spec is missing or was written for different text, here or in the lines around them.
+    var linesNeedingSpec: [InstructionLine] {
+        activeLines.filter { line in
+            spec.entry(for: line.node.lineID, in: line.file.relativePath)?.sourceHash != SpecStore.sourceHash(of: line.node)
+        }
+    }
+
+    /// Implemented lines whose code was built from a different spec than the one they have now. Their text or the
+    /// lines around them changed in a way that changed what they mean, so the code no longer matches.
+    var linesNeedingRebuild: [InstructionLine] {
+        activeLines.filter { line in
+            guard line.node.status == .implemented,
+                  let current = spec.entry(for: line.node.lineID, in: line.file.relativePath)
+            else { return false }
+            return map.entry(for: line.node.lineID, in: line.file.relativePath)?.specHash != current.hash
+        }
+    }
+
+    /// Implemented lines that were never checked, or whose own code changed since the check that passed them.
     var linesNeedingVerification: [InstructionLine] {
         activeLines.filter { line in
             guard line.node.status == .implemented else { return false }
-            guard line.node.verification != nil else { return true }
+            guard let verification = line.node.verification else { return true }
             let code = map.entry(for: line.node.lineID, in: line.file.relativePath)?.code ?? []
-            return Set(code.map(\.file)).contains { map.isStale(productFile: $0, buildURL: buildURL) }
+            guard let recorded = verification.codeHash else {
+                // Checked before the app recorded what the line's code looked like, so fall back to the file.
+                return Set(code.map(\.file)).contains { map.isStale(productFile: $0, buildURL: buildURL) }
+            }
+            return ProjectMap.codeHash(of: code, buildURL: buildURL) != recorded
         }
+    }
+
+    /// A fingerprint of what one line's code looks like now.
+    func codeHash(of line: InstructionLine) -> String? {
+        let code = map.entry(for: line.node.lineID, in: line.file.relativePath)?.code ?? []
+        return ProjectMap.codeHash(of: code, buildURL: buildURL)
     }
 
     /// Lines the map has code for that no longer exist on a primary branch. The next build removes their code.

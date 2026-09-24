@@ -33,6 +33,8 @@ struct AgentUsage: Equatable {
     var helperID: String?
     /// True for a run's closing report, whose numbers are the totals for the whole run rather than one response.
     var isRunTotal = false
+    /// What the run cost, as the agent reports it at the end.
+    var costUSD: Double?
 }
 
 /// Turns the JSON event streams from Claude Code and Codex into readable log entries.
@@ -54,7 +56,8 @@ struct AgentOutputParser {
                     inputTokens: (usage["input_tokens"] as? Int ?? 0) + (usage["cache_creation_input_tokens"] as? Int ?? 0),
                     cachedInputTokens: usage["cache_read_input_tokens"] as? Int ?? 0,
                     outputTokens: usage["output_tokens"] as? Int ?? 0,
-                    isRunTotal: true
+                    isRunTotal: true,
+                    costUSD: json["total_cost_usd"] as? Double
                 )
             }
             guard type == "assistant",

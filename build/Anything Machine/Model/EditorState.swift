@@ -33,14 +33,6 @@ final class EditorState {
     /// The line last typed in and when, so a burst of typing becomes one undo step.
     @ObservationIgnored var lastTextEdit: (lineID: String, date: Date)?
 
-    /// True when typing continues in the same line without a pause, so it joins the current undo step.
-    func continuesTyping(in node: AMNode) -> Bool {
-        let now = Date()
-        defer { lastTextEdit = (node.lineID, now) }
-        guard let last = lastTextEdit else { return false }
-        return last.lineID == node.lineID && now.timeIntervalSince(last.date) < 2
-    }
-
     func focus(_ node: AMNode, caret: Caret = .end) {
         serial += 1
         focusedNodeID = node.id
@@ -93,46 +85,10 @@ final class EditorState {
 
     // MARK: Structure
 
-    /// Handles Return. Returns the node that should take focus and where the caret goes.
-    static func insertLine(at node: AMNode, caretOffset: Int) -> (AMNode, Caret) {
-        guard let parent = node.parent, let index = node.indexInParent else { return (node, .end) }
-        let offset = min(max(caretOffset, 0), node.text.count)
-
-        if offset == 0 && !node.text.isEmpty {
-            parent.addChild(AMNode(text: ""), at: index)
-            return (node, .start)
-        }
-
-        let splitIndex = node.text.index(node.text.startIndex, offsetBy: offset)
-        let tail = String(node.text[splitIndex...]).trimmingCharacters(in: .whitespaces)
-        if offset < node.text.count {
-            node.text = String(node.text[..<splitIndex]).trimmingCharacters(in: .whitespaces)
-        }
-
-        // Always a sibling, never a child, so Return never changes a line's level.
-        let newNode = AMNode(text: tail)
-        parent.addChild(newNode, at: index + 1)
-        return (newNode, .start)
-    }
-
     static func addFirstLine(to root: AMNode) -> AMNode {
         let node = AMNode(text: "")
         root.addChild(node)
         return node
-    }
-
-    static func indent(_ node: AMNode) {
-        guard let parent = node.parent, let index = node.indexInParent, index > 0 else { return }
-        let newParent = parent.children[index - 1]
-        node.removeFromParent()
-        newParent.addChild(node)
-        newParent.isExpanded = true
-    }
-
-    static func outdent(_ node: AMNode) {
-        guard let parent = node.parent, let grandparent = parent.parent, let parentIndex = parent.indexInParent else { return }
-        node.removeFromParent()
-        grandparent.addChild(node, at: parentIndex + 1)
     }
 
     static func move(_ node: AMNode, by delta: Int) {
@@ -140,14 +96,6 @@ final class EditorState {
         let target = index + delta
         guard parent.children.indices.contains(target) else { return }
         parent.children.swapAt(index, target)
-    }
-
-    /// Moves `node` so it sits right after `target`, as its sibling.
-    static func move(_ node: AMNode, after target: AMNode) {
-        guard node !== target, !isAncestor(node, of: target), target.parent != nil else { return }
-        node.removeFromParent()
-        guard let targetParent = target.parent, let targetIndex = target.indexInParent else { return }
-        targetParent.addChild(node, at: targetIndex + 1)
     }
 
     static func isAncestor(_ candidate: AMNode, of node: AMNode) -> Bool {

@@ -39,7 +39,7 @@ anything machine
 				valid status are unimplemented, in progress, and implemented.
 				a checkmark in the dot means the node was verified against the product
 				hovering the dot shows the last verification result, its evidence, and when it ran
-				problems with a node, such as a question from an agent, are shown in red under it
+				problems with a node, such as a question from an agent, are shown in the inspector, and the node's dot turns red
 					the inspector has buttons to verify the node again, mark it verified, or dismiss the problem
 					the inspector has a report bug button, for when the product doesn't do what a node says
 						the author describes what's wrong, and the description becomes the node's problem, marked as a bug
@@ -56,20 +56,10 @@ anything machine
 				edited nodes are marked unimplemented
 				removed nodes stay in the `map` until the next build removes their code
 				allow the user to change a node's status from the inspector
-			allow editing the tree from the keyboard
-				return adds a sibling node, splitting the text at the cursor, and never changes a node's level
-					pressing return mid-text splits the current node's text at the cursor: the text before stays on the current node, the text after moves to the new sibling
-					pressing return at the end of a node creates an empty sibling after it
-					pressing return at the start of a node creates an empty sibling before it
-					the new sibling is inserted at the same indentation level as the current node, never deeper or shallower
-				tab and delete indent and outdent a node
-					when outdenting a node, if it would reach the same level as it's parent, it appends to the parent instead of outdenting again.
-						nodes should never be able to outdent to the same level as their parent.
-							for example, a node at depth 3 should merge with it's parent at depth 2.
-						if the node has children, those children become children of the parent when the node merges.
-						if a node has branches, a warning appears instad of performing the action so that the user can prune to the desired branch before further editing
-				the up and down arrows move between nodes
-			allow drag and drop nodes in the tree
+			the tree is edited as plain text, one node per line, with tabs for indentation
+			typing, return, tab, delete, selection, copy and paste all behave the way they do in any mac text editor
+			when the text changes, each line is matched back to its node, so ids, statuses, problems and the map follow the edit
+			the node the cursor is on is the selected node, and the inspector follows it
 			allow show/hide children of nodes
 				a gutter on the left side of the view allows expanding and contracting nodes like to xcode
 					the gutter is always flush with the left side of the view
@@ -83,13 +73,11 @@ anything machine
 					2 would show top node, children, and grandchildren
 					...until the all nodes are revealed
 			changes save automatically
-			undo and redo cover every change to the tree: typing, adding, removing, moving, indenting, branching and status changes
+			undo and redo cover every change: text edits, adding, removing, branching and status changes
 				a burst of typing in one node is a single undo step
 				undoing a node back to text its code wasn't built for marks it unimplemented
 				nodes added by 'expand with ai' can also be undone
 			changes made to instruction files outside the app show up in the app
 				if the app has unsaved changes to that file, ask which version to keep
-			allow nodes to drag and drop
-				when hovered or selected, a node shows a move handle on the left side of the row.
 		agents turn the tree into the product, as described in `building`
 			the implementation status of nodes is updated from the agents' reports

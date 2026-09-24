@@ -28,6 +28,12 @@ struct MapEntry: Codable, Equatable {
     /// The line's text when its code was last built or verified. A different current text means the line was edited.
     var builtText: String
     var code: [CodeLocation]
+    /// The spec this code was built from. A different hash means the line means something else now, so it needs building
+    /// again. A line whose text changed but whose spec came out the same keeps this hash, and isn't rebuilt.
+    var specHash: String?
+    /// What this line's code offers the rest of the product: the names other lines are meant to use. A build working on
+    /// another line uses these and leaves them alone, so one line's work can't quietly reshape another's.
+    var interface: [String]?
 }
 
 /// The map for one instruction file.
@@ -122,6 +128,17 @@ final class ProjectMap {
         }
     }
 
+    /// Every line that says what it offers the rest of the product, as `name — the line's text`.
+    func declaredInterfaces() -> [String] {
+        files.values
+            .flatMap { file in
+                file.lines.values.flatMap { entry in
+                    (entry.interface ?? []).map { "\($0) — \(entry.builtText)" }
+                }
+            }
+            .sorted()
+    }
+
     /// Every line whose code includes a product file.
     func lines(forProductFile productPath: String) -> [(instructionPath: String, lineID: String, builtText: String, locations: [CodeLocation])] {
         files.flatMap { instructionPath, map in
@@ -163,6 +180,26 @@ final class ProjectMap {
         } catch {
             lastError = "Couldn't write the map for \(instructionPath): \(error.localizedDescription)"
         }
+    }
+
+    /// A fingerprint of the code a line owns: the lines inside each of its locations, or a whole file when a location
+    /// names no range. Code elsewhere in the same file can change without changing this.
+    static func codeHash(of locations: [CodeLocation], buildURL: URL) -> String? {
+        guard !locations.isEmpty else { return nil }
+        var parts: [String] = []
+        for location in locations.sorted(by: { ($0.file, $0.startLine ?? 0) < ($1.file, $1.startLine ?? 0) }) {
+            guard let text = try? String(contentsOf: buildURL.appending(path: location.file), encoding: .utf8) else { continue }
+            let lines = text.components(separatedBy: .newlines)
+            if let start = location.startLine, let end = location.endLine, start >= 1, start <= end {
+                let range = (start - 1)..<min(end, lines.count)
+                guard !range.isEmpty else { continue }
+                parts.append(lines[range].joined(separator: "\n"))
+            } else {
+                parts.append(text)
+            }
+        }
+        guard !parts.isEmpty else { return nil }
+        return SHA256.hash(data: Data(parts.joined(separator: "\u{1}").utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     static func fingerprint(of url: URL) -> String? {

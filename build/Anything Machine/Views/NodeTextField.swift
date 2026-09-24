@@ -99,7 +99,6 @@ struct NodeTextField: NSViewRepresentable {
     var isLinked: Bool = false
     let onChange: (String) -> Void
     let onFocus: () -> Void
-    let onCommand: (EditorKeyCommand, Int) -> Bool
     /// Called when the user command-clicks a [[link]] in the text.
     var onLinkClick: ((String) -> Void)?
 
@@ -200,33 +199,13 @@ struct NodeTextField: NSViewRepresentable {
         }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            let range = textView.selectedRange()
-            let string = textView.string as NSString
-            let caret = string.substring(to: min(range.location, string.length)).count
-
             switch selector {
-            case #selector(NSResponder.insertNewline(_:)):
-                removeGhost(from: textView)
-                return parent.onCommand(.newLine, caret)
             case #selector(NSResponder.insertTab(_:)):
                 if hasGhostText(in: textView) {
                     acceptGhost(in: textView, control: control)
                     return true
                 }
-                return parent.onCommand(.indent, caret)
-            case #selector(NSResponder.moveUp(_:)):
-                removeGhost(from: textView)
-                return parent.onCommand(.focusPrevious, caret)
-            case #selector(NSResponder.moveDown(_:)):
-                removeGhost(from: textView)
-                return parent.onCommand(.focusNext, caret)
-            case #selector(NSResponder.deleteBackward(_:)):
-                removeGhost(from: textView)
-                guard range.length == 0, range.location == 0 else { return false }
-                return parent.onCommand(.outdent, caret)
-            case #selector(NSResponder.cancelOperation(_:)):
-                removeGhost(from: textView)
-                return parent.onCommand(.escape, caret)
+                return false
             default:
                 return false
             }

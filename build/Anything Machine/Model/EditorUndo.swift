@@ -32,9 +32,10 @@ extension Project {
     }
 
     /// Makes a change that isn't a node action undoable, such as adding a file's first line.
-    func performUndoable(in file: InstructionFile, actionName: String, _ change: () -> Void) {
+    func performUndoable(in file: InstructionFile, actionName: String, includesStatus: Bool = false, _ change: () -> Void) {
         editor.lastTextEdit = nil
-        let before = file.undoSnapshot(focusedLineID: nil, includesStatus: false)
+        let focusedLineID = editor.focusedNodeID.flatMap { file.node(withID: $0)?.lineID }
+        let before = file.undoSnapshot(focusedLineID: focusedLineID, includesStatus: includesStatus)
         change()
         if before.records != file.currentState().lines {
             registerUndo(restoring: before, in: file, actionName: actionName)

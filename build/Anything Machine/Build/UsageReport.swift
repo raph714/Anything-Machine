@@ -4,6 +4,9 @@ import Foundation
 struct RunLog: Identifiable, Equatable {
     enum Kind: String {
         case build
+        case report
+        case spec
+        case compare
         case delete
         case verify
         case check
@@ -14,6 +17,9 @@ struct RunLog: Identifiable, Equatable {
         var label: String {
             switch self {
             case .build: "Build"
+            case .report: "Build Report"
+            case .spec: "Spec"
+            case .compare: "Compare Readings"
             case .delete: "Delete Old Code"
             case .verify: "Verify"
             case .check: "Check"
@@ -175,6 +181,9 @@ enum UsageReport {
     private static func kind(of name: String) -> RunLog.Kind {
         switch name.split(separator: "-").first.map(String.init) {
         case "build": .build
+        case "report": .report
+        case "spec": .spec
+        case "compare": .compare
         case "delete": .delete
         case "verify": .verify
         case "check": .check

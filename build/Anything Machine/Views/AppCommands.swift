@@ -36,11 +36,6 @@ struct AppCommands: Commands {
         }
 
         CommandMenu("Editor") {
-            Button("Indent") { project?.performOnFocusedNode(.key(.indent, caret: .max)) }
-                .keyboardShortcut("]")
-            Button("Outdent") { project?.performOnFocusedNode(.key(.outdent, caret: .max)) }
-                .keyboardShortcut("[")
-            Divider()
             Button("Move Line Up") { project?.performOnFocusedNode(.moveUp) }
                 .keyboardShortcut(.upArrow, modifiers: [.command, .option])
             Button("Move Line Down") { project?.performOnFocusedNode(.moveDown) }
@@ -62,6 +57,8 @@ struct AppCommands: Commands {
             Button("Build") { project?.build.build() }
                 .keyboardShortcut("b")
                 .disabled(project == nil || project?.build.isBusy == true)
+            Button("Accept All Specs") { project?.approveSpecs() }
+                .disabled(project?.linesAwaitingApproval.isEmpty != false)
             Button("Check") { project?.build.check() }
                 .keyboardShortcut("b", modifiers: [.command, .shift])
                 .disabled(project == nil || project?.build.isBusy == true)

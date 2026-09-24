@@ -1,0 +1,109 @@
+{
+  "lines" : {
+    "048e2f71" : {
+      "behavior" : [
+        "An instruction file is displayed in the editor as a plain-text document where each node occupies exactly one line, and a node's depth in the tree is expressed by the count of leading tab characters on that line — one tab per level of nesting."
+      ],
+      "cases" : [
+        "Opening an instruction file shows its nodes as lines of text in the editor.",
+        "A top-level node's line has no leading tab characters.",
+        "A direct child of a top-level node is indented with exactly one leading tab.",
+        "A grandchild node is indented with exactly two leading tabs.",
+        "A node's content is the line text after any leading tab characters.",
+        "Adding a tab to the front of a line makes that node a child of the node on the line immediately above it.",
+        "Removing a leading tab from a line moves that node one level shallower in the tree."
+      ],
+      "date" : "2026-09-24T03:34:33Z",
+      "sourceHash" : "dbf56adb27ff12d8e84e63b86163f75da62db27d0248311dd3dd70afdea6f2c1"
+    },
+    "28969619" : {
+      "behavior" : [
+        "Every change to the tree — text edits, adding or removing nodes, creating or pruning branches, and changing a node's status — can be undone one step at a time and then redone."
+      ],
+      "cases" : [
+        "Typing text in a node and pressing Cmd-Z restores the node's text to what it was before the typing.",
+        "A rapid burst of typing in one node is undone as a single step, not character by character.",
+        "Adding a new node and pressing Cmd-Z removes that node.",
+        "Deleting a node and pressing Cmd-Z restores it.",
+        "Creating a branch and pressing Cmd-Z removes the branch.",
+        "Changing a node's status and pressing Cmd-Z restores the previous status.",
+        "After undoing, pressing Cmd-Shift-Z redoes the step that was undone.",
+        "Undoing a text edit that leaves a node's text different from the text its code was built for marks that node unimplemented.",
+        "Nodes added by 'expand with AI' can be undone in a single step, removing all the nodes that were added."
+      ],
+      "date" : "2026-09-24T03:34:33Z",
+      "sourceHash" : "dc233329dca93d5e08b5f2448018c097f9c04dc094014490c5217b80098797ac"
+    },
+    "71f5e557" : {
+      "behavior" : [
+        "When a node has a problem — such as a question raised during check, a failed verification result, or a reported bug — the inspector displays the problem text when that node is selected, and the node's status dot turns red instead of its normal status colour."
+      ],
+      "cases" : [
+        "A node with no problem has its dot in its normal status colour, not red.",
+        "When an agent raises a question on a node during check, that node's dot turns red.",
+        "Selecting a red-dotted node shows the problem text in the inspector.",
+        "When a problem is dismissed via the inspector button, the dot returns to its normal status colour.",
+        "A node whose reported bug has not yet been cleared has a red dot.",
+        "Selecting a node whose problem is a reported bug shows the bug description in the inspector.",
+        "A node that had a problem and then had it cleared no longer shows a red dot."
+      ],
+      "date" : "2026-09-24T03:34:33Z",
+      "sourceHash" : "5ee87193d0a9c91f24af6ddf1644130cb1057866ed1cef57b15f2799a84b6ea9"
+    },
+    "9d1a2d99" : {
+      "behavior" : [
+        "Within the text editing area, typing characters, pressing Return, pressing Tab, pressing Delete, making selections, and using copy and paste all follow standard macOS text editing conventions with no custom overrides."
+      ],
+      "cases" : [
+        "Typing a character inserts it at the cursor position.",
+        "Pressing Return inserts a line break at the cursor; text after the cursor moves to the new line.",
+        "Pressing Tab inserts a tab character at the cursor position.",
+        "Pressing Delete with no selection removes the character immediately before the cursor.",
+        "Pressing Delete with selected text removes the entire selection.",
+        "Clicking in the editor places the cursor at that position.",
+        "Click-and-drag selects the text spanned by the drag.",
+        "Shift-clicking extends the current selection to the click position.",
+        "Double-clicking selects the word at the click position.",
+        "Command-A selects all text in the editor.",
+        "Command-C copies the selected text to the clipboard.",
+        "Command-X cuts the selected text.",
+        "Command-V pastes the clipboard contents at the cursor position.",
+        "Option-arrow moves the cursor by word; Command-arrow moves it to the start or end of the line."
+      ],
+      "date" : "2026-09-24T03:34:33Z",
+      "sourceHash" : "802a262cf58a4adb050404722b643c16f9b7ed758b0e714527d244dff4d18884"
+    },
+    "cb02036d" : {
+      "behavior" : [
+        "The selected node is always the node whose line the text cursor currently sits on, and the inspector immediately updates to show that node whenever the cursor moves to a different line."
+      ],
+      "cases" : [
+        "When the cursor is on a line, the inspector shows that node's controls, status, and problems.",
+        "Clicking a different line moves the cursor there and immediately updates the inspector to show that node.",
+        "Moving the cursor to a different line with the arrow keys immediately updates the inspector.",
+        "Moving the cursor within the same line does not change which node the inspector shows.",
+        "When the editor has no cursor (is not focused), the inspector shows the 'select a node' state.",
+        "After adding a new line and placing the cursor on it, the inspector shows the new node."
+      ],
+      "date" : "2026-09-24T03:34:33Z",
+      "sourceHash" : "7aa3081959dba9cce0e71d6009d5f03f69fed15234552d0e221a87c81cd6d47d"
+    },
+    "f6bceba3" : {
+      "behavior" : [
+        "After any text change in the editor, each resulting line is matched back to its corresponding existing node, so that node's id, status, problems, and map entry remain attached to it through the edit rather than being lost or reassigned."
+      ],
+      "cases" : [
+        "Editing the wording of a node's line keeps that node's id, status, problems, and map entry.",
+        "Moving a node's line to a different position in the text (cut and paste) keeps that node's id and all its metadata at the new position.",
+        "Changing the indentation of a line (altering the node's parent) keeps the node's id and metadata.",
+        "A newly added line is treated as a new node with a fresh id and no status, problems, or map entry.",
+        "After an edit, the status dots on all remaining nodes still reflect their pre-edit statuses.",
+        "After an edit, selecting an existing node still shows its pre-existing problems in the inspector.",
+        "A line that is deleted has its node removed from the active tree; its map entry is not cleared until the next build."
+      ],
+      "date" : "2026-09-24T03:34:33Z",
+      "sourceHash" : "0bb25c4c2a4604e7cc27d894159e46ef9ee9f276be4bfd82c4f5718a6985fae0"
+    }
+  },
+  "version" : 1
+}

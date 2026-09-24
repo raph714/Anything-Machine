@@ -16,6 +16,11 @@ struct ProjectState: Codable {
     var agent: AgentKind = .claudeCode
     /// Whether the agent may run shell commands (compile, test, install) while building.
     var agentCanRunCommands = true
+    /// The model that checks lines against their cases by reading code. Reading mapped code and judging cases is
+    /// work a small model does well, and checking costs more than anything else when it runs over the whole tree.
+    var reviewModel = "haiku"
+    /// What one operation may spend before it stops and waits to be told to carry on. Zero means no limit.
+    var budgetUSD = 2.0
     var files: [String: FileState] = [:]
 
     init() {}
@@ -28,6 +33,8 @@ struct ProjectState: Codable {
         buildFolder = try container.decodeIfPresent(String.self, forKey: .buildFolder) ?? "build"
         needsImport = try container.decodeIfPresent(Bool.self, forKey: .needsImport) ?? false
         agent = try container.decodeIfPresent(AgentKind.self, forKey: .agent) ?? .claudeCode
+        reviewModel = try container.decodeIfPresent(String.self, forKey: .reviewModel) ?? "haiku"
+        budgetUSD = try container.decodeIfPresent(Double.self, forKey: .budgetUSD) ?? 2.0
         agentCanRunCommands = try container.decodeIfPresent(Bool.self, forKey: .agentCanRunCommands) ?? true
         files = try container.decodeIfPresent([String: FileState].self, forKey: .files) ?? [:]
     }
@@ -102,11 +109,14 @@ struct Verification: Codable, Equatable {
     var result: Result
     var evidence: String
     var date: Date
+    /// The line's own code when this ran. A file changing elsewhere doesn't ask for another check; this code changing does.
+    var codeHash: String?
 
-    init(result: Result, evidence: String, date: Date) {
+    init(result: Result, evidence: String, date: Date, codeHash: String? = nil) {
         self.result = result
         self.evidence = evidence
         self.date = date
+        self.codeHash = codeHash
     }
 
     init(from decoder: Decoder) throws {
@@ -115,6 +125,7 @@ struct Verification: Codable, Equatable {
         result = Result(rawValue: try container.decode(String.self, forKey: .result)) ?? .passed
         evidence = try container.decodeIfPresent(String.self, forKey: .evidence) ?? ""
         date = try container.decodeIfPresent(Date.self, forKey: .date) ?? Date()
+        codeHash = try container.decodeIfPresent(String.self, forKey: .codeHash)
     }
 }
 

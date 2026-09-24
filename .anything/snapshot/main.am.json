@@ -1,0 +1,18 @@
+{
+  "lines" : {
+    "71f5e557" : {
+      "date" : "2026-09-24T15:34:57Z",
+      "observations" : [
+        "Case 1: node.issue == nil → color follows status (green/orange/gray), not red.",
+        "Case 2: node.issue != nil → hasIssue is true → color is systemRed.",
+        "Case 3: issueSection is shown when node.issue != nil and displays node.issue text.",
+        "Case 4: apply(.dismissIssue) sets node.issue = nil and node.isBug = false, removing the red dot.",
+        "Case 5: apply(.reportBug) sets node.isBug = true and node.issue = description, so node.issue != nil → red dot.",
+        "Case 6: issueSection shows a 'Bug' label when node.isBug and displays the description text.",
+        "Case 7: after dismissIssue, node.issue becomes nil so dot returns to status color."
+      ],
+      "specHash" : "73d8a6b4c47464331a72ffdfe6bdb74031233cc21006abd894c7defd87205a8b"
+    }
+  },
+  "version" : 1
+}

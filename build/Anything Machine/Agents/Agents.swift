@@ -67,10 +67,14 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
     /// Without `allowsHelpers`, Claude Code can't hand work to a helper agent, which skims files on a smaller model.
     /// `systemPromptFile` is appended to Claude Code's system prompt. Codex has no equivalent, so its caller puts that text in the prompt.
     /// `deniedTools` are Claude Code permission rules, like `Bash(git:*)`, that the run can't use. Codex has no equivalent.
-    func arguments(workingDirectory: URL, additionalDirectories: [URL], access: AgentAccess, effort: AgentEffort = .standard, allowsHelpers: Bool = true, systemPromptFile: URL? = nil, deniedTools: [String] = []) -> [String] {
+    /// `model` names a model for this run, like `haiku`. Without one the run uses whatever the agent is set to.
+    func arguments(workingDirectory: URL, additionalDirectories: [URL], access: AgentAccess, effort: AgentEffort = .standard, allowsHelpers: Bool = true, systemPromptFile: URL? = nil, deniedTools: [String] = [], model: String? = nil) -> [String] {
         var extraDirectories = additionalDirectories.flatMap { ["--add-dir", $0.path] }
         if let systemPromptFile, self == .claudeCode {
             extraDirectories += ["--append-system-prompt-file", systemPromptFile.path]
+        }
+        if let model, !model.isEmpty {
+            extraDirectories += self == .claudeCode ? ["--model", model] : ["-m", model]
         }
         if effort == .low {
             // Less reasoning per step. Reviews and checks don't need the depth a build does.

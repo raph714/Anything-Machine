@@ -236,6 +236,92 @@ final class InstructionFile: Identifiable, Hashable {
         root = newRoot
     }
 
+    /// Updates the tree to match text edited in the plain-text editor.
+    /// Visible nodes are reconciled from the text; collapsed subtrees are preserved.
+    func applyEditorText(_ newText: String, visibleRoot: AMNode) {
+        let snapshot = currentState()
+        let collapsedIDs = Set(allNodes.filter { !$0.isExpanded }.map(\.lineID))
+        let visibleRows = EditorState.visibleRows(of: visibleRoot)
+        let visibleIDSet = Set(visibleRows.map { $0.node.lineID })
+
+        // Build a pool of matchable visible records
+        var pool = snapshot.lines.filter { visibleIDSet.contains($0.id) && $0.alternateOf == nil }
+
+        // Parse new text into (depth, text) pairs
+        let parsed: [(depth: Int, text: String)] = newText.components(separatedBy: "\n").map { line in
+            var d = 0
+            var s = line[line.startIndex...]
+            while s.first == "\t" { d += 1; s = s.dropFirst() }
+            return (d, String(s))
+        }
+
+        // Match parsed lines to existing records, build new visible records
+        var newVisibleRecords: [LineRecord] = []
+        var parentStack: [String?] = []
+
+        for (depth, text) in parsed {
+            while parentStack.count > depth { parentStack.removeLast() }
+
+            let matchIdx = pool.firstIndex(where: { $0.text == text })
+            let matched = matchIdx.map { pool.remove(at: $0) }
+
+            let parentID: String? = depth == 0
+                ? (visibleRoot.isRoot ? nil : visibleRoot.lineID)
+                : (parentStack.last ?? nil)
+
+            let id = matched?.id ?? AMNode.newLineID()
+            newVisibleRecords.append(LineRecord(
+                id: id, parent: parentID, alternateOf: nil, text: text,
+                status: matched?.status ?? .unimplemented,
+                issue: matched?.issue, isBug: matched?.isBug,
+                verification: matched?.verification,
+                createdBy: matched?.createdBy, createdAt: matched?.createdAt
+            ))
+
+            // Re-attach invisible subtree for collapsed matched nodes
+            if let m = matched, collapsedIDs.contains(m.id) {
+                appendInvisibleSubtree(parentID: m.id, from: snapshot.lines, visibleIDSet: visibleIDSet, into: &newVisibleRecords)
+            }
+
+            parentStack.append(id)
+        }
+
+        let deletedIDs = Set(pool.map(\.id))
+        let branches = snapshot.lines.filter { $0.alternateOf != nil }
+
+        var finalRecords: [LineRecord]
+        if visibleRoot.isRoot {
+            finalRecords = newVisibleRecords + branches
+        } else {
+            let subtreeIDs = buildSubtreeSet(of: visibleRoot.lineID, from: snapshot.lines)
+            let outside = snapshot.lines.filter { !subtreeIDs.contains($0.id) && $0.alternateOf == nil }
+            finalRecords = outside + newVisibleRecords + branches
+        }
+
+        let newCollapsedIDs = collapsedIDs.subtracting(deletedIDs)
+        replaceTree(with: finalRecords, collapsedLineIDs: newCollapsedIDs)
+    }
+
+    private func appendInvisibleSubtree(parentID: String, from records: [LineRecord], visibleIDSet: Set<String>, into result: inout [LineRecord]) {
+        let kids = records.filter { $0.parent == parentID && !visibleIDSet.contains($0.id) && $0.alternateOf == nil }
+        for kid in kids {
+            result.append(kid)
+            appendInvisibleSubtree(parentID: kid.id, from: records, visibleIDSet: visibleIDSet, into: &result)
+        }
+    }
+
+    private func buildSubtreeSet(of rootID: String, from records: [LineRecord]) -> Set<String> {
+        var result: Set<String> = [rootID]
+        var queue = [rootID]
+        while !queue.isEmpty {
+            let parent = queue.removeFirst()
+            let kids = records.filter { $0.parent == parent }.map(\.id)
+            result.formUnion(kids)
+            queue.append(contentsOf: kids)
+        }
+        return result
+    }
+
     func moved(to url: URL, relativePath: String) {
         self.url = url
         self.relativePath = relativePath

@@ -23,6 +23,10 @@ private struct NodeInspector: View {
     let file: InstructionFile
     let node: AMNode
 
+    private var spec: LineSpec? {
+        project.spec.entry(for: node.lineID, in: file.relativePath)
+    }
+
     private var code: [CodeLocation] {
         project.map.entry(for: node.lineID, in: file.relativePath)?.code ?? []
     }
@@ -56,6 +60,10 @@ private struct NodeInspector: View {
                 if node.issue != nil {
                     Divider()
                     issueSection
+                }
+                if let spec {
+                    Divider()
+                    specSection(spec)
                 }
                 if !code.isEmpty {
                     Divider()
@@ -174,10 +182,73 @@ private struct NodeInspector: View {
 
     private var issueSection: some View {
         VStack(alignment: .leading, spacing: 6) {
+            Label(node.isBug ? "Bug" : "Issue", systemImage: node.isBug ? "ant" : "questionmark.circle")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+            if let issue = node.issue {
+                Text(issue)
+                    .font(.callout)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 4)
+            }
             Button("Mark as Verified") { perform(.markVerified) }
             Button("Dismiss Problem") { perform(.dismissIssue) }
         }
         .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// What the line means and the cases it has to satisfy, written before any code and checked by verification.
+    private func specSection(_ spec: LineSpec) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("What it does")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                Spacer()
+                if spec.isApproved {
+                    Label("Accepted", systemImage: "checkmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .labelStyle(.titleAndIcon)
+                }
+            }
+            if !spec.isApproved {
+                Text("Nothing is built from this until you accept it.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Accept") { perform(.approveSpec) }
+                    .help("Build from this reading of the line")
+            }
+            if spec.sourceHash != SpecStore.sourceHash(of: node) {
+                Label("Written for earlier text. The next build works it out again.", systemImage: "clock.arrow.circlepath")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(spec.behavior, id: \.self) { sentence in
+                Text(sentence)
+                    .font(.callout)
+                    .textSelection(.enabled)
+            }
+            if !spec.cases.isEmpty {
+                Text("Cases")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .padding(.top, 4)
+                ForEach(Array(spec.cases.enumerated()), id: \.offset) { index, check in
+                    Text("\(index + 1). \(check)")
+                        .font(.callout)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var codeSection: some View {

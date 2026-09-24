@@ -6,8 +6,25 @@ building
 		nodes that are vague, contradict another node, rely on something never described, or can't be built get an issue
 			an issue is one short question the author can answer by editing the instructions
 		nodes found clear have any earlier issue cleared
+	each operation has a budget; when it's spent, the operation stops between runs and says what's left and how to carry on
+		the budget, and the model used for checking, are kept in the project file
+	spec
+		before anything is built, an agent run works out what each node that needs building means, from the instructions alone
+			the run has no product to read, so what the code does today can't shape what a node means
+			it writes what the product does for the node, and the cases that prove it
+			a case is one situation and what the product does in it, written the way the author would try it
+			a node whose meaning is unclear gets a question instead: it becomes a problem on the node, and the node isn't built
+		two runs read the same nodes separately, and a third says whether the two readings describe the same product
+			where the readings differ, the node is underspecified: the difference becomes a question for the author, and the node isn't built
+		a spec waits for the author to accept it, and nothing is deleted or built from a spec they haven't accepted
+			the inspector shows the spec with an accept button, and the product menu accepts them all at once
+			a build that finds specs waiting stops there and changes nothing
+		specs are stored beside the map, in the project's .anything/spec folder, one file per instruction file
+		a spec records a hash of the node's text, the nodes above it and the nodes under it, and is written again when that changes
+		the author sees a node's spec and its cases in the inspector, before any code is written
 	build
-		sends every unimplemented node to the chosen agent, with the whole tree and the `map` as context
+		sends every unimplemented node to the chosen agent, with its spec, the whole tree and the `map` as context
+			a node is built to its spec: it counts as built only when every case in the spec holds in the product
 			if the build folder is empty, every node is built again
 			before building, a separate agent run deletes the code of edited and removed nodes, and it's the only run that ever reads that code
 				it deletes only that code, leaving the parts other nodes still use, with no comments, placeholders or traces of what was there
@@ -21,12 +38,20 @@ building
 		code no node needs is deleted, including anything a change leaves unused
 			no fallbacks, compatibility code, feature flags, or handling for older versions or data, unless a node asks for it
 			code comments never restate nodes, because the instructions are the only spec
+		code is addressed by the spec it was built from, so a node is built again only when its spec comes out different
+			when a node's text, or the text above or below it, changes, its spec is worked out again and compared with that one
+			a node whose wording moved but whose spec came out the same keeps its code and isn't built again
+		the app writes the launcher itself whenever it recognizes the product, so no agent writes that script
+			it recognizes an xcode app, a swift package, a node package, a python program, and a plain web page
+		each built node says what its code offers the rest of the product, and later builds are given those names
+			a build uses the names another node offers instead of reshaping the code behind them
+			code that changes under nodes a build wasn't building sends those nodes back for verification
 		the agent reports each node as implemented with its code, as an issue with a question, or as removed
 			nodes the agent doesn't report on go back to unimplemented
 			for each edited or removed node, the deleting run reports whether each piece of its old code was deleted, trimmed or kept, and why anything was kept
 			an edited node whose old code isn't accounted for stays unimplemented with a problem, isn't built, and the next build tries to delete that code again
 			a removed node whose old code isn't accounted for stays in the map, and the next build tries again
-		built processes do not automatically call verify
+		what a build implements is verified against its cases straight away, so a node is implemented only once they hold
 		a node's problem, like a reported bug or a failed verification, goes to the agent with the node, so the build fixes that problem
 			a reported bug stays with the node until verification passes it
 	verify
@@ -38,9 +63,15 @@ building
 		nodes are verified in runs of up to 30 from one instruction file, and each run's results are saved as it finishes
 		the agent finds a node's code through the map or a search, and reads files together rather than one at a time
 		the agent never changes product files, and keeps any scratch files in the project's .anything folder
-		the agent works out every case a node covers from its text before checking, and a node passes only when every case does
+		the agent checks the cases from the node's spec, and a node passes only when every case holds
 			code comments, names and log messages are not evidence
+		checking reads code with a smaller, cheaper model, because the tree is checked far more often than it is built
+		a node is checked again only when its own code changed, not when other code in the same file did
+			each passing check records what the node's code looked like, and later checks compare against that
 		a node with a reported bug is checked for that bug too, and passes only when the reported behavior is gone
+		each check records what it saw for every case, and the next check compares the product against those records
+			behavior that changed with no node asking for it becomes a problem on the node, even when its cases still pass
+			the records live in the project's .anything/snapshot folder, one file per instruction file
 		each node gets a result, with one sentence of evidence and the code that implements it
 			passed nodes are implemented and verified
 			failed nodes go back to unimplemented, with the failure as their issue
@@ -51,7 +82,7 @@ building
 		the launcher starts the product in a way that satisfies all nodes in the project
 			a command line program opens in terminal, a mac app launches, and a website starts and opens in the browser
 		build and run builds what changed, then runs only if every built node passed
-		if the launcher is missing, build and run has the agent write it first
+		a product the app doesn't recognize has its launcher written by the build instead
 		stop ends whatever is running, including anything it started
 	the map
 		one map file for each instruction file, in the project's .anything/map folder

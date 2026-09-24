@@ -9,6 +9,12 @@ struct ReportedLine: Decodable {
     var code: [CodeLocation]?
     /// For a rewritten or removed line, what the build did with each piece of its old code.
     var oldCode: [OldCodeOutcome]?
+    /// The names this line's code offers the rest of the product.
+    var interface: [String]?
+    /// What verification saw for each of the line's cases, in order.
+    var observations: [String]?
+    /// What the product does differently from the last recorded check, when the line didn't ask for a change.
+    var changed: String?
     /// Older reports listed whole files instead of code locations.
     var files: [String]?
 
@@ -60,6 +66,27 @@ struct AgentReport: Decodable {
     }
 }
 
+/// One line's spec, as the spec run reports it: what the product does, and the cases that prove it.
+struct ReportedSpec: Decodable {
+    var id: String
+    var behavior: [String]?
+    var cases: [String]?
+    /// Set instead when the line can't be specified without guessing.
+    var question: String?
+}
+
+struct SpecReport: Decodable {
+    var nodes: [ReportedSpec]
+
+    static func parse(message: String) -> SpecReport? {
+        guard let start = message.firstIndex(of: "{"),
+              let end = message.lastIndex(of: "}"),
+              start < end
+        else { return nil }
+        return try? JSONDecoder().decode(SpecReport.self, from: Data(message[start...end].utf8))
+    }
+}
+
 /// An agent's response to an expand-with-AI request: texts for the new child nodes.
 struct ExpandReport {
     var children: [String]
@@ -91,7 +118,7 @@ enum AnythingMachinePrompt {
     /// It goes in the system prompt, which the agent's prompt cache keeps across runs, so back-to-back runs read it
     /// from the cache instead of paying to send it again. Anything that differs between runs, like line statuses or
     /// which lines a run is about, belongs in the run's own prompt, or runs stop sharing the cache.
-    static func shared(_ project: Project) -> String {
+    static func shared(_ project: Project, includingMap: Bool = true) -> String {
         """
         You work on "\(project.name)", an Anything Machine project.
 
@@ -99,9 +126,7 @@ enum AnythingMachinePrompt {
 
         \(workEfficiently)
 
-        \(map(project))
-
-        \(outlines(project))
+        \(includingMap ? map(project) + "\n\n" : "")\(outlines(project))
         """
     }
 
@@ -193,6 +218,24 @@ enum AnythingMachinePrompt {
         """
     }
 
+    /// A line's spec: what the product does and the cases that prove it, indented under the line.
+    /// With `lastSeen`, each case also carries what the last check saw, so this one can say what changed.
+    static func spec(_ line: InstructionLine, project: Project, lastSeen: Bool = false) -> String {
+        guard let spec = project.spec.entry(for: line.node.lineID, in: line.file.relativePath) else { return "" }
+        let snapshot = lastSeen ? project.snapshot.entry(for: line.node.lineID, in: line.file.relativePath) : nil
+        var text = ""
+        if !spec.behavior.isEmpty {
+            text += "\n  - What it does: " + spec.behavior.joined(separator: " ")
+        }
+        for (index, check) in spec.cases.enumerated() {
+            text += "\n  - Case \(index + 1): \(check)"
+            if let seen = snapshot?.observations[safe: index], !seen.isEmpty {
+                text += "\n    - Last check saw: \(seen)"
+            }
+        }
+        return text
+    }
+
     /// A bulleted line with what the map knows about it.
     static func describe(_ line: InstructionLine, project: Project) -> String {
         var text = "- `\(line.node.lineID)` \(line.node.text)"
@@ -213,11 +256,61 @@ enum AnythingMachinePrompt {
     }
 }
 
+/// Asks the agent what each line means, from the instructions alone. It never sees the product, so a line's spec can't
+/// be shaped by code that already exists. The author reads the spec before anything is built, the build implements its
+/// cases, and verification checks those same cases.
+enum SpecPrompt {
+    static func make(project: Project, lines: [InstructionLine]) -> String {
+        """
+        You are writing the spec for lines of "\(project.name)", an Anything Machine project, before any code exists.
+
+        ## Your task
+
+        For each line below, say what the product does, in a way the author can recognise and an agent can check. Work only from the instructions: the line, the lines it sits under, and the lines that refine it. You have no access to the product, and what it happens to do today doesn't decide what the line means.
+
+        - Write what the product does, not how to build it. No file names, types, functions or frameworks.
+        - Then list the cases the line covers. A case is one situation and what the product does in it, specific enough that someone using the product can tell whether it holds.
+        - Cover every situation the line reaches, not just the first one that comes to mind: each kind of input, each place it applies, the edges and the empty case.
+        - Write a case the way the author would try it, from the outside.
+
+        ## When a line is unclear
+
+        If the line could reasonably mean two different products, don't pick one. Report a `question` for it instead: one short, specific question the author can answer by editing the instructions. Comparisons the instructions never define ("like xcode", "similar to a spreadsheet") are unclear, and so is a line whose cases would all still hold if nothing changed.
+
+        ## Lines to specify
+
+        \(lines.map { "- `\($0.node.lineID)` \($0.node.text)" }.joined(separator: "\n"))
+
+        ## Report
+
+        Your final message must be only this JSON, with one entry for every line above:
+
+        ```json
+        {
+          "nodes": [
+            {
+              "id": "a1b2c3d4",
+              "behavior": ["One or two sentences on what the product does for this line."],
+              "cases": [
+                "When the list is empty, the screen says there is nothing yet.",
+                "Adding an item shows it at the top of the list straight away."
+              ]
+            },
+            { "id": "e5f6a7b8", "question": "One short question the author can answer by editing the instructions." }
+          ]
+        }
+        ```
+        """
+    }
+}
+
 enum BuildPrompt {
     /// `focused` is a build of particular lines rather than everything that changed. It also points at the code
     /// the map already knows about. The instructions and the map come from `AnythingMachinePrompt.shared`.
     /// Removed and rewritten lines' code was deleted by an earlier run, and this prompt never mentions it.
-    static func make(project: Project, targets: [InstructionLine], focused: Bool = false) -> String {
+    /// Without `writesLauncher`, the app already wrote the launcher because it recognized the product, and the build
+    /// leaves that script alone.
+    static func make(project: Project, targets: [InstructionLine], focused: Bool = false, writesLauncher: Bool = true) -> String {
         let workspace = project.buildIsProjectFolder
             ? """
             Your current working directory is the project folder, and the code already in it is the product. The instruction files and the project file `\(project.fileURL.lastPathComponent)` live alongside the code. Change the code in place. Never modify, move or delete the `.am` files, the project file, or the `.anything` folder, apart from the files this prompt asks you to write.
@@ -231,7 +324,7 @@ enum BuildPrompt {
             whatToBuild = "No lines changed, but the launcher at `\(project.runScriptURL.path)` is missing. Only write the launcher."
         } else {
             let list = targets.map { line -> String in
-                var text = "- `\(line.node.lineID)` \(line.node.text)"
+                var text = "- `\(line.node.lineID)` \(line.node.text)" + AnythingMachinePrompt.spec(line, project: project)
                 // Only code built for this exact text is worth pointing at.
                 if let entry = project.map.entry(for: line.node.lineID, in: line.file.relativePath),
                    entry.builtText == line.node.text, !entry.code.isEmpty {
@@ -247,9 +340,32 @@ enum BuildPrompt {
 
             \(list.joined(separator: "\n"))
 
-            For each line, work out everything its text covers, every case and not just the first one that comes to mind, and implement all of it. Lines that aren't listed here are already built. Change their code only when these lines require it.
+            Each line comes with its spec: what the product does, and the cases that prove it. The spec was written from the instructions alone, before any code was looked at, and it is what you build. A line is done when every one of its cases holds in the product, so build all of them, and test what you can. Lines that aren't listed here are already built. Change their code only when these lines require it.
             """
         }
+
+        // What the rest of the product offers, so a build uses those names instead of reshaping the code behind them.
+        let declared = project.map.declaredInterfaces()
+        let interfaces = declared.isEmpty ? "" : """
+        ## What the rest of the product offers
+
+        These names belong to lines you aren't building. Use them, and leave them as they are.
+
+        \(declared.map { "- `\($0)`" }.joined(separator: "\n"))
+
+        """
+
+        let running = writesLauncher ? """
+        ## Running
+
+        Create or update the executable launcher script at `\(project.runScriptURL.path)`. It lives outside the product on purpose, so don't put a copy in the product. The author's Build and Run button runs it with your working directory as its current directory, without a terminal, and shows what it prints in a read-only log.
+
+        The launcher must run the latest built product. The mode it uses — opening a Terminal for a command-line program, launching the .app for a Mac app, starting the server and opening the browser for a website — is determined by what the project builds. Read the full instruction tree to understand what the product is, then write a launcher that finds the most recently built output and runs it in the right mode for that kind of product.
+        """ : """
+        ## Running
+
+        The app writes the launcher at `\(project.runScriptURL.path)` itself, because it recognizes what kind of product this is. Leave that script alone.
+        """
 
         return """
         You are the build system for "\(project.name)", an Anything Machine project.
@@ -268,11 +384,13 @@ enum BuildPrompt {
         The instructions are the product's only history. Nothing exists outside them: no earlier releases, users or saved data to stay compatible with.
 
         - Delete code that no line needs, including cases, functions, settings and files your changes leave unused. Unused code is never harmless.
+        - Other lines' code is not yours to reshape. Use what it offers, and change it only where a line you're building needs that, which you then say in your report.
         - Don't add fallbacks, compatibility code, feature flags, or handling for data from earlier versions, unless a line asks for it.
         - Don't write comments that repeat or paraphrase instruction lines. The instructions are the spec, and a comment that restates one gets mistaken for it.
 
         \(AnythingMachinePrompt.unbuilt(project))
 
+        \(interfaces)
         ## What to build now
 
         \(whatToBuild)
@@ -281,11 +399,7 @@ enum BuildPrompt {
 
         If a line is too vague to implement, or it conflicts with another line, don't guess. Report an issue for it with one short, specific question the author can answer by editing the instructions.
 
-        ## Running
-
-        Create or update the executable launcher script at `\(project.runScriptURL.path)`. It lives outside the product on purpose, so don't put a copy in the product. The author's Build and Run button runs it with your working directory as its current directory, without a terminal, and shows what it prints in a read-only log.
-
-        The launcher must run the latest built product. The mode it uses — opening a Terminal for a command-line program, launching the .app for a Mac app, starting the server and opening the browser for a website — is determined by what the project builds. Read the full instruction tree to understand what the product is, then write a launcher that finds the most recently built output and runs it in the right mode for that kind of product.
+        \(running)
 
         ## Done means it works
 
@@ -299,7 +413,7 @@ enum BuildPrompt {
         {
           "summary": "One or two sentences about what changed.",
           "nodes": [
-            { "id": "a1b2c3d4", "result": "implemented", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()", "startLine": 12, "endLine": 40 }] },
+            { "id": "a1b2c3d4", "result": "implemented", "interface": ["AppModel.load()"], "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()", "startLine": 12, "endLine": 40 }] },
             { "id": "e5f6a7b8", "result": "issue", "issue": "Short question for the author." }
           ]
         }
@@ -308,6 +422,8 @@ enum BuildPrompt {
         \(AnythingMachinePrompt.codeFormat)
 
         Include one entry for every line under "What to build now". For each implemented line, list all of its code as it is now; that replaces what the map had. You may also include other implemented lines whose code you moved or changed, with their new locations.
+
+        `interface` is what the line's code offers the rest of the product: the few names another line would call, with nothing about how they work inside. Leave it out when a line offers nothing to anyone else.
         """
     }
 }
@@ -362,6 +478,100 @@ enum DeletePrompt {
         ```
 
         Include one entry for every line above. In `oldCode`, say what happened to each of its locations, with the same `file` and `symbol`: `deleted` when it's gone, `trimmed` when the location stays for other lines but the old line's part is gone, or `kept` with a `reason` naming the unchanged line that still needs it. A rewritten line whose locations you leave out isn't built, and the author sees a problem on it.
+        """
+    }
+}
+
+/// Two runs read the same lines without seeing each other's answer. This asks whether they described the same product.
+/// Where they didn't, the line is underspecified: the instructions left the difference open, and the author decides it.
+enum SpecComparePrompt {
+    static func make(project: Project, readings: [(line: InstructionLine, first: LineSpec, second: ReportedSpec)]) -> String {
+        let pairs = readings.map { reading in
+            let firstCases = reading.first.cases.enumerated().map { "    \($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+            let secondCases = (reading.second.cases ?? []).enumerated().map { "    \($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+            return """
+            - `\(reading.line.node.lineID)` \(reading.line.node.text)
+              - First reading: \(reading.first.behavior.joined(separator: " "))
+            \(firstCases)
+              - Second reading: \((reading.second.behavior ?? []).joined(separator: " "))
+            \(secondCases)
+            """
+        }.joined(separator: "\n\n")
+
+        return """
+        Two readings of the same lines of "\(project.name)", an Anything Machine project, were written separately, each from the instructions alone.
+
+        ## Your task
+
+        For each line, say whether the two readings describe the same product.
+
+        - `agree` when someone using the product couldn't tell which reading was built. Different wording, ordering or detail is fine.
+        - `differ` when they don't: they disagree about what happens in some situation, or one covers a case the other decides differently. Then the instructions left that open, and only the author can settle it. Write a `question` naming the difference in a form they can answer by editing the line.
+
+        Don't pick a winner, and don't invent a third reading.
+
+        ## The readings
+
+        \(pairs)
+
+        ## Report
+
+        Your final message must be only this JSON, with one entry for every line above:
+
+        ```json
+        {
+          "nodes": [
+            { "id": "a1b2c3d4", "result": "agree" },
+            { "id": "e5f6a7b8", "result": "differ", "question": "Does pressing return at the end of a line add the new line above or below it?" }
+          ]
+        }
+        ```
+        """
+    }
+}
+
+/// Asks for the build report again, when the one a build left behind isn't in a shape the app can read. The work is
+/// already in the product; without a report the app would mark every line unbuilt and build it all a second time.
+enum ReportPrompt {
+    static func make(project: Project, targets: [InstructionLine], found: String?) -> String {
+        let wrote = found.map { """
+        This is what the build wrote, which the app couldn't read:
+
+        ```json
+        \($0.prefix(4000))
+        ```
+
+        Keep the lines and code locations it names, correcting them against the product where they're wrong.
+        """ } ?? "The build left no report at all, so work out what it did from the product."
+
+        return """
+        A build of "\(project.name)", an Anything Machine project, has just finished, but its report isn't in a shape the app can read. Write that report again. Don't change any code.
+
+        \(wrote)
+
+        ## The lines it was building
+
+        \(targets.map { "- `\($0.node.lineID)` \($0.node.text)" }.joined(separator: "\n"))
+
+        For each line, say whether the product now does what it says. Use the map to find code, and read only what you need.
+
+        ## Report
+
+        Write this to `\(project.reportURL.path)`, and nothing else. The shape matters: a top-level `nodes` array, each entry with `id` and `result`, and line numbers as `startLine` and `endLine`.
+
+        ```json
+        {
+          "summary": "One or two sentences about what changed.",
+          "nodes": [
+            { "id": "a1b2c3d4", "result": "implemented", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()", "startLine": 12, "endLine": 40 }] },
+            { "id": "e5f6a7b8", "result": "issue", "issue": "Short question for the author." }
+          ]
+        }
+        ```
+
+        \(AnythingMachinePrompt.codeFormat)
+
+        Include one entry for every line above.
         """
     }
 }
@@ -456,8 +666,10 @@ enum VerifyPrompt {
 
         \(evidence)
 
-        Work from each line's text, not from its code. Before you look at the product, work out every case the line covers, not just the first one that comes to mind. For a rule about nested lines, that means lines at several depths, not only the top. Then check each case. A line passes only when every case does. Comments, names and log messages in the code aren't evidence: a comment saying the code does what the line says proves nothing.\(bugNote)
-        \(lines.map { AnythingMachinePrompt.describe($0, project: project) }.joined(separator: "\n"))
+        Each line comes with the cases from its spec. Check every case, and report `failed` when any of them doesn't hold or you can't check it. A line passes only when all of its cases do. Comments, names and log messages in the code aren't evidence: a comment saying the code does what the line says proves nothing.
+
+        Say what you saw for each case, in `observations`, in the same order as the cases, one short sentence each. Where a case carries what the last check saw, compare it with what the product does now. When they differ, put what changed in `changed`, even if the case still passes. That is how the author finds out that something moved when nothing asked it to.\(bugNote)
+        \(lines.map { AnythingMachinePrompt.describe($0, project: project) + AnythingMachinePrompt.spec($0, project: project, lastSeen: true) }.joined(separator: "\n"))
 
         ## Report
 
@@ -466,7 +678,7 @@ enum VerifyPrompt {
         ```json
         {
           "nodes": [
-            { "id": "a1b2c3d4", "result": "passed", "evidence": "One sentence on what you saw, naming the cases you checked.", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()" }] },
+            { "id": "a1b2c3d4", "result": "passed", "evidence": "One sentence on what you saw, naming the cases you checked by number.", "observations": ["What case 1 did.", "What case 2 did."], "changed": "Optional: what the product does differently from the last check.", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()" }] },
             { "id": "e5f6a7b8", "result": "failed", "evidence": "What happened instead." }
           ]
         }
