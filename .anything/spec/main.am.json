@@ -1,6 +1,7 @@
 {
   "lines" : {
     "048e2f71" : {
+      "approvedDate" : "2026-09-25T04:07:27Z",
       "behavior" : [
         "An instruction file is displayed in the editor as a plain-text document where each node occupies exactly one line, and a node's depth in the tree is expressed by the count of leading tab characters on that line — one tab per level of nesting."
       ],
@@ -17,6 +18,7 @@
       "sourceHash" : "dbf56adb27ff12d8e84e63b86163f75da62db27d0248311dd3dd70afdea6f2c1"
     },
     "28969619" : {
+      "approvedDate" : "2026-09-25T04:07:27Z",
       "behavior" : [
         "Every change to the tree — text edits, adding or removing nodes, creating or pruning branches, and changing a node's status — can be undone one step at a time and then redone."
       ],
@@ -34,7 +36,23 @@
       "date" : "2026-09-24T03:34:33Z",
       "sourceHash" : "dc233329dca93d5e08b5f2448018c097f9c04dc094014490c5217b80098797ac"
     },
+    "31bbb3ea" : {
+      "approvedDate" : "2026-09-25T04:07:03Z",
+      "behavior" : [
+        "While the Command key is held, any linked node (shown in blue) currently under the pointer is visually highlighted. Clicking while Command is still held navigates to that node, showing it as the tree root; releasing Command without clicking removes the highlight with no other effect."
+      ],
+      "cases" : [
+        "User holds Command and moves the pointer over a blue linked node — that node becomes visually highlighted.",
+        "User holds Command and moves the pointer over non-linked text — no highlight appears.",
+        "User hovers over a linked node without holding Command — no highlight appears.",
+        "User holds Command, moves over a linked node so it highlights, then clicks — the tree shows that linked node as its root.",
+        "User holds Command, moves over a linked node so it highlights, then releases Command before clicking — the highlight disappears and the tree view is unchanged."
+      ],
+      "date" : "2026-09-25T03:39:50Z",
+      "sourceHash" : "b3e8753ffd87a5c656005d362b863d1e3d86acfb4f84eeb0fa3cdcaea66eb5c6"
+    },
     "71f5e557" : {
+      "approvedDate" : "2026-09-25T04:07:27Z",
       "behavior" : [
         "When a node has a problem — such as a question raised during check, a failed verification result, or a reported bug — the inspector displays the problem text when that node is selected, and the node's status dot turns red instead of its normal status colour."
       ],
@@ -51,29 +69,45 @@
       "sourceHash" : "5ee87193d0a9c91f24af6ddf1644130cb1057866ed1cef57b15f2799a84b6ea9"
     },
     "9d1a2d99" : {
+      "approvedDate" : "2026-09-25T04:07:27Z",
       "behavior" : [
-        "Within the text editing area, typing characters, pressing Return, pressing Tab, pressing Delete, making selections, and using copy and paste all follow standard macOS text editing conventions with no custom overrides."
+        "The tree editor accepts all standard Mac text editing input: typed characters appear at the cursor; Delete removes the character before it; text is selected by mouse or keyboard, then copied, cut, or pasted normally; Tab inserts a tab character at the cursor; Return starts a new line with the same leading indentation as the current line; a blank line does not alter the indentation of the lines below it."
       ],
       "cases" : [
         "Typing a character inserts it at the cursor position.",
-        "Pressing Return inserts a line break at the cursor; text after the cursor moves to the new line.",
+        "Pressing Delete removes the character immediately before the cursor.",
+        "Clicking in the text places the cursor at that position.",
+        "Click-dragging across text selects the covered range.",
+        "Shift-clicking extends the selection from the current cursor to the clicked point.",
+        "Arrow keys move the cursor one character left or right, or one line up or down.",
+        "Cmd+A selects all text in the editor.",
+        "Cmd+C copies the selected text to the clipboard.",
+        "Cmd+X removes the selected text and copies it to the clipboard.",
+        "Cmd+V inserts the clipboard contents at the cursor.",
         "Pressing Tab inserts a tab character at the cursor position.",
-        "Pressing Delete with no selection removes the character immediately before the cursor.",
-        "Pressing Delete with selected text removes the entire selection.",
-        "Clicking in the editor places the cursor at that position.",
-        "Click-and-drag selects the text spanned by the drag.",
-        "Shift-clicking extends the current selection to the click position.",
-        "Double-clicking selects the word at the click position.",
-        "Command-A selects all text in the editor.",
-        "Command-C copies the selected text to the clipboard.",
-        "Command-X cuts the selected text.",
-        "Command-V pastes the clipboard contents at the cursor position.",
-        "Option-arrow moves the cursor by word; Command-arrow moves it to the start or end of the line."
+        "Pressing Return on a non-empty line starts a new line with the same number of leading tabs as the line the cursor was on.",
+        "Pressing Return on a blank line starts a new blank line; the lines below keep the indentation they had."
       ],
-      "date" : "2026-09-24T03:34:33Z",
-      "sourceHash" : "802a262cf58a4adb050404722b643c16f9b7ed758b0e714527d244dff4d18884"
+      "date" : "2026-09-25T03:39:50Z",
+      "sourceHash" : "c1e3be6e41ea5ead3a4315588858d2053969c924c7b1f839bcc2173d2211f004"
+    },
+    "af6288ee" : {
+      "approvedDate" : "2026-09-25T04:07:27Z",
+      "behavior" : [
+        "When the user holds the command key while hovering over a linked node (shown in blue), that node is highlighted. Command-clicking it navigates to it."
+      ],
+      "cases" : [
+        "When the user holds command and moves the cursor over a linked node, that node becomes highlighted.",
+        "When the user command-clicks a linked node, the editor navigates to that node.",
+        "When the user clicks a linked node without holding command, no navigation occurs.",
+        "When the user holds command but does not click — only hovers — the node is highlighted but no navigation occurs.",
+        "When the user moves the cursor away from a highlighted linked node while still holding command, the highlight is no longer shown on that node."
+      ],
+      "date" : "2026-09-25T03:45:52Z",
+      "sourceHash" : "c9b9d5da8fcfbe6f5f5c36d29088304b17949991f24eb55f93d2c50fd54cdf56"
     },
     "cb02036d" : {
+      "approvedDate" : "2026-09-25T04:07:27Z",
       "behavior" : [
         "The selected node is always the node whose line the text cursor currently sits on, and the inspector immediately updates to show that node whenever the cursor moves to a different line."
       ],
@@ -89,6 +123,7 @@
       "sourceHash" : "7aa3081959dba9cce0e71d6009d5f03f69fed15234552d0e221a87c81cd6d47d"
     },
     "f6bceba3" : {
+      "approvedDate" : "2026-09-25T04:07:27Z",
       "behavior" : [
         "After any text change in the editor, each resulting line is matched back to its corresponding existing node, so that node's id, status, problems, and map entry remain attached to it through the edit rather than being lost or reassigned."
       ],
@@ -103,6 +138,20 @@
       ],
       "date" : "2026-09-24T03:34:33Z",
       "sourceHash" : "0bb25c4c2a4604e7cc27d894159e46ef9ee9f276be4bfd82c4f5718a6985fae0"
+    },
+    "faafa6ad" : {
+      "approvedDate" : "2026-09-25T04:06:56Z",
+      "behavior" : [
+        "When navigation to a linked node is triggered, the app ensures the file containing that node is open, then makes the target node visible and highlighted in the editor."
+      ],
+      "cases" : [
+        "Command-clicking a linked node that lives in the same file currently open scrolls to and highlights that node without opening any other file.",
+        "Command-clicking a linked node that lives in a different instruction file opens that file in the editor, then highlights the target node.",
+        "After navigation, the target node is visually highlighted so the user can see exactly which node they landed on.",
+        "After navigation to a node in a different file, the previously open file is no longer shown — the newly opened file containing the target is the active view."
+      ],
+      "date" : "2026-09-25T03:45:52Z",
+      "sourceHash" : "5f83514c294fb6fbb56d013a4169aa6f14bd611fbf72f07716ef513889410b89"
     }
   },
   "version" : 1

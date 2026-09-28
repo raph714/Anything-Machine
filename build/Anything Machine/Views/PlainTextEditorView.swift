@@ -17,6 +17,25 @@ func visibleEditorLines(under root: AMNode) -> [EditorLine] {
     return result
 }
 
+/// Where each model line starts in the text on screen, past its indentation. The text can hold blank lines the model
+/// doesn't keep, so counting the model's own line lengths drifts as soon as the author leaves a gap.
+func modelLineStarts(in text: NSString, count: Int) -> [Int] {
+    var starts: [Int] = []
+    var pos = 0
+    while starts.count < count, pos < text.length || (pos == 0 && text.length == 0) {
+        let lineRange = text.lineRange(for: NSRange(location: pos, length: 0))
+        var start = lineRange.location
+        while start < text.length, text.character(at: start) == 9 { start += 1 }
+        let content = text.substring(with: NSRange(location: start, length: max(NSMaxRange(lineRange) - start, 0)))
+        if !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            starts.append(start)
+        }
+        guard lineRange.length > 0 else { break }
+        pos = NSMaxRange(lineRange)
+    }
+    return starts
+}
+
 func toPlainText(_ lines: [EditorLine]) -> String {
     lines.map { String(repeating: "\t", count: $0.depth) + $0.node.text }.joined(separator: "\n")
 }
@@ -32,6 +51,8 @@ private let dotRightPad: CGFloat = 8
 
 final class AMGutterView: NSRulerView {
     var lines: [EditorLine] = []
+    /// Where each of those lines starts in the text on screen.
+    var starts: [Int] = []
     var onToggle: ((AMNode) -> Void)?
 
     override var isFlipped: Bool { true }
@@ -49,23 +70,20 @@ final class AMGutterView: NSRulerView {
               let tc = tv.textContainer
         else { return }
 
+        // The ruler doesn't scroll with the text, so a line's place in the document is turned into a place here.
         let visibleRect = scrollView?.contentView.bounds ?? bounds
-        let glyphRange = lm.glyphRange(forBoundingRect: visibleRect, in: tc)
-        let charRange = lm.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
         let text = tv.string as NSString
 
         for (index, line) in lines.enumerated() {
-            let lineStart = lineCharStart(for: index, in: text)
-            guard lineStart <= NSMaxRange(charRange) else { break }
-            guard charRange.contains(lineStart) || lineStart == charRange.location else {
-                if lineStart > NSMaxRange(charRange) { break }
-                continue
-            }
+            guard let lineStart = starts[safe: index] else { break }
+            let length = max(min(line.node.text.utf16.count, text.length - lineStart), 1)
+            let lineGlyphRange = lm.glyphRange(forCharacterRange: NSRange(location: lineStart, length: length), actualCharacterRange: nil)
+            let lineRect = lm.boundingRect(forGlyphRange: lineGlyphRange, in: tc)
+            let y = lineRect.minY + tv.textContainerInset.height - visibleRect.minY
+            guard y + lineRect.height >= rect.minY else { continue }
+            guard y <= rect.maxY else { break }
 
-            let lineGlyphRange = lm.glyphRange(forCharacterRange: NSRange(location: lineStart, length: max(line.node.text.utf16.count, 1)), actualCharacterRange: nil)
-            let rect = lm.boundingRect(forGlyphRange: lineGlyphRange, in: tc)
-            let bandRect = NSRect(x: 0, y: rect.minY + tv.textContainerInset.height, width: gutterBandWidth, height: rect.height)
-
+            let bandRect = NSRect(x: 0, y: y, width: gutterBandWidth, height: lineRect.height)
             let color = levelColors[line.depth % levelColors.count]
             let alpha: CGFloat = line.node.children.isEmpty ? 0.15 : 0.55
             color.withAlphaComponent(alpha).setFill()
@@ -89,16 +107,6 @@ final class AMGutterView: NSRulerView {
         }
     }
 
-    private func lineCharStart(for index: Int, in text: NSString) -> Int {
-        var pos = 0
-        for i in 0..<index {
-            let tabCount = lines[i].depth
-            pos += tabCount + lines[i].node.text.utf16.count + 1 // +1 for newline
-        }
-        let tabCount = lines[index].depth
-        return pos + tabCount
-    }
-
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard let tv = clientView as? NSTextView,
@@ -112,7 +120,7 @@ final class AMGutterView: NSRulerView {
         let text = tv.string as NSString
         for (index, line) in lines.enumerated() {
             guard !line.node.children.isEmpty else { continue }
-            let lineStart = lineCharStart(for: index, in: text)
+            guard let lineStart = starts[safe: index] else { break }
             let lineGlyphRange = lm.glyphRange(forCharacterRange: NSRange(location: lineStart, length: max(line.node.text.utf16.count, 1)), actualCharacterRange: nil)
             let rect = lm.boundingRect(forGlyphRange: lineGlyphRange, in: tc)
             if adjustedY >= rect.minY && adjustedY < rect.maxY {
@@ -127,8 +135,8 @@ final class AMGutterView: NSRulerView {
 
 final class AMDotsView: NSView {
     var lines: [EditorLine] = []
-    /// The scroll view whose text these dots sit beside. They're not inside it: a scroll view lays out its own
-    /// subviews, so an overlay added to it never gets a size.
+    /// Where each of those lines starts in the text on screen.
+    var starts: [Int] = []
     weak var host: NSScrollView?
     private var ownedTrackingAreas: [NSTrackingArea] = []
 
@@ -145,7 +153,7 @@ final class AMDotsView: NSView {
         let text = tv.string as NSString
 
         for (index, line) in lines.enumerated() {
-            let lineStart = lineCharStart(for: index, in: text)
+            guard let lineStart = starts[safe: index] else { break }
             let lineGlyphRange = lm.glyphRange(forCharacterRange: NSRange(location: lineStart, length: max(line.node.text.utf16.count, 1)), actualCharacterRange: nil)
             let lineRect = lm.boundingRect(forGlyphRange: lineGlyphRange, in: tc)
             let y = lineRect.minY + tv.textContainerInset.height - visibleRect.minY
@@ -182,14 +190,6 @@ final class AMDotsView: NSView {
         }
     }
 
-    private func lineCharStart(for index: Int, in text: NSString) -> Int {
-        var pos = 0
-        for i in 0..<index {
-            pos += lines[i].depth + lines[i].node.text.utf16.count + 1
-        }
-        return pos + lines[index].depth
-    }
-
     func rebuildTrackingAreas() {
         for area in ownedTrackingAreas { removeTrackingArea(area) }
         ownedTrackingAreas.removeAll()
@@ -203,7 +203,7 @@ final class AMDotsView: NSView {
         let text = tv.string as NSString
 
         for (index, line) in lines.enumerated() {
-            let lineStart = lineCharStart(for: index, in: text)
+            guard let lineStart = starts[safe: index] else { break }
             let lineGlyphRange = lm.glyphRange(forCharacterRange: NSRange(location: lineStart, length: max(line.node.text.utf16.count, 1)), actualCharacterRange: nil)
             let lineRect = lm.boundingRect(forGlyphRange: lineGlyphRange, in: tc)
             let y = lineRect.minY + tv.textContainerInset.height - visibleRect.minY
@@ -245,8 +245,58 @@ final class AMEditorTextView: NSTextView {
     weak var coordinator: PlainTextEditorView.Coordinator?
 
     override func keyDown(with event: NSEvent) {
-        // Tab/Shift-Tab handled by doCommand
         super.keyDown(with: event)
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        super.flagsChanged(with: event)
+        coordinator?.flagsChanged(in: self)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        coordinator?.drawGhost(in: self)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        coordinator?.updateCommandLink(in: self)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        coordinator?.clearCommandLink(in: self)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.contains(.command),
+           let coord = coordinator,
+           coord.handleCommandClick(at: event.locationInWindow, in: self) {
+            return
+        }
+        super.mouseDown(with: event)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas where area.owner === self { removeTrackingArea(area) }
+        addTrackingArea(NSTrackingArea(
+            rect: bounds,
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        ))
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        guard let link = coordinator?.commandLink,
+              let lm = layoutManager,
+              let tc = textContainer
+        else { return }
+        let glyphRange = lm.glyphRange(forCharacterRange: link.range, actualCharacterRange: nil)
+        let rect = lm.boundingRect(forGlyphRange: glyphRange, in: tc)
+        addCursorRect(rect.offsetBy(dx: textContainerOrigin.x, dy: textContainerOrigin.y), cursor: .pointingHand)
     }
 }
 
@@ -257,7 +307,9 @@ struct PlainTextEditorView: NSViewRepresentable {
     let project: Project
     let visibleRoot: AMNode
 
-    func makeCoordinator() -> Coordinator { Coordinator(view: self) }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(file: file, project: project, visibleRoot: visibleRoot)
+    }
 
     func makeNSView(context: Context) -> NSView {
         let scrollView = NSTextView.scrollableTextView()
@@ -265,6 +317,7 @@ struct PlainTextEditorView: NSViewRepresentable {
 
         let tv = AMEditorTextView(frame: textView.frame, textContainer: textView.textContainer)
         tv.coordinator = context.coordinator
+        context.coordinator.textView = tv
         scrollView.documentView = tv
 
         tv.isRichText = false
@@ -282,6 +335,10 @@ struct PlainTextEditorView: NSViewRepresentable {
         tv.isContinuousSpellCheckingEnabled = false
         tv.isVerticallyResizable = true
         tv.isHorizontallyResizable = false
+        // Without room to grow, the view stops at its first size and the text below it can't be reached.
+        tv.minSize = NSSize(width: 0, height: 0)
+        tv.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        tv.textContainer?.containerSize = NSSize(width: tv.frame.width, height: CGFloat.greatestFiniteMagnitude)
         tv.autoresizingMask = [.width]
         tv.textContainer?.widthTracksTextView = true
         tv.textContainer?.heightTracksTextView = false
@@ -289,18 +346,20 @@ struct PlainTextEditorView: NSViewRepresentable {
 
         // Gutter
         let gutter = AMGutterView(scrollView: scrollView, orientation: .verticalRuler)
-        gutter.onToggle = { [weak coordinator = context.coordinator] node in
-            coordinator?.toggleExpanded(node)
-        }
         scrollView.verticalRulerView = gutter
         scrollView.hasVerticalRuler = true
         scrollView.rulersVisible = true
-        // Replacing the document view leaves the ruler without a client, and a ruler with no client draws nothing.
         gutter.clientView = tv
+        gutter.onToggle = { [weak p = project, weak f = file] node in
+            guard let p, let f else { return }
+            p.perform(.toggleExpanded, on: node, in: f)
+        }
 
-        // The dots sit in a container next to the scroll view, over its right edge.
+        // Dots overlay
         let dots = AMDotsView()
         dots.host = scrollView
+        context.coordinator.dotsView = dots
+
         let container = NSView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         dots.translatesAutoresizingMaskIntoConstraints = false
@@ -317,409 +376,510 @@ struct PlainTextEditorView: NSViewRepresentable {
             dots.widthAnchor.constraint(equalToConstant: dotSize + dotRightPad * 2),
         ])
 
-        // Scrolling moves the text under the dots, so they're drawn again as it happens.
-        scrollView.contentView.postsBoundsChangedNotifications = true
-        context.coordinator.scrollObserver = NotificationCenter.default.addObserver(
+        // Redraw dots when scroll position changes
+        NotificationCenter.default.addObserver(
             forName: NSView.boundsDidChangeNotification,
             object: scrollView.contentView,
             queue: .main
-        ) { [weak dots] _ in
+        ) { [weak dots, weak gutter] _ in
             dots?.needsDisplay = true
             dots?.rebuildTrackingAreas()
+            gutter?.needsDisplay = true
         }
-
-        context.coordinator.textView = tv
-        context.coordinator.gutter = gutter
-        context.coordinator.dotsView = dots
-        context.coordinator.scrollView = scrollView
 
         return container
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        context.coordinator.view = self
-        context.coordinator.syncContent()
+        context.coordinator.update(file: file, project: project, visibleRoot: visibleRoot)
     }
+}
 
-    // MARK: - Coordinator
+// MARK: - Coordinator
 
+extension PlainTextEditorView {
     final class Coordinator: NSObject, NSTextViewDelegate {
-        var view: PlainTextEditorView
+        var file: InstructionFile
+        var project: Project
+        var visibleRoot: AMNode
         weak var textView: AMEditorTextView?
-        weak var gutter: AMGutterView?
         weak var dotsView: AMDotsView?
-        /// Watches the scroll position so the dots stay beside their lines.
-        var scrollObserver: Any?
-        weak var scrollView: NSScrollView?
 
-        private var suppressSync = false
-        private var burstLineID: String?
-        private var burstSnapshot: FileSnapshot?
-        private var burstTimer: Timer?
+        var isUpdating = false
+        var lastFocusSerial = -1
 
-        init(view: PlainTextEditorView) {
-            self.view = view
-        }
+        // Burst typing undo: snapshot taken just before the first keystroke of a burst
+        var preBurstSnapshot: FileSnapshot? = nil
+        var burstUndoRegistered = false
 
-        // MARK: Sync model → view
-
-        func syncContent() {
-            guard let tv = textView, !suppressSync else { return }
-            let lines = visibleEditorLines(under: view.visibleRoot)
-            let text = toPlainText(lines)
-
-            if tv.string != text {
-                let sel = tv.selectedRanges
-                tv.string = text
-                applyAttributedStyles(to: tv, lines: lines)
-                // Restore selection if still valid
-                let len = (tv.string as NSString).length
-                let clampedSel = sel.map { value -> NSValue in
-                    var r = value.rangeValue
-                    r.location = min(r.location, len)
-                    r.length = min(r.length, len - r.location)
-                    return NSValue(range: r)
-                }
-                tv.selectedRanges = clampedSel
-            } else {
-                applyAttributedStyles(to: tv, lines: lines)
-            }
-
-            gutter?.lines = lines
-            gutter?.needsDisplay = true
-            dotsView?.lines = lines
-            dotsView?.needsDisplay = true
-            dotsView?.rebuildTrackingAreas()
-
-            syncFocusRequest()
-        }
-
-        private func applyAttributedStyles(to tv: NSTextView, lines: [EditorLine]) {
-            guard let storage = tv.textStorage else { return }
-            let linkedTexts = linkedNodeTexts()
-            let text = storage.string as NSString
-
-            storage.beginEditing()
-            // Reset everything
-            let fullRange = NSRange(location: 0, length: text.length)
-            storage.addAttribute(.foregroundColor, value: NSColor.labelColor, range: fullRange)
-            storage.addAttribute(.font, value: NSFont.systemFont(ofSize: NSFont.systemFontSize + 1), range: fullRange)
-
-            // Per-line styles
-            var charPos = 0
-            for line in lines {
-                let tabCount = line.depth
-                let textLen = line.node.text.utf16.count
-                let lineLen = tabCount + textLen
-                let textStart = charPos + tabCount
-                let textRange = NSRange(location: textStart, length: textLen)
-
-                if textLen > 0 {
-                    if linkedTexts.contains(line.node.text) {
-                        storage.addAttribute(.foregroundColor, value: NSColor.systemBlue, range: textRange)
-                    } else {
-                        // Highlight [[...]] patterns in blue
-                        let lineStr = line.node.text
-                        if let regex = try? NSRegularExpression(pattern: #"\[\[([^\]]+)\]\]"#) {
-                            let lineRange = NSRange(lineStr.startIndex..., in: lineStr)
-                            regex.enumerateMatches(in: lineStr, range: lineRange) { match, _, _ in
-                                guard let m = match else { return }
-                                // Convert match range from line-local to storage-global
-                                let localStart = m.range.location
-                                let localLen = m.range.length
-                                // Count UTF-16 units before match in line
-                                let prefix = (lineStr as NSString).substring(to: localStart)
-                                let utf16Offset = prefix.utf16.count
-                                storage.addAttribute(.foregroundColor, value: NSColor.systemBlue,
-                                    range: NSRange(location: textStart + utf16Offset, length: localLen))
-                            }
-                        }
-                    }
-                }
-
-                charPos += lineLen + 1 // +1 for newline (except last, but fine to overshoot)
-            }
-            storage.endEditing()
-        }
-
-        private func linkedNodeTexts() -> Set<String> {
-            var result = Set<String>()
-            guard let regex = try? NSRegularExpression(pattern: #"\[\[([^\]]+)\]\]"#) else { return result }
-            for f in view.project.files {
-                f.root.forEach { node in
-                    let range = NSRange(node.text.startIndex..., in: node.text)
-                    regex.enumerateMatches(in: node.text, range: range) { match, _, _ in
-                        guard let match, let r = Range(match.range(at: 1), in: node.text) else { return }
-                        result.insert(String(node.text[r]))
-                    }
-                }
-            }
-            return result
-        }
-
-        private func syncFocusRequest() {
-            guard let tv = textView,
-                  let request = view.project.editor.focusRequest,
-                  request.serial != handledFocusSerial
-            else { return }
-            handledFocusSerial = request.serial
-
-            let lines = visibleEditorLines(under: view.visibleRoot)
-            guard let idx = lines.firstIndex(where: { $0.node.id == request.nodeID }) else { return }
-
-            let text = tv.string as NSString
-            var charPos = 0
-            for i in 0..<idx {
-                charPos += lines[i].depth + lines[i].node.text.utf16.count + 1
-            }
-            charPos += lines[idx].depth
-
+        // Ghost text (autocomplete): a suggested completion drawn in gray after the caret.
+        // It is never part of the text storage, so the model, undo and selection never see it.
+        struct Ghost {
             let location: Int
-            switch request.caret {
-            case .start: location = charPos
-            case .end: location = charPos + lines[idx].node.text.utf16.count
-            case .offset(let n): location = charPos + min(n, lines[idx].node.text.utf16.count)
+            let text: String
+        }
+        var ghost: Ghost? = nil
+
+        // Command-hover link (Xcode-style): text matching another node's text, found under the mouse while
+        // Command is held. Nothing is marked up otherwise.
+        struct NodeLink {
+            let range: NSRange
+            let node: AMNode
+            let file: InstructionFile
+        }
+        var commandLink: NodeLink? = nil
+
+        init(file: InstructionFile, project: Project, visibleRoot: AMNode) {
+            self.file = file
+            self.project = project
+            self.visibleRoot = visibleRoot
+        }
+
+        // MARK: - Update from SwiftUI
+
+        func update(file: InstructionFile, project: Project, visibleRoot: AMNode) {
+            self.file = file
+            self.project = project
+            self.visibleRoot = visibleRoot
+
+            guard let tv = textView else { return }
+
+            let modelText = toPlainText(visibleEditorLines(under: visibleRoot))
+            // Blank lines are spacing the author typed, and the model doesn't keep them. They're no reason to rewrite
+            // what's on screen: doing that would put back every line they were in the middle of deleting.
+            func withoutBlanks(_ text: String) -> String {
+                text.components(separatedBy: "\n")
+                    .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+                    .joined(separator: "\n")
             }
 
-            let clamped = min(location, text.length)
-            if tv.window?.firstResponder !== tv {
-                tv.window?.makeFirstResponder(tv)
+            if !isUpdating && withoutBlanks(tv.string) != withoutBlanks(modelText) {
+                isUpdating = true
+                ghost = nil
+                commandLink = nil
+                let sel = tv.selectedRange()
+                tv.textStorage?.beginEditing()
+                tv.textStorage?.replaceCharacters(
+                    in: NSRange(location: 0, length: tv.textStorage?.length ?? 0),
+                    with: modelText
+                )
+                tv.textStorage?.setAttributes(
+                    [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize + 1)],
+                    range: NSRange(location: 0, length: tv.textStorage?.length ?? 0)
+                )
+                tv.textStorage?.endEditing()
+                let clamped = min(sel.location, tv.string.utf16.count)
+                tv.setSelectedRange(NSRange(location: clamped, length: 0))
+                isUpdating = false
             }
+
+            let lines = visibleEditorLines(under: visibleRoot)
+            applyAttributedStyles(in: tv)
+            updateGutterAndDots(lines: lines, in: tv)
+
+            if let req = project.editor.focusRequest, req.serial != lastFocusSerial {
+                lastFocusSerial = req.serial
+                handleFocusRequest(req, lines: lines, in: tv)
+            }
+        }
+
+        private func updateGutterAndDots(lines: [EditorLine], in tv: NSTextView) {
+            guard let scrollView = tv.enclosingScrollView else { return }
+            let starts = modelLineStarts(in: tv.string as NSString, count: lines.count)
+            if let gutter = scrollView.verticalRulerView as? AMGutterView {
+                gutter.lines = lines
+                gutter.starts = starts
+                gutter.needsDisplay = true
+            }
+            if let dots = dotsView {
+                dots.lines = lines
+                dots.starts = starts
+                dots.needsDisplay = true
+                dots.rebuildTrackingAreas()
+            }
+        }
+
+        private func handleFocusRequest(_ req: FocusRequest, lines: [EditorLine], in tv: NSTextView) {
+            guard let idx = lines.firstIndex(where: { $0.node.id == req.nodeID }) else { return }
+            let text = tv.string as NSString
+            guard let charPos = modelLineStarts(in: text, count: lines.count)[safe: idx] else { return }
+            let lineLen = lines[idx].node.text.utf16.count
+            let location: Int
+            switch req.caret {
+            case .start: location = charPos
+            case .end: location = charPos + lineLen
+            case .offset(let o): location = charPos + min(o, lineLen)
+            }
+            let clamped = min(location, text.length)
+            tv.window?.makeFirstResponder(tv)
             tv.setSelectedRange(NSRange(location: clamped, length: 0))
             tv.scrollRangeToVisible(NSRange(location: clamped, length: 0))
         }
 
-        private var handledFocusSerial = -1
+        // MARK: - Attributed styles (duplicate lines, command-hover link)
 
-        // MARK: Expand/collapse
+        func applyAttributedStyles(in tv: NSTextView) {
+            guard let storage = tv.textStorage else { return }
+            let fullRange = NSRange(location: 0, length: storage.length)
+            guard fullRange.length > 0 else { return }
 
-        func toggleExpanded(_ node: AMNode) {
-            let file = view.file
-            view.project.performUndoable(in: file, actionName: "Expand/Collapse") {
-                node.isExpanded.toggle()
+            storage.beginEditing()
+            storage.removeAttribute(.foregroundColor, range: fullRange)
+            storage.removeAttribute(.underlineStyle, range: fullRange)
+            storage.removeAttribute(.underlineColor, range: fullRange)
+
+            // Duplicate lines are errors: they block builds, and links to their text are ambiguous
+            let duplicates = Set(project.duplicateLines.map { ObjectIdentifier($0.node) })
+            if !duplicates.isEmpty {
+                let lines = visibleEditorLines(under: visibleRoot)
+                let starts = modelLineStarts(in: tv.string as NSString, count: lines.count)
+                for (line, start) in zip(lines, starts) where duplicates.contains(ObjectIdentifier(line.node)) {
+                    let range = NSRange(location: start, length: line.node.text.utf16.count)
+                    guard NSMaxRange(range) <= storage.length else { continue }
+                    storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.union(.patternDot).rawValue, range: range)
+                    storage.addAttribute(.underlineColor, value: NSColor.systemRed, range: range)
+                }
             }
+
+            if let link = commandLink, NSMaxRange(link.range) <= storage.length {
+                storage.addAttribute(.foregroundColor, value: NSColor.linkColor, range: link.range)
+                storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: link.range)
+            }
+            storage.endEditing()
+            tv.window?.invalidateCursorRects(for: tv)
         }
 
-        // MARK: NSTextViewDelegate
+        // MARK: - NSTextViewDelegate: text changes
 
-        func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
-            // Before the first keystroke in a burst, capture the snapshot
-            if let lineID = lineIDAtCursor(in: textView) {
-                if burstLineID != lineID {
-                    // New burst: commit any previous burst undo, start fresh
-                    flushBurst()
-                    burstLineID = lineID
-                    burstSnapshot = view.file.undoSnapshot(
-                        focusedLineID: lineID,
-                        includesStatus: false
-                    )
-                }
-                // Reset the burst timer
-                burstTimer?.invalidate()
-                burstTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
-                    self?.flushBurst()
-                }
+        func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString string: String?) -> Bool {
+            // Snapshot before first keystroke of a new burst (for undo)
+            let focusedLineID = project.editor.focusedNodeID.flatMap { file.node(withID: $0)?.lineID }
+            let isContinuation: Bool
+            if let last = project.editor.lastTextEdit,
+               last.lineID == (focusedLineID ?? ""),
+               Date().timeIntervalSince(last.date) < 1.0 {
+                isContinuation = true
+            } else {
+                isContinuation = false
             }
+            if !isContinuation {
+                let focLine = project.editor.focusedNodeID.flatMap { file.node(withID: $0)?.lineID }
+                preBurstSnapshot = file.undoSnapshot(focusedLineID: focLine, includesStatus: false)
+                burstUndoRegistered = false
+            }
+
             return true
         }
 
         func textDidChange(_ notification: Notification) {
-            guard let tv = textView else { return }
-            suppressSync = true
-            defer { suppressSync = false }
+            guard let tv = notification.object as? NSTextView, !isUpdating else { return }
+            commandLink = nil
 
-            let newText = tv.string
-            view.file.applyEditorText(newText, visibleRoot: view.visibleRoot)
+            // Register undo once per burst, using the pre-burst snapshot
+            if !burstUndoRegistered, let snapshot = preBurstSnapshot {
+                project.registerUndo(restoring: snapshot, in: file, actionName: "Typing")
+                burstUndoRegistered = true
+            }
 
-            // Re-apply styles without replacing string
-            let lines = visibleEditorLines(under: view.visibleRoot)
-            applyAttributedStyles(to: tv, lines: lines)
-            gutter?.lines = lines
-            gutter?.needsDisplay = true
-            dotsView?.lines = lines
-            dotsView?.needsDisplay = true
+            let focusedLineID = project.editor.focusedNodeID.flatMap { file.node(withID: $0)?.lineID }
+            project.editor.lastTextEdit = (lineID: focusedLineID ?? "", date: Date())
 
-            updateFocusFromCursor(in: tv)
+            isUpdating = true
+            file.applyEditorText(tv.string, visibleRoot: visibleRoot)
+            isUpdating = false
+
+            let lines = visibleEditorLines(under: visibleRoot)
+            applyAttributedStyles(in: tv)
+            updateGutterAndDots(lines: lines, in: tv)
+            project.didEdit()
+            tryShowInlineCompletion(in: tv)
         }
 
         func textViewDidChangeSelection(_ notification: Notification) {
-            guard let tv = notification.object as? NSTextView else { return }
+            guard let tv = notification.object as? NSTextView, !isUpdating else { return }
+            clearGhost(in: tv)
             updateFocusFromCursor(in: tv)
         }
 
         private func updateFocusFromCursor(in tv: NSTextView) {
-            let lines = visibleEditorLines(under: view.visibleRoot)
-            let cursorPos = tv.selectedRanges.first?.rangeValue.location ?? 0
-            let text = tv.string as NSString
-
-            var charPos = 0
+            let cursorPos = tv.selectedRange().location
+            let lines = visibleEditorLines(under: visibleRoot)
+            var pos = 0
             for line in lines {
                 let lineLen = line.depth + line.node.text.utf16.count
-                if cursorPos >= charPos && cursorPos <= charPos + lineLen {
-                    if view.project.editor.focusedNodeID != line.node.id {
-                        view.project.editor.focusedNodeID = line.node.id
+                if cursorPos <= pos + lineLen {
+                    if project.editor.focusedNodeID != line.node.id {
+                        flushBurst()
+                        project.editor.focusedNodeID = line.node.id
                     }
                     return
                 }
-                charPos += lineLen + 1
+                pos += lineLen + 1
+            }
+            if let last = lines.last, project.editor.focusedNodeID != last.node.id {
+                flushBurst()
+                project.editor.focusedNodeID = last.node.id
             }
         }
 
-        private func lineIDAtCursor(in tv: NSTextView) -> String? {
-            let lines = visibleEditorLines(under: view.visibleRoot)
-            let cursorPos = tv.selectedRanges.first?.rangeValue.location ?? 0
-            let text = tv.string as NSString
-
-            var charPos = 0
-            for line in lines {
-                let lineLen = line.depth + line.node.text.utf16.count
-                if cursorPos >= charPos && cursorPos <= charPos + lineLen {
-                    return line.node.lineID
-                }
-                charPos += lineLen + 1
-            }
-            return nil
+        func flushBurst() {
+            preBurstSnapshot = nil
+            burstUndoRegistered = false
+            project.editor.lastTextEdit = nil
         }
 
-        private func flushBurst() {
-            burstTimer?.invalidate()
-            burstTimer = nil
-            guard let snapshot = burstSnapshot, let lineID = burstLineID else { return }
-            burstSnapshot = nil
-            burstLineID = nil
-
-            let file = view.file
-            let project = view.project
-            let current = file.currentState().lines
-            guard snapshot.records != current else { return }
-            project.registerUndo(restoring: snapshot, in: file, actionName: "Typing")
-        }
-
-        // MARK: Inline ghost completion
-
-        private static let ghostKey = NSAttributedString.Key("am.ghostCompletion")
-        private var isInsertingGhost = false
-
-        func textView(_ textView: NSTextView, completions words: [String], forPartialWordRange charRange: NSRange, indexOfSelectedItem index: UnsafeMutablePointer<Int>?) -> [String] {
-            []
-        }
+        // MARK: - NSTextViewDelegate: commands (Return, Tab)
 
         func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-            if commandSelector == #selector(NSResponder.insertTab(_:)) {
-                if hasGhostText(in: textView) {
-                    acceptGhost(in: textView)
-                    return true
-                }
-                // Tab = indent: increase depth of line at cursor
-                indentLines(in: textView, delta: 1)
-                return true
+            if commandSelector == #selector(NSStandardKeyBindingResponding.insertNewline(_:)) {
+                return handleReturn(in: textView)
             }
-            if commandSelector == #selector(NSResponder.insertBacktab(_:)) {
-                // Shift-Tab = dedent
-                indentLines(in: textView, delta: -1)
-                return true
+            if commandSelector == #selector(NSStandardKeyBindingResponding.insertTab(_:)) {
+                return handleTab(in: textView)
             }
             return false
         }
 
-        private func indentLines(in tv: NSTextView, delta: Int) {
+        private func handleReturn(in tv: NSTextView) -> Bool {
             let sel = tv.selectedRange()
             let text = tv.string as NSString
-            let lineRange = text.lineRange(for: sel)
-            var chars = text.substring(with: lineRange)
-            var lines = chars.components(separatedBy: "\n")
-            // Remove trailing empty string from split
-            if lines.last == "" { lines.removeLast() }
-            lines = lines.map { line in
-                if delta > 0 {
-                    return "\t" + line
-                } else if line.hasPrefix("\t") {
-                    return String(line.dropFirst())
+
+            // Count leading tabs of the current line
+            var lineStart = sel.location
+            while lineStart > 0 && text.character(at: lineStart - 1) != UInt16(("\n" as UnicodeScalar).value) {
+                lineStart -= 1
+            }
+            var tabCount = 0
+            var pos = lineStart
+            while pos < text.length && text.character(at: pos) == UInt16(("\t" as UnicodeScalar).value) {
+                tabCount += 1
+                pos += 1
+            }
+
+            tv.insertText("\n" + String(repeating: "\t", count: tabCount), replacementRange: sel)
+            return true
+        }
+
+        private func handleTab(in tv: NSTextView) -> Bool {
+            if ghost != nil {
+                acceptGhost(in: tv)
+                return true
+            }
+            tv.insertText("\t", replacementRange: tv.selectedRange())
+            return true
+        }
+
+        // MARK: - Ghost text (inline autocomplete)
+
+        func tryShowInlineCompletion(in tv: NSTextView) {
+            clearGhost(in: tv)
+            let sel = tv.selectedRange()
+            guard sel.length == 0, sel.location > 0 else { return }
+
+            let text = tv.string as NSString
+            let newline = UInt16(("\n" as UnicodeScalar).value)
+            let space = UInt16((" " as UnicodeScalar).value)
+
+            // Only complete when the caret is at the end of a line or followed by a space
+            let next: UInt16? = sel.location < text.length ? text.character(at: sel.location) : nil
+            if let next, next != newline && next != space { return }
+
+            // Get typed content of current line up to cursor
+            var lineStart = sel.location
+            while lineStart > 0 && text.character(at: lineStart - 1) != newline {
+                lineStart -= 1
+            }
+            var contentStart = lineStart
+            while contentStart < sel.location && text.character(at: contentStart) == UInt16(("\t" as UnicodeScalar).value) {
+                contentStart += 1
+            }
+            let typed = text.substring(with: NSRange(location: contentStart, length: sel.location - contentStart))
+            guard !typed.isEmpty else { return }
+
+            // Find a node whose text starts with what's typed (case-insensitive)
+            let lowerTyped = typed.lowercased()
+            var candidate: String? = nil
+            for f in project.files {
+                for node in f.activeNodes {
+                    let lower = node.text.lowercased()
+                    if lower.hasPrefix(lowerTyped) && node.text.count > typed.count {
+                        candidate = node.text
+                        break
+                    }
                 }
-                return line
+                if candidate != nil { break }
             }
-            let newChunk = lines.joined(separator: "\n") + (chars.hasSuffix("\n") ? "\n" : "")
-            if tv.shouldChangeText(in: lineRange, replacementString: newChunk) {
-                tv.textStorage?.replaceCharacters(in: lineRange, with: newChunk)
-                tv.didChangeText()
-                let newLen = (newChunk as NSString).length
-                let newSel = NSRange(location: lineRange.location, length: newLen - (chars.hasSuffix("\n") ? 1 : 0))
-                tv.setSelectedRange(NSRange(location: min(sel.location + delta, text.length), length: 0))
+
+            guard let full = candidate, let storage = tv.textStorage else { return }
+            let completion = String(full.dropFirst(typed.count))
+            guard !completion.isEmpty else { return }
+
+            // Widen the space after the caret so the drawn suggestion doesn't overlap the rest of the line
+            if next == space {
+                let width = (completion as NSString).size(withAttributes: [.font: ghostFont(in: tv, at: sel.location)]).width
+                storage.addAttribute(.kern, value: width, range: NSRange(location: sel.location, length: 1))
+            }
+            ghost = Ghost(location: sel.location, text: completion)
+            tv.needsDisplay = true
+        }
+
+        func clearGhost(in tv: NSTextView) {
+            guard ghost != nil else { return }
+            ghost = nil
+            if let storage = tv.textStorage, storage.length > 0 {
+                storage.removeAttribute(.kern, range: NSRange(location: 0, length: storage.length))
+            }
+            tv.needsDisplay = true
+        }
+
+        func acceptGhost(in tv: NSTextView) {
+            guard let accepted = ghost else { return }
+            clearGhost(in: tv)
+            // Typed in for real, so the normal change pipeline fires
+            tv.insertText(accepted.text, replacementRange: NSRange(location: accepted.location, length: 0))
+        }
+
+        func drawGhost(in tv: NSTextView) {
+            guard let ghost,
+                  let lm = tv.layoutManager,
+                  let tc = tv.textContainer,
+                  ghost.location > 0,
+                  ghost.location <= tv.string.utf16.count
+            else { return }
+            // Draw right after the character before the caret, on its line
+            let prevGlyph = lm.glyphIndexForCharacter(at: ghost.location - 1)
+            let lineRect = lm.lineFragmentRect(forGlyphAt: prevGlyph, effectiveRange: nil)
+            let glyphRect = lm.boundingRect(forGlyphRange: NSRange(location: prevGlyph, length: 1), in: tc)
+            let origin = tv.textContainerOrigin
+            (ghost.text as NSString).draw(
+                at: NSPoint(x: glyphRect.maxX + origin.x, y: lineRect.minY + origin.y),
+                withAttributes: [
+                    .font: ghostFont(in: tv, at: ghost.location),
+                    .foregroundColor: NSColor.tertiaryLabelColor
+                ]
+            )
+        }
+
+        private func ghostFont(in tv: NSTextView, at location: Int) -> NSFont {
+            let fallback = tv.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize + 1)
+            guard location > 0, let storage = tv.textStorage, location - 1 < storage.length else { return fallback }
+            return storage.attribute(.font, at: location - 1, effectiveRange: nil) as? NSFont ?? fallback
+        }
+
+        // MARK: - Command+hover link (Xcode-style)
+
+        func flagsChanged(in tv: AMEditorTextView) {
+            updateCommandLink(in: tv)
+        }
+
+        func updateCommandLink(in tv: AMEditorTextView) {
+            guard NSEvent.modifierFlags.contains(.command),
+                  let mouse = tv.window?.mouseLocationOutsideOfEventStream,
+                  let charIndex = characterIndex(at: mouse, in: tv),
+                  let link = nodeLink(at: charIndex, in: tv)
+            else {
+                clearCommandLink(in: tv)
+                return
+            }
+            if commandLink?.range != link.range || commandLink?.node !== link.node {
+                commandLink = link
+                applyAttributedStyles(in: tv)
             }
         }
 
-        // MARK: Ghost autocomplete
+        /// The longest text around a character that matches another node's text, case-insensitively and on word
+        /// boundaries. A line never links to its own node.
+        private func nodeLink(at charIndex: Int, in tv: NSTextView) -> NodeLink? {
+            let text = tv.string as NSString
+            let lineRange = text.lineRange(for: NSRange(location: charIndex, length: 0))
+            var contentStart = lineRange.location
+            while contentStart < NSMaxRange(lineRange), text.character(at: contentStart) == 9 { contentStart += 1 }
+            var contentEnd = NSMaxRange(lineRange)
+            while contentEnd > contentStart, text.character(at: contentEnd - 1) == 10 { contentEnd -= 1 }
+            let content = NSRange(location: contentStart, length: contentEnd - contentStart)
+            guard content.length > 0, NSLocationInRange(charIndex, content) else { return nil }
 
-        private func tryShowInlineCompletion(in textView: NSTextView) {
-            guard !isInsertingGhost else { return }
-            let cursorPos = textView.selectedRange().location
-            guard cursorPos >= 2 else { return }
-            let text = textView.string
-            let textUpToCursor = String(text.prefix(cursorPos))
-            guard let openRange = textUpToCursor.range(of: "[[", options: .backwards) else { return }
-            let afterOpen = String(textUpToCursor[openRange.upperBound...])
-            guard !afterOpen.contains("]]"), !afterOpen.contains("\n") else { return }
+            let lines = visibleEditorLines(under: visibleRoot)
+            let starts = modelLineStarts(in: text, count: lines.count)
+            let ownNode = starts.firstIndex(of: contentStart).map { lines[$0].node }
 
-            let allTexts = view.project.files.flatMap { f -> [String] in
-                var result: [String] = []
-                f.root.forEach { if !$0.text.isEmpty { result.append($0.text) } }
-                return result
+            func isWordCharacter(at index: Int) -> Bool {
+                guard let scalar = UnicodeScalar(text.character(at: index)) else { return false }
+                return CharacterSet.alphanumerics.contains(scalar)
             }
-            guard let best = allTexts.first(where: {
-                $0.lowercased().hasPrefix(afterOpen.lowercased())
-            }) else { return }
-            let suffix = String(best.dropFirst(afterOpen.count)) + "]]"
-            guard !suffix.isEmpty else { return }
 
-            let ghostAttr = NSAttributedString(string: suffix, attributes: [
-                .foregroundColor: NSColor.tertiaryLabelColor,
-                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize + 1),
-                Coordinator.ghostKey: true
-            ])
-            isInsertingGhost = true
-            textView.textStorage?.insert(ghostAttr, at: cursorPos)
-            textView.setSelectedRange(NSRange(location: cursorPos, length: 0))
-            isInsertingGhost = false
-        }
-
-        private func removeGhost(from textView: NSTextView) {
-            guard let storage = textView.textStorage, storage.length > 0 else { return }
-            var rangesToRemove: [NSRange] = []
-            storage.enumerateAttribute(Coordinator.ghostKey, in: NSRange(location: 0, length: storage.length), options: []) { val, range, _ in
-                if val != nil { rangesToRemove.append(range) }
-            }
-            guard !rangesToRemove.isEmpty else { return }
-            isInsertingGhost = true
-            for range in rangesToRemove.reversed() { storage.deleteCharacters(in: range) }
-            isInsertingGhost = false
-        }
-
-        private func hasGhostText(in textView: NSTextView) -> Bool {
-            guard let storage = textView.textStorage, storage.length > 0 else { return false }
-            var found = false
-            storage.enumerateAttribute(Coordinator.ghostKey, in: NSRange(location: 0, length: storage.length), options: []) { val, _, stop in
-                if val != nil { found = true; stop.pointee = true }
-            }
-            return found
-        }
-
-        private func acceptGhost(in textView: NSTextView) {
-            guard let storage = textView.textStorage, storage.length > 0 else { return }
-            isInsertingGhost = true
-            var ghostEnd = 0
-            storage.enumerateAttribute(Coordinator.ghostKey, in: NSRange(location: 0, length: storage.length), options: []) { val, range, _ in
-                if val != nil {
-                    storage.removeAttribute(Coordinator.ghostKey, range: range)
-                    storage.addAttribute(.foregroundColor, value: NSColor.labelColor, range: range)
-                    ghostEnd = NSMaxRange(range)
+            var best: NodeLink? = nil
+            for pFile in project.files {
+                for node in pFile.activeNodes where node !== ownNode {
+                    let target = node.text.trimmingCharacters(in: .whitespaces)
+                    guard !target.isEmpty, target.utf16.count > (best?.range.length ?? 0) else { continue }
+                    var searchRange = content
+                    while searchRange.length > 0 {
+                        let found = text.range(of: target, options: .caseInsensitive, range: searchRange)
+                        guard found.location != NSNotFound else { break }
+                        let bounded = (found.location == content.location || !isWordCharacter(at: found.location - 1))
+                            && (NSMaxRange(found) == NSMaxRange(content) || !isWordCharacter(at: NSMaxRange(found)))
+                        if bounded, NSLocationInRange(charIndex, found) {
+                            best = NodeLink(range: found, node: node, file: pFile)
+                            break
+                        }
+                        searchRange = NSRange(location: found.location + 1, length: NSMaxRange(content) - found.location - 1)
+                    }
                 }
             }
-            textView.setSelectedRange(NSRange(location: ghostEnd, length: 0))
-            isInsertingGhost = false
-            // Trigger onChange to update model
-            if let notification = Notification(name: NSText.didChangeNotification, object: textView) as Notification? {
-                textDidChange(notification)
+            return best
+        }
+
+        /// The character under a point in window coordinates, or nil when the point isn't over any text.
+        private func characterIndex(at locationInWindow: CGPoint, in tv: NSTextView) -> Int? {
+            guard let lm = tv.layoutManager, let tc = tv.textContainer else { return nil }
+            let viewPoint = tv.convert(locationInWindow, from: nil)
+            let origin = tv.textContainerOrigin
+            let containerPoint = NSPoint(x: viewPoint.x - origin.x, y: viewPoint.y - origin.y)
+            let glyphIndex = lm.glyphIndex(for: containerPoint, in: tc)
+            // glyphIndex(for:) returns the nearest glyph; only count it when the point is actually over it
+            let glyphRect = lm.boundingRect(forGlyphRange: NSRange(location: glyphIndex, length: 1), in: tc)
+            guard glyphRect.contains(containerPoint) else { return nil }
+            let charIndex = lm.characterIndexForGlyph(at: glyphIndex)
+            return charIndex < tv.string.utf16.count ? charIndex : nil
+        }
+
+        func clearCommandLink(in tv: NSTextView) {
+            if commandLink != nil {
+                commandLink = nil
+                applyAttributedStyles(in: tv)
             }
+        }
+
+        // Returns true when a command-click navigation was handled
+        @discardableResult
+        func handleCommandClick(at locationInWindow: CGPoint, in tv: AMEditorTextView) -> Bool {
+            guard let charIndex = characterIndex(at: locationInWindow, in: tv),
+                  let link = nodeLink(at: charIndex, in: tv)
+            else { return false }
+
+            clearCommandLink(in: tv)
+
+            let targetNode = link.node
+            let targetFile = link.file
+
+            // Ensure the target node's ancestors are expanded so it's visible
+            var ancestor = targetNode.parent
+            while let p = ancestor, !p.isRoot {
+                p.isExpanded = true
+                ancestor = p.parent
+            }
+
+            project.editor.rootNodeID = nil
+
+            if targetFile === file {
+                project.editor.focus(targetNode)
+            } else {
+                project.selectedURL = targetFile.url
+                project.editor.focus(targetNode)
+            }
+
+            return true
         }
     }
 }

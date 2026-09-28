@@ -31,9 +31,6 @@ struct MapEntry: Codable, Equatable {
     /// The spec this code was built from. A different hash means the line means something else now, so it needs building
     /// again. A line whose text changed but whose spec came out the same keeps this hash, and isn't rebuilt.
     var specHash: String?
-    /// What this line's code offers the rest of the product: the names other lines are meant to use. A build working on
-    /// another line uses these and leaves them alone, so one line's work can't quietly reshape another's.
-    var interface: [String]?
 }
 
 /// The map for one instruction file.
@@ -126,17 +123,6 @@ final class ProjectMap {
             }
             write(instructionPath)
         }
-    }
-
-    /// Every line that says what it offers the rest of the product, as `name — the line's text`.
-    func declaredInterfaces() -> [String] {
-        files.values
-            .flatMap { file in
-                file.lines.values.flatMap { entry in
-                    (entry.interface ?? []).map { "\($0) — \(entry.builtText)" }
-                }
-            }
-            .sorted()
     }
 
     /// Every line whose code includes a product file.

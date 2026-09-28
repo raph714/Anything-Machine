@@ -11,8 +11,9 @@
           "status" : "implemented",
           "text" : "agents",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "Agents.swift defines AgentKind with claudeCode and codex cases, and AgentCenter manages their statuses.",
+            "codeHash" : "39bc6bd412d1127831a4b43a1d49e6fab256668402fc69042f676dffb57b760a",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "The code defines AgentKind enum with two cases (claudeCode, codex) and AgentCenter class that manages agent lifecycle.",
             "result" : "passed"
           }
         },
@@ -22,8 +23,9 @@
           "status" : "implemented",
           "text" : "the ai work is done by claude code or codex, installed on this mac and signed in with the person's own account",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "AgentKind only models claude and codex CLIs; AgentCenter.check runs the agent's own CLI to get version and sign-in status, confirming the user's own account is used.",
+            "codeHash" : "2b33cfa10b49a8e8c94816653379381643bd3a8f6164c6ed80cc933595f067d3",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "AgentKind defines claudeCode and codex as the two AI agents, and AgentCenter.check verifies whether each is installed and signed in by running agent commands.",
             "result" : "passed"
           }
         },
@@ -33,8 +35,9 @@
           "status" : "implemented",
           "text" : "the app never calls an ai api directly",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "runAgent() only locates and spawns a local agent executable; no HTTP client, URLSession, or API key is used anywhere in the build path.",
+            "codeHash" : "2d277cd26f4e98adc28069e737e4f884e82e230d442e21445500790552a1066a",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "The app runs the agent as a local process executable found via locate(), never making direct API calls.",
             "result" : "passed"
           }
         },
@@ -44,8 +47,9 @@
           "status" : "implemented",
           "text" : "each project chooses its agent, and new projects start with the one chosen most recently",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "AgentKind.preferred reads\/writes UserDefaults; Project.setAgent updates both the project state and the preferred default.",
+            "codeHash" : "a91949a7779bd11359d4f6b4f8c704cc80fba7b68641c0729e56a4f9c7d54d56",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "AgentKind.preferred stores the most recently chosen agent in UserDefaults, and new projects use this value.",
             "result" : "passed"
           }
         },
@@ -55,8 +59,9 @@
           "status" : "implemented",
           "text" : "finding agents",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "ShellEnvironment loads the PATH from a login shell so agents installed there are found even when the app opens from Finder.",
+            "codeHash" : "b4522dc205a3f267f1a96f273e3c7550cefd42e4925d7586753b513e975fe372",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "Agents are located on the shell PATH via ShellEnvironment, and bundled paths are checked as fallbacks.",
             "result" : "passed"
           }
         },
@@ -77,8 +82,9 @@
           "status" : "implemented",
           "text" : "codex is also found inside the chatgpt and codex apps",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "bundledPaths for codex lists \/Applications\/Codex.app\/Contents\/Resources\/codex and \/Applications\/ChatGPT.app\/Contents\/Resources\/codex; locate() checks these when PATH search fails.",
+            "codeHash" : "6fafc191933e87604105a9a17a71b18fc70312799ad8e4a7050e8587eb8e7d8d",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "AgentKind.bundledPaths for codex includes paths inside both Codex.app and ChatGPT.app.",
             "result" : "passed"
           }
         },
@@ -88,8 +94,9 @@
           "status" : "implemented",
           "text" : "agent settings",
           "verification" : {
-            "date" : "2026-09-15T21:09:12Z",
-            "evidence" : "AgentSettingsView presents per-project agent selection and the agents-on-this-Mac section.",
+            "codeHash" : "2ff0d3df46b4607277c44c487129efae4544ebef7540a64aeac203576d3c26ba",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "AgentSettingsView displays the complete agent settings interface with agent selection, permissions, and spec approval controls.",
             "result" : "passed"
           }
         },
@@ -99,8 +106,9 @@
           "status" : "implemented",
           "text" : "shows whether each agent is installed and signed in, with its version",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "AgentStatusRow displays the agent name, a color dot for install\/sign-in state, and a detail string that includes version, sign-in status, and executable path.",
+            "codeHash" : "ae404cae0bf2d27bea622c8d5cc870d020860b493fa787b785325faa27662faf",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "Status rows show installation, sign-in status with version number and path for each agent.",
             "result" : "passed"
           }
         },
@@ -110,8 +118,9 @@
           "status" : "implemented",
           "text" : "install and sign in buttons open terminal for the steps that need the person",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "AgentStatusRow shows an Install… button when not installed and a Sign In… button when not signed in; both call AgentCenter.runInTerminal with the relevant command.",
+            "codeHash" : "e68355b16878015dea9a15edb9c832bb0daa8568e6a27d5ccd6e969b62a99773",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "Install and sign-in buttons call AgentCenter.runInTerminal() which creates and opens a shell script.",
             "result" : "passed"
           }
         },
@@ -121,8 +130,9 @@
           "status" : "implemented",
           "text" : "a check again button refreshes the status",
           "verification" : {
-            "date" : "2026-09-15T21:09:12Z",
-            "evidence" : "AgentsSection has a \"Check Again\" button that calls AgentCenter.refresh(), and disables itself while checking is in progress.",
+            "codeHash" : "ef9a8783b9e1abadce6445f96e2ce8eb79ad4db80632c3ea232657e5ec3a84ca",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "Check Again button in the section header calls center.refresh() to update agent status.",
             "result" : "passed"
           }
         },
@@ -132,8 +142,9 @@
           "status" : "implemented",
           "text" : "permissions",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "AgentAccess enum models readOnly and edit(canRunCommands:); ProjectState.agentCanRunCommands stores the per-project choice.",
+            "codeHash" : "fff1600abf439ca102026f551a6db4b61b0a02182bd89db5229dc48c061c962b",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "AgentAccess enum defines readOnly and edit(canRunCommands) cases; ProjectState stores agentCanRunCommands boolean.",
             "result" : "passed"
           }
         },
@@ -143,8 +154,9 @@
           "status" : "implemented",
           "text" : "the project decides whether agents may run commands, which they need to compile, test and install",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "The toggle in AgentSettingsView binds to agentCanRunCommands; arguments() passes canRunCommands into the tool list, omitting Bash when false.",
+            "codeHash" : "fe80567fca74245257e7f07d11fa054794e0ecdeaa9b37842cd1faaa2c3374e2",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "AgentSettingsView provides a toggle for agent command permissions; AgentKind.arguments uses this to allow or restrict the Bash tool.",
             "result" : "passed"
           }
         },
@@ -154,8 +166,9 @@
           "status" : "implemented",
           "text" : "check runs with read-only access",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "performCheck() passes access: .readOnly to runAgent; arguments() for readOnly limits tools to Read, Glob, Grep only.",
+            "codeHash" : "8977b21db3aeb93e0ec328af62852b4007d7d682c341c9e9c8420a57bcded304",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "performCheck() runs agent with read-only access; arguments() for readOnly case passes only Read, Glob, Grep tools.",
             "result" : "passed"
           }
         },
@@ -165,8 +178,9 @@
           "status" : "implemented",
           "text" : "codex runs inside its own sandbox, limited to the folders a run needs",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "Codex arguments always include --sandbox workspace-write (or read-only) and --cd with the working directory, limiting it to declared folders.",
+            "codeHash" : "524b629fe049da4786e8187bffcac5987618e04d22c1caf59b11868d87b2ab3a",
+            "date" : "2026-09-24T22:48:33Z",
+            "evidence" : "AgentKind.arguments for codex uses --sandbox flag (read-only or workspace-write) and --cd for working directory, with additional directories passed separately.",
             "result" : "passed"
           }
         },
@@ -176,8 +190,9 @@
           "status" : "implemented",
           "text" : "agents run without a terminal: the prompt goes in, and their progress streams into the log",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "runAgent() uses ProcessRunner.start (no terminal) and streams each output line into the log via the onLine callback.",
+            "codeHash" : "14356c514a9ef47dd6ab910dff3d40b672dad3ce49610295484d4f42e7f9c372",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "runAgent() sends input as data via ProcessRunner, streams output to log callbacks without interactive terminal.",
             "result" : "passed"
           }
         },
@@ -187,8 +202,9 @@
           "status" : "implemented",
           "text" : "the instructions, the map and how projects work go in the agent's system prompt, the same for every run, so runs reuse its prompt cache",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "AnythingMachinePrompt.shared() builds a string with how-projects-work, the map, and the instruction outlines; runAgent() writes this as a system prompt file for Claude Code so the prompt cache carries it across runs.",
+            "codeHash" : "d61d5b93ab6eb9c352c293262beda99409a4f58054468c40ee6d8f4f08680f4a",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "AnythingMachinePrompt.shared() contains instructions and map; runAgent() passes it as system prompt for caching.",
             "result" : "passed"
           }
         },
@@ -198,8 +214,9 @@
           "status" : "implemented",
           "text" : "node statuses are left out of it; a build is told which nodes aren't built yet instead",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "outlines() walks nodes and emits only [id] text — no status fields; unbuilt() lists unimplemented IDs separately for the build prompt.",
+            "codeHash" : "632b8ce6390fc44d46782123af54f3b057f3fd4496e1ff77d723b639bf8aac1e",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "outlines() omits node status; unbuilt() returns only IDs of unimplemented nodes.",
             "result" : "passed"
           }
         },
@@ -209,8 +226,9 @@
           "status" : "implemented",
           "text" : "codex has no system prompt option, so it gets the same text at the start of its prompt",
           "verification" : {
-            "date" : "2026-09-24T15:22:07Z",
-            "evidence" : "When agent is not claudeCode (i.e. Codex), systemPromptFile is nil and sharedContext is prepended to the prompt string, placing that text at the start of Codex's prompt.",
+            "codeHash" : "daff135eaf59ea63d009689ed874148f22a6d99404c91f39868653bd3ddbe761",
+            "date" : "2026-09-25T05:46:03Z",
+            "evidence" : "runAgent() only creates system prompt file for Claude Code; Codex receives sharedContext prepended to prompt input.",
             "result" : "passed"
           }
         }
@@ -223,8 +241,9 @@
           "status" : "implemented",
           "text" : "building",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "BuildSystem class at line 58 of BuildSystem.swift is the top-level observable that coordinates check, spec, build, verify, run and import operations.",
+            "codeHash" : "f991e57e5c3d3cde9d45d9f357efd560270ab1e2a8a6db29e9ae05b8d2dfb162",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildSystem class checks, builds, and verifies projects through a series of coordinated operations.",
             "result" : "passed"
           }
         },
@@ -234,8 +253,9 @@
           "status" : "implemented",
           "text" : "the development loop: write or change nodes, check them, build what changed, verify that it works, then refine",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "check(), build(), buildAndRun(), and verify() are all distinct entry points on BuildSystem; buildAndRun() chains build then run only on full success.",
+            "codeHash" : "4f050d132cdc3410cf1d84c0228fc303064cb1da7842849d6b28f7d271ad7c0d",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "Development loop is implemented with separate check(), build(), buildAndRun(), and verify() operations that work as described.",
             "result" : "passed"
           }
         },
@@ -245,8 +265,9 @@
           "status" : "implemented",
           "text" : "check",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "check() dispatches performCheck(), which gathers unimplemented lines and runs the agent with read-only access, then applies the resulting issue\/ok report.",
+            "codeHash" : "b453203bf6530ff1591d168e8e93ebfe0055ae01e2f2fc8a75bd555ce592fb50",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performCheck() method reviews unimplemented lines for problems without writing code, using read-only access.",
             "result" : "passed"
           }
         },
@@ -256,8 +277,9 @@
           "status" : "implemented",
           "text" : "reviews unimplemented nodes for problems before anything is built, like a compiler checking code",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "CheckPrompt.make sends only unimplemented nodes and instructs the agent to review like a compiler — checking for vagueness, contradictions, missing descriptions, and unbuildable lines — without writing anything.",
+            "codeHash" : "5a023854b5ab37f5e829049a666f1496f13483355f869dd2fd4a4dfaca753893",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performCheck() filters for lines with status != .implemented and sends them to CheckPrompt with read-only access.",
             "result" : "passed"
           }
         },
@@ -267,8 +289,9 @@
           "status" : "implemented",
           "text" : "the agent may only read files, and never changes anything",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performCheck() launches the agent with access: .readOnly (line 749) and CheckPrompt explicitly says 'Don't create, change or delete any file'.",
+            "codeHash" : "66a7b2be2f09af753a437b716aa8964b3a919e101aed01c46924f25499a9f1e0",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performCheck() passes access: .readOnly to the agent run, preventing file modifications.",
             "result" : "passed"
           }
         },
@@ -278,8 +301,9 @@
           "status" : "implemented",
           "text" : "nodes that are vague, contradict another node, rely on something never described, or can't be built get an issue",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "CheckPrompt lists exactly the four conditions — vague, contradicts another line, relies on something undescribed, can't be built — as the criteria for reporting an issue.",
+            "codeHash" : "0d84c18f2c23c44477f266f8fca8faa8663af82d94809e1dc7d08afdd6ed34cd",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "CheckPrompt instructs agent to report issues for lines that are vague, contradict others, rely on undescribed things, or can't be built.",
             "result" : "passed"
           }
         },
@@ -289,8 +313,9 @@
           "status" : "implemented",
           "text" : "an issue is one short question the author can answer by editing the instructions",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "CheckPrompt's report format specifies the issue as 'One short, specific question the author can answer by editing the instructions.'",
+            "codeHash" : "0b47356a1108f917cd53328e86f41c9b83000146c1b402cd49db3064810b273d",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "CheckPrompt requires issue to be one short, specific question the author can answer by editing.",
             "result" : "passed"
           }
         },
@@ -300,8 +325,9 @@
           "status" : "implemented",
           "text" : "nodes found clear have any earlier issue cleared",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "In performCheck(), when a reported node's result is not 'issue', line.node.issue is set to nil, clearing any earlier issue.",
+            "codeHash" : "4e1adbd135d59d258264c6afa33f812ba73599bbf9971b1500ad4cab0c1f182b",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performCheck() clears the issue field when a line is found clear (result != 'issue').",
             "result" : "passed"
           }
         },
@@ -309,13 +335,37 @@
           "id" : "dada6748",
           "parent" : "4bb7f7e5",
           "status" : "implemented",
-          "text" : "each operation has a budget; when it's spent, the operation stops between runs and says what's left and how to carry on"
+          "text" : "each operation has a budget; when it's spent, the operation stops between runs and says what's left and how to carry on",
+          "verification" : {
+            "codeHash" : "dbad606d293c516dd8ee891650da1d21fc68b7d515ccf87b288b3cc7e6ac72fb",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "budgetSpent() checks if spending exceeds budget, and reportBudgetStop() reports what's left and how to continue.",
+            "result" : "passed"
+          }
+        },
+        {
+          "id" : "1e44191b",
+          "parent" : "dada6748",
+          "status" : "implemented",
+          "text" : "the check that follows a build runs even when the budget is spent, since it decides whether the build's work counts",
+          "verification" : {
+            "codeHash" : "4403fb18fb9e5a7d5e2b9db0384d0abba9dbb13af639e27c77d96629aadbda74",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performVerify() always checks built lines even when budget spent, with comment that check decides whether build counts.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "71896604",
           "parent" : "dada6748",
           "status" : "implemented",
-          "text" : "the budget, and the model used for checking, are kept in the project file"
+          "text" : "the budget, and the model used for checking, are kept in the project file",
+          "verification" : {
+            "codeHash" : "68b327a45e269e340d2da5d4fb4371aeb288fc4d0b5d5aac6b69d309da92c388",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "ProjectState stores budgetUSD and reviewModel fields.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "cdbe8ebe",
@@ -323,8 +373,9 @@
           "status" : "implemented",
           "text" : "spec",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performSpec() runs an agent with read-only access to write specs before any code, SpecPrompt constructs the prompt, and SpecStore persists results to .anything\/spec\/.",
+            "codeHash" : "a2a50e151f1b4b85008abcf93a31d505bbc1bfe473691127daa2432ecbd3cdc6",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "SpecStore class manages line specs with behavior and cases, stored per instruction file; performSpec() generates them.",
             "result" : "passed"
           }
         },
@@ -334,8 +385,9 @@
           "status" : "implemented",
           "text" : "before anything is built, an agent run works out what each node that needs building means, from the instructions alone",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performBuild() calls performSpec() before any deletion or build run, and performSpec() runs with .readOnly access in an empty spec folder with no product files accessible.",
+            "codeHash" : "5d8b8401ea66e9a4b064fb7379ed25aa0eb3102378bc8b07a864a38a17f22d44",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "performBuild filters for lines needing spec and sends them to performSpec before any code is built.",
             "result" : "passed"
           }
         },
@@ -345,8 +397,9 @@
           "status" : "implemented",
           "text" : "the run has no product to read, so what the code does today can't shape what a node means",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performSpec() sets workingDirectory to project.spec.folder (not the build folder), and SpecPrompt explicitly says the agent has no access to the product.",
+            "codeHash" : "51c6f89126aaacce8789b8fcc1149c9ea9f462ed84ca94f9d76704725ae366c1",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "readLines() runs with workingDirectory: project.spec.folder (empty, no product), so product code can't shape the spec.",
             "result" : "passed"
           }
         },
@@ -356,8 +409,9 @@
           "status" : "implemented",
           "text" : "it writes what the product does for the node, and the cases that prove it",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "SpecPrompt asks for 'behavior' sentences and 'cases', and LineSpec stores both as arrays of strings.",
+            "codeHash" : "b878c613efdeacc9e46c804d689a526a9d93693ea8d8bfd35e03ad7c6cee8401",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "SpecPrompt instructs agent to write what product does and cases, stored as LineSpec with behavior and cases fields.",
             "result" : "passed"
           }
         },
@@ -367,8 +421,9 @@
           "status" : "implemented",
           "text" : "a case is one situation and what the product does in it, written the way the author would try it",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "SpecPrompt defines a case as 'one situation and what the product does in it, specific enough that someone using the product can tell whether it holds' and 'Write a case the way the author would try it, from the outside.'",
+            "codeHash" : "db30e4f0cabae27d6465a14a0e2130125a5c8584482b1b489c9bd56aa048294d",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "SpecPrompt defines case as one situation and product behavior in it, specific enough someone using product can tell if it holds.",
             "result" : "passed"
           }
         },
@@ -378,8 +433,9 @@
           "status" : "implemented",
           "text" : "a node whose meaning is unclear gets a question instead: it becomes a problem on the node, and the node isn't built",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performSpec() sets line.node.issue to the question and adds the lineID to unspecified, which causes the line to be excluded from the build targets.",
+            "codeHash" : "fc720e0b976c88d6a3863588fadc283f104672b538297e8995b209a74a501430",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "When spec run has a question, line becomes unimplemented with question as issue.",
             "result" : "passed"
           }
         },
@@ -387,31 +443,61 @@
           "id" : "25282f52",
           "parent" : "cdbe8ebe",
           "status" : "implemented",
-          "text" : "two runs read the same nodes separately, and a third says whether the two readings describe the same product"
+          "text" : "two runs read the same nodes separately, and a third says whether the two readings describe the same product",
+          "verification" : {
+            "codeHash" : "066c89b3eacaa312954a3eabda2ac24d2a6088e7e445a43f584877ee37255dc2",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "performSpec runs readLines twice separately without seeing each other's answers.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "b7755dc2",
           "parent" : "25282f52",
           "status" : "implemented",
-          "text" : "where the readings differ, the node is underspecified: the difference becomes a question for the author, and the node isn't built"
+          "text" : "where the readings differ, the node is underspecified: the difference becomes a question for the author, and the node isn't built",
+          "verification" : {
+            "codeHash" : "152042418d36716e789a89e8312aa89a7c10069504d24fe200fde20e59f2e824",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "Where readings differ, difference becomes a question for the author and node isn't built.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "8306cb1f",
           "parent" : "cdbe8ebe",
           "status" : "implemented",
-          "text" : "a spec waits for the author to accept it, and nothing is deleted or built from a spec they haven't accepted"
+          "text" : "a spec is taken as read and built straight away, and stays in the inspector for the author to look at whenever they want",
+          "verification" : {
+            "codeHash" : "8cebb1568377fae4ff0acd0da302d9b6c8ff4261559b0de7051660f523e20628",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "Specs are taken as read by default; they're approved immediately unless specsNeedApproval is true, and stay in inspector to view.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "0201f4a4",
           "parent" : "8306cb1f",
           "status" : "implemented",
-          "text" : "the inspector shows the spec with an accept button, and the product menu accepts them all at once"
+          "text" : "a setting makes builds wait instead: the author accepts each spec in the inspector, or all of them from the product menu",
+          "verification" : {
+            "codeHash" : "68a743b56a3cca935783a4d3e9401bf238ae9824484257fa8d28fbc0f677cbd0",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "AgentSettingsView has toggle for specsNeedApproval; Inspector shows Accept button when spec unapproved; Product menu has Accept All Specs.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "b5c73725",
           "parent" : "8306cb1f",
           "status" : "implemented",
-          "text" : "a build that finds specs waiting stops there and changes nothing"
+          "text" : "with that setting on, a build that finds specs waiting stops there and changes nothing",
+          "verification" : {
+            "codeHash" : "0676472f9992bda35c6f96dd26fe17f606338ab23fb80b8214acf1d18b92ce71",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performBuild() checks for pending specs and stops with warning if any exist, leaving targets unchanged.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "a8dc37b7",
@@ -419,8 +505,9 @@
           "status" : "implemented",
           "text" : "specs are stored beside the map, in the project's .anything\/spec folder, one file per instruction file",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "Project.spec is a SpecStore initialized with folder rootURL\/.anything\/spec, and SpecStore writes one JSON file per instruction path under that folder.",
+            "codeHash" : "e4bf1a78752408838f3a0f4e73e99e8abbc8261aabd4cfc0d856adebc7596c4f",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "SpecStore stores specs in .anything\/spec folder with one JSON file per instruction file.",
             "result" : "passed"
           }
         },
@@ -430,8 +517,9 @@
           "status" : "implemented",
           "text" : "a spec records a hash of the node's text, the nodes above it and the nodes under it, and is written again when that changes",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "SpecStore.sourceHash(of:) hashes node.path (all ancestor texts including the node's own text) plus node.children.map(\\.text) plus a version constant, covering text above and below.",
+            "codeHash" : "27f5901620ed6b0f97ba8a1193657466661c5416d78b2118de58c4164299b414",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "Spec records sourceHash computed from node text, parent lines, and child lines.",
             "result" : "passed"
           }
         },
@@ -441,8 +529,9 @@
           "status" : "implemented",
           "text" : "the author sees a node's spec and its cases in the inspector, before any code is written",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "InspectorView.specSection() renders spec.behavior sentences and spec.cases as numbered items, and is shown regardless of build status.",
+            "codeHash" : "1e1dfd0042ac5c84d29d879ca912755d4b4b0304d7ca9f497346cc35eae511ed",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "Inspector displays spec with its behavior and cases before any code is written.",
             "result" : "passed"
           }
         },
@@ -452,8 +541,9 @@
           "status" : "implemented",
           "text" : "build",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performBuild() orchestrates spec, deletion, agent build run, report reading, and post-build verification.",
+            "codeHash" : "d2f73c2a9f17923ff535970d011ec53354e5f6305e70735f87449a389c5a7773",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performBuild() method sends unimplemented lines to agent, with spec, tree and map as context, then verifies results.",
             "result" : "passed"
           }
         },
@@ -463,8 +553,9 @@
           "status" : "implemented",
           "text" : "sends every unimplemented node to the chosen agent, with its spec, the whole tree and the `map` as context",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "BuildPrompt.make includes each target's spec via AnythingMachinePrompt.spec() and the whole instruction tree plus map are in the shared system prompt.",
+            "codeHash" : "4fc84e0dd518f4c9f4d582f6ebb936d899c0ae6199762126fe6499b52c8d5c5c",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildPrompt.make() includes targets with their specs, the whole tree, and map; sent to agent with shared context.",
             "result" : "passed"
           }
         },
@@ -474,8 +565,9 @@
           "status" : "implemented",
           "text" : "a node is built to its spec: it counts as built only when every case in the spec holds in the product",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "BuildPrompt instructs 'A line is done when every one of its cases holds in the product, so build all of them, and test what you can.'",
+            "codeHash" : "48610b8ad7dee673c77ff6156b4f9fed0251434c604efb4516fffe3e0013cb39",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildPrompt instructs that a line is done when every case holds in product, counts as built only then.",
             "result" : "passed"
           }
         },
@@ -485,8 +577,9 @@
           "status" : "implemented",
           "text" : "if the build folder is empty, every node is built again",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performBuild() checks if the build folder is empty and, when it is, sets targets to all active lines regardless of status.",
+            "codeHash" : "d0e01c28ed945b43b772cf6eff1a64a1e76266f83cf4bb2f78bd8f70ef1c6bab",
+            "date" : "2026-09-24T22:50:27Z",
+            "evidence" : "If build folder is empty, buildIsEmpty flag causes every line to be built again.",
             "result" : "passed"
           }
         },
@@ -496,8 +589,9 @@
           "status" : "implemented",
           "text" : "before building, a separate agent run deletes the code of edited and removed nodes, and it's the only run that ever reads that code",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performBuild() calls performDeletion() before the build agent run, and only the deletion run receives the old code locations; the build run is a separate runAgent call that starts fresh.",
+            "codeHash" : "80d11ccbafb380370731ca28e284a83c33925c5f6652f68a8a9c7359cab2e9a0",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performBuild() calls performDeletion() before building, deleting old code; building run then starts fresh without that code.",
             "result" : "passed"
           }
         },
@@ -507,8 +601,9 @@
           "status" : "implemented",
           "text" : "it deletes only that code, leaving the parts other nodes still use, with no comments, placeholders or traces of what was there",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "DeletePrompt instructs 'Only delete. Don't write new code' and 'Leave no trace of what was there: no comments about removed code, no placeholders, no TODOs.'",
+            "codeHash" : "e567c17242472a7cbfb807f756f636dcc001b6174a815718c149e7e28c86582d",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "DeletePrompt instructs to delete only old code, leave rest working, remove all traces, no comments or placeholders.",
             "result" : "passed"
           }
         },
@@ -518,8 +613,9 @@
           "status" : "implemented",
           "text" : "the old code is never a starting point, a fallback, or a hint about what the new text means",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "DeletePrompt tells the agent not to 'implement or prepare anything for a rewritten line', and oldCodeSources() denies access to git history, prior logs, and saved sessions so the build run can't read old code from any source.",
+            "codeHash" : "d898e2b1f837a1865ffee33dffad2fbc9e2376b83a9953d1adc350bd7ec3ec6e",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "DeletePrompt says don't write new code; building run denied access to logs, git, and saved sessions via oldCodeSources().",
             "result" : "passed"
           }
         },
@@ -529,8 +625,9 @@
           "status" : "implemented",
           "text" : "the building run starts fresh and never sees an edited node's old text or code, so it builds the node from its new text alone",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "The build agent run is launched after deletion and map-clearing, with deniedTools from oldCodeSources(); BuildPrompt only lists targets' current text with their specs, never old text or code.",
+            "codeHash" : "9061e780459c5b7505d5e3833dc8953d50a43ad3f9eced4b564151358366838a",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performBuild() deletes old code first, then runs build agent without seeing edited node's old text or code.",
             "result" : "passed"
           }
         },
@@ -540,8 +637,9 @@
           "status" : "implemented",
           "text" : "once the old code is deleted, the map forgets the node's old text and code",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "performDeletion() appends (old.instructionPath, old.lineID, nil) to mapChanges for each accounted-for old line, and project.map.update() clears those entries.",
+            "codeHash" : "ece8393189b1d9bdb84cd3ab5528b7097be77dc640b0a1102707cc089dee86c2",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "performDeletion() clears map entries with nil when old code is deleted, so map forgets old text and code.",
             "result" : "passed"
           }
         },
@@ -551,8 +649,9 @@
           "status" : "implemented",
           "text" : "the building run can't read version history, earlier runs' logs, or saved agent sessions",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "oldCodeSources() returns five denial rules covering Bash git commands, reads from the logs folder, Bash access to .anything\/logs, reads from .claude\/projects sessions, and Bash access to .claude\/projects.",
+            "codeHash" : "213b994d41ce655dbef432581636e891c4a52225a9e4053b20ee3a728069171f",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "Building run denied access to git history, logs, and saved sessions via oldCodeSources() in performBuild().",
             "result" : "passed"
           }
         },
@@ -562,8 +661,9 @@
           "status" : "implemented",
           "text" : "agent sessions aren't saved to disk; the app's own log is the only record of a run",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "'--no-session-persistence' is passed to Claude Code for both read-only and edit access modes, ensuring no session is saved to disk.",
+            "codeHash" : "9db4e4fb80efa9de7632946ed52df4f011cd9908c2578981c9c2bcd3517124db",
+            "date" : "2026-09-24T22:52:36Z",
+            "evidence" : "Claude Code is started with --no-session-persistence flag, and all output is written to the project's logs folder, which is the only record kept.",
             "result" : "passed"
           }
         },
@@ -573,8 +673,9 @@
           "status" : "implemented",
           "text" : "the agent writes all product code in the build folder, choosing languages and tools unless the instructions say",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "BuildPrompt instructs 'Write all code there, and nowhere else' referring to the build folder, and 'Choose whatever languages, frameworks and structure best satisfy the instructions, unless the instructions say otherwise.'",
+            "codeHash" : "74b2c1dc21f45b53695e26ee8766824b3e10ba64e9a7da219eb83f92ec83ae9d",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildPrompt instructs agent workspace is build folder, choose languages\/tools unless instructions specify otherwise.",
             "result" : "passed"
           }
         },
@@ -584,8 +685,9 @@
           "status" : "implemented",
           "text" : "everything the product saves or runs on this mac stays inside the build folder",
           "verification" : {
-            "date" : "2026-09-24T15:24:34Z",
-            "evidence" : "BuildPrompt explicitly states 'Everything the product saves or runs on this computer belongs inside your working directory too: data files, settings, caches, databases and virtual environments. Don't write to the user's home folder or anywhere else.'",
+            "codeHash" : "fa1187cd2e2e88c25126880e7e45cf083bbefc288728bc93fd1736be1841abab",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildPrompt says everything product saves or runs stays inside working directory (build folder).",
             "result" : "passed"
           }
         },
@@ -595,8 +697,9 @@
           "status" : "implemented",
           "text" : "code no node needs is deleted, including anything a change leaves unused",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The build prompt instructs the agent to delete code no line needs and anything a change leaves unused (cases 1 and 2 both held).",
+            "codeHash" : "36904a25615078658d38fa7bec60d8a7795f1c4c589b63f6834b7857c89c512a",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildPrompt instructs to delete code no node needs, including cases, functions, files changes leave unused.",
             "result" : "passed"
           }
         },
@@ -606,8 +709,9 @@
           "status" : "implemented",
           "text" : "no fallbacks, compatibility code, feature flags, or handling for older versions or data, unless a node asks for it",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The build prompt explicitly forbids fallbacks, compatibility code, feature flags, and handling for older data unless a line asks for it (cases 1 and 2 both held).",
+            "codeHash" : "5f885daee14da12d2ad0a183bbd92fe6512a815464c270640e3ca3058da35d45",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildPrompt forbids fallbacks, compatibility code, feature flags for older versions unless a node asks for it.",
             "result" : "passed"
           }
         },
@@ -617,8 +721,9 @@
           "status" : "implemented",
           "text" : "code comments never restate nodes, because the instructions are the only spec",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The build prompt forbids comments that restate instruction lines, with the reason given in the same sentence (cases 1 and 2 held).",
+            "codeHash" : "178101d55b5c772f0ef4083384e8106152c2963071d1971938e22debc9c6cdec",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "BuildPrompt says don't write comments that repeat instruction lines, since instructions are the spec.",
             "result" : "passed"
           }
         },
@@ -628,8 +733,9 @@
           "status" : "implemented",
           "text" : "code is addressed by the spec it was built from, so a node is built again only when its spec comes out different",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "MapEntry stores specHash, LineSpec.hash is derived from behavior and cases alone, and linesNeedingRebuild filters only lines whose stored specHash differs from the current spec hash — so wording-only changes that leave the spec identical don't trigger a rebuild (all cases held).",
+            "codeHash" : "a778d55dd2d103bfcc3737f936d5c50861d86c93cd4489d15325dfc9ab177c39",
+            "date" : "2026-09-25T05:47:15Z",
+            "evidence" : "Code is addressed by spec hash; line built again only when spec changes; MapEntry stores specHash to track this.",
             "result" : "passed"
           }
         },
@@ -639,8 +745,9 @@
           "status" : "implemented",
           "text" : "when a node's text, or the text above or below it, changes, its spec is worked out again and compared with that one",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "performBuild computes staleSpecs by comparing spec.sourceHash against SpecStore.sourceHash(of:), which hashes the node's full ancestor path and its children's texts, so any change above or below triggers a re-spec (both cases held).",
+            "codeHash" : "3f16f3c645ff7e65dedd71250a17efc8282f1eab85c9344485d8aefc99cf11d0",
+            "date" : "2026-09-24T22:52:36Z",
+            "evidence" : "SpecStore.sourceHash includes the node's path (ancestors), text, and children. When any change, the spec is re-worked and compared.",
             "result" : "passed"
           }
         },
@@ -650,8 +757,9 @@
           "status" : "implemented",
           "text" : "a node whose wording moved but whose spec came out the same keeps its code and isn't built again",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "linesNeedingRebuild filters by specHash mismatch, not text mismatch, so a line whose wording moved without changing the spec's behavior and cases keeps its code and is excluded from the build targets (all cases held).",
+            "codeHash" : "3d006ddc936d508af9453ecd276d11358951a79933843cb7ac55949d9c3dea62",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "When a line's wording moves but its spec hash stays the same, the code in linesNeedingRebuild filters it out (line 608), and performBuild counts it as unchanged (lines 235-237), keeping its code without rebuilding.",
             "result" : "passed"
           }
         },
@@ -661,8 +769,9 @@
           "status" : "implemented",
           "text" : "the app writes the launcher itself whenever it recognizes the product, so no agent writes that script",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "performBuild calls Launcher.write before the build run and passes writesLauncher: false to the build prompt when it succeeds, so the agent is explicitly told to leave the script alone (all cases held).",
+            "codeHash" : "14273c8004cbb1bd61e5498755a1737f07a16c2ba3a6e968e1df0b51868580c7",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "Launcher.write() recognizes the product kind and writes the launcher, returning the kind or nil (line 90). performBuild calls it and checks the result (line 194). BuildPrompt shows the agent only writes it when writesLauncher is true (lines 351-355).",
             "result" : "passed"
           }
         },
@@ -681,19 +790,25 @@
           "id" : "d25624e0",
           "parent" : "5d2c8531",
           "status" : "implemented",
-          "text" : "each built node says what its code offers the rest of the product, and later builds are given those names"
-        },
-        {
-          "id" : "94719b4e",
-          "parent" : "d25624e0",
-          "status" : "implemented",
-          "text" : "a build uses the names another node offers instead of reshaping the code behind them"
+          "text" : "code the map gives to another node belongs to that node, and a build changes it only when a node it is building needs that",
+          "verification" : {
+            "codeHash" : "c69f0cf4254994e95a1d7809003bf9b4178c44cda32b0a161b9940a1ea9d6ddd",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "BuildPrompt instructs the agent that code owned by other lines should only be changed when building lines that need it (lines 374-375), and the build report includes locations so the map is updated accordingly (line 410).",
+            "result" : "passed"
+          }
         },
         {
           "id" : "eabb6101",
           "parent" : "d25624e0",
           "status" : "implemented",
-          "text" : "code that changes under nodes a build wasn't building sends those nodes back for verification"
+          "text" : "code that changes under nodes a build wasn't building sends those nodes back for verification",
+          "verification" : {
+            "codeHash" : "6ffb46be4ef10c7c715d97d8a2a7c37c7762162025419acc94131f418a7b42ff",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "noticeCollateralChanges checks lines not in the build targets, and if their code hash differs from the recorded one (line 531), marks them for re-verification by clearing verification (line 533).",
+            "result" : "passed"
+          }
         },
         {
           "id" : "1553e864",
@@ -701,8 +816,9 @@
           "status" : "implemented",
           "text" : "the agent reports each node as implemented with its code, as an issue with a question, or as removed",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The build prompt asks for 'implemented' or 'issue' results; the delete prompt asks for 'deleted' results for removed lines — together the two agent runs cover all three outcomes the node describes (all cases held).",
+            "codeHash" : "6c89558eea4c2dd209f022bdba071b497be07dd4b0fbee40c8d3f85359c6bff0",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "The build report can include three result types: 'implemented' (line 699), 'issue' (lines 710-715), or others default to issue (line 709). DeletePrompt shows old code outcomes: 'deleted', 'trimmed', or 'kept' (line 29).",
             "result" : "passed"
           }
         },
@@ -712,8 +828,9 @@
           "status" : "implemented",
           "text" : "nodes the agent doesn't report on go back to unimplemented",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "applyBuildReport collects targets still in .inProgress after the report is applied and calls revert on them, which sets their status back to .unimplemented (both cases held).",
+            "codeHash" : "dfa2358d522ed401a9c0c83fdc48cd2d2063189fbae31c991481a8be8c091512",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "applyBuildReport marks lines that weren't reported on as missing (lines 719-721), then revert() sets them back to unimplemented (line 722 and lines 746-749).",
             "result" : "passed"
           }
         },
@@ -723,8 +840,9 @@
           "status" : "implemented",
           "text" : "for each edited or removed node, the deleting run reports whether each piece of its old code was deleted, trimmed or kept, and why anything was kept",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "OldCodeOutcome carries file, symbol, result ('deleted'\/'trimmed'\/'kept'), and reason; DeletePrompt asks for one entry per code location with those fields; performDeletion checks each location is accounted for (all cases held).",
+            "codeHash" : "2bece40170bc17330fab2eeac6b1fa631d8315886d3ef7f0ccb69f0eb4cbb77f",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "OldCodeOutcome struct (lines 25-37) has file, symbol, result ('deleted'\/'trimmed'\/'kept'), and reason fields. DeletePrompt.make (lines 446-465) shows the expected report format with oldCode arrays for each line.",
             "result" : "passed"
           }
         },
@@ -734,8 +852,9 @@
           "status" : "implemented",
           "text" : "an edited node whose old code isn't accounted for stays unimplemented with a problem, isn't built, and the next build tries to delete that code again",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "When deletion leaves a replaced line's code unaccounted for, performDeletion adds its ID to outcome.unaccounted and sets the node's status and issue; performBuild then excludes those IDs from targets so they aren't built (all cases held).",
+            "codeHash" : "99e0d215d4ffb9c62b4317bedcbbe03d1d91294cfec74265713245c6fa597f3a",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "In performDeletion, when old code isn't accounted for (left is not empty, line 612), the line is marked unimplemented (line 621) and kept from building on the next build (line 290: 'targets.removeAll' for unaccounted lines).",
             "result" : "passed"
           }
         },
@@ -745,8 +864,9 @@
           "status" : "implemented",
           "text" : "a removed node whose old code isn't accounted for stays in the map, and the next build tries again",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "When a removed line's code locations aren't fully reported, performDeletion skips the mapChanges.append(nil) call via 'continue', leaving the map entry intact so the next build's removedLines includes it again (all cases held).",
+            "codeHash" : "c8f02ffa63069bc4fb05b15abd5603442ec1c3cc0733916540ec9656a21ce69c",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "For removed lines with unaccounted code (line 614), unconfirmedRemovals increments (line 615), and the map entry is not cleared (line 630 only clears when left is empty), so the map retains the removed line for the next build attempt.",
             "result" : "passed"
           }
         },
@@ -756,8 +876,9 @@
           "status" : "implemented",
           "text" : "what a build implements is verified against its cases straight away, so a node is implemented only once they hold",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "performBuild calls performVerify on the just-built lines immediately after applying the build report, and only lines that pass verification get status .implemented (both cases held).",
+            "codeHash" : "142afd675fed60052a4447303f29b77aaccc8d793fa713230fa0a5f32a87f28c",
+            "date" : "2026-09-24T22:52:36Z",
+            "evidence" : "performBuild calls performVerify on built lines immediately. Verification marks a line .implemented only after its cases pass.",
             "result" : "passed"
           }
         },
@@ -767,8 +888,9 @@
           "status" : "implemented",
           "text" : "a node's problem, like a reported bug or a failed verification, goes to the agent with the node, so the build fixes that problem",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "BuildPrompt.make appends 'Problem to fix: <issue>' for every target line that has an issue, so the agent sees and acts on it (both cases held).",
+            "codeHash" : "0625faf0b6f22a4d87aad62b26b5b4d23b46933393b9adf13ac6e32b2c665bef",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "BuildPrompt includes a line's problem in the list sent to the agent (line 332): 'Problem to fix: {issue}'. This ensures bugs and issues go to the build agent so the fix can be implemented.",
             "result" : "passed"
           }
         },
@@ -778,8 +900,9 @@
           "status" : "implemented",
           "text" : "a reported bug stays with the node until verification passes it",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "During build setup isBug guards the issue-clearing branch so the bug description is kept; verifyBatch clears isBug only on a passed result, so the bug stays until verification passes (all cases held).",
+            "codeHash" : "ecfc003f3f181ca7a0fef565403bacac90ec4446702e6edd45d2a68fd7ccc604",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "During build (line 270), bug reports are preserved (isBug remains true). During verification (lines 864-865), the isBug flag is cleared only when a line passes, preserving the bug report until that pass.",
             "result" : "passed"
           }
         },
@@ -789,8 +912,9 @@
           "status" : "implemented",
           "text" : "verify",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "verify(_:all:) and performVerify(_:afterBuild:) implement the verify feature end to end (both cases held).",
+            "codeHash" : "852e1da83d4d52d4a4dc7c63c10ab8eba9949adb57c983bd0a83f1bbd5ea97b7",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "verify() method (lines 110-127) calls performVerify(), which runs verification batches (lines 764-815) that prove lines work by reading code or using the product.",
             "result" : "passed"
           }
         },
@@ -800,8 +924,9 @@
           "status" : "implemented",
           "text" : "a separate agent run proves nodes work in the product, so the agent that wrote the code doesn't grade it",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "verifyBatch launches a fresh runAgent call with VerifyPrompt, entirely separate from the build run that produced the code (both cases held).",
+            "codeHash" : "1b08d4433ca19cf9a396582f9e42bd09c19bb18d44106fb508db0da0a0135490",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "performVerify calls verifyBatch(), which runs the agent in a separate runAgent() call (line 827). The verification run is separate from the build, so a different agent instance reviews the code (line 770 sets depth, line 827-838 runs with different settings).",
             "result" : "passed"
           }
         },
@@ -811,8 +936,9 @@
           "status" : "implemented",
           "text" : "runs automatically after a build, and on demand for a single node or the nodes that need it",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "performBuild calls performVerify automatically on the built lines; verify(_:all:) handles on-demand runs for a single line or the lines that need it (all cases held).",
+            "codeHash" : "b67e594d50b8ec1d77ecde9a8bd7d03ca09b8f2c9f7e5bbbf16311139b581df4",
+            "date" : "2026-09-24T22:52:36Z",
+            "evidence" : "performBuild calls performVerify after a successful build (line 350), and verify() can be called on demand with specific lines or to verify all.",
             "result" : "passed"
           }
         },
@@ -822,8 +948,9 @@
           "status" : "implemented",
           "text" : "on demand, only nodes never verified, or whose code changed since, are verified; verify all again rechecks every node",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "verify(_:all:) selects linesNeedingVerification when all is false (never verified or code changed) and all implemented lines when all is true (both cases held).",
+            "codeHash" : "35de458cb9763f29c88cb597c8a4a18cdc572281952a47bc4fd47a954625b450",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "verify() on demand uses linesNeedingVerification (line 115) which filters for unverified or changed-code lines (lines 614-624). verify(..., all: true) uses all implemented lines instead (line 115).",
             "result" : "passed"
           }
         },
@@ -833,8 +960,9 @@
           "status" : "implemented",
           "text" : "after a build, the agent uses the strongest evidence it can get: using the running product, then tests, then code",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "depth is .exercise after a build, and VerifyPrompt's .exercise text instructs the agent to use the running product first, then tests, then code as a last resort (all cases held).",
+            "codeHash" : "13c71eb8e1950f309686925712e650c07015c6f0d512ab6615cfd425ef22b3de",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "performVerify sets depth to .exercise (line 769) for after-build verification, which uses running product. VerifyPrompt.make shows .exercise uses 'strongest evidence' including running the product first (lines 634-639).",
             "result" : "passed"
           }
         },
@@ -844,8 +972,9 @@
           "status" : "implemented",
           "text" : "on demand, the agent reviews the code instead of running the product, with less reasoning, so it costs far less",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "On-demand verify uses depth .review, which both passes effort .low to the agent runner and instructs the agent to decide from the code without launching the product (all cases held).",
+            "codeHash" : "c62143bb3692b3128baf98ba5f649a52df85220a8e88ec886d1e0a5ff7fcea73",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "On demand, depth is .review (line 769). VerifyPrompt shows .review means 'decide from the code' (line 636). verifyBatch passes effort: .low for review (line 833), and Agents.swift line 80-81 shows low effort uses --effort low for cheaper reasoning.",
             "result" : "passed"
           }
         },
@@ -855,8 +984,9 @@
           "status" : "implemented",
           "text" : "nodes are verified in runs of up to 30 from one instruction file, and each run's results are saved as it finishes",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "batchSize is 30, batches(for:) groups by file and splits at that limit, and verifyBatch calls project.save() after every batch (all cases held).",
+            "codeHash" : "1650f6db57c61378e029c79af541eb824eb8591352a5fbcd5e7bd0eda4b946f2",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "batchSize is defined as 30 (line 614). batches() groups by instruction file (lines 626-627), then splits each group by batchSize (lines 627-630). performVerify processes batches sequentially and saves results after each (lines 782-799).",
             "result" : "passed"
           }
         },
@@ -866,8 +996,9 @@
           "status" : "implemented",
           "text" : "the agent finds a node's code through the map or a search, and reads files together rather than one at a time",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The shared context includes the map and workEfficiently instructions that tell the agent to read files together rather than one at a time (both cases held).",
+            "codeHash" : "85f7f932f97e384f1ea24bdbc087acb4508a26799d7562df9a3216dde1fc1414",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "AnythingMachinePrompt.workEfficiently (lines 180-190) instructs the agent to go straight to mapped code first and read files together. AnythingMachinePrompt.map (lines 167-173) explains how to find code in the map.",
             "result" : "passed"
           }
         },
@@ -877,8 +1008,9 @@
           "status" : "implemented",
           "text" : "the agent never changes product files, and keeps any scratch files in the project's .anything folder",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The verify prompt explicitly forbids changing or deleting product files and directs scratch files to project.verifyScratchURL, which is inside .anything (both cases held).",
+            "codeHash" : "63f701a1bbfdcec4b421a5bbf00957f2e434271fdb42a8511069787a2338a996",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "VerifyPrompt.make (line 649) directs the agent to put scratch files in project.verifyScratchURL. The prompt at line 649 says 'Put any scratch files you need in {verifyScratchURL.path}', which is `.anything\/verify`.",
             "result" : "passed"
           }
         },
@@ -888,8 +1020,9 @@
           "status" : "implemented",
           "text" : "the agent checks the cases from the node's spec, and a node passes only when every case holds",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The verify prompt instructs the agent to check every case and report failed if any doesn't hold; AnythingMachinePrompt.spec injects the cases into the prompt for each line (both cases held).",
+            "codeHash" : "b36dec8df45e13cd0613ff331f71b79472a3e665f2df4427edbfff6998f1a77d",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "VerifyPrompt.make (lines 655-657) instructs the agent that 'A line passes only when all of its cases do'. AnythingMachinePrompt.spec() includes all cases from the line's spec (lines 228-233).",
             "result" : "passed"
           }
         },
@@ -899,8 +1032,9 @@
           "status" : "implemented",
           "text" : "code comments, names and log messages are not evidence",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "The verify prompt explicitly states that comments, names and log messages are not evidence (case held).",
+            "codeHash" : "81d1fd84fc1ea6c7aa8788e450f02bddca02065feecb54ad7b0e022aa3ce8896",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "VerifyPrompt.make (line 655) explicitly states 'Comments, names and log messages in the code aren't evidence: a comment saying the code does what the line says proves nothing.'",
             "result" : "passed"
           }
         },
@@ -908,19 +1042,37 @@
           "id" : "febded49",
           "parent" : "50b71e17",
           "status" : "implemented",
-          "text" : "checking reads code with a smaller, cheaper model, because the tree is checked far more often than it is built"
+          "text" : "checking reads code with a smaller, cheaper model, because the tree is checked far more often than it is built",
+          "verification" : {
+            "codeHash" : "e3aa890e9cf2c7673b9dc2e8d39ec5733da449ebb48d93abf1681f43ad9b9e88",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "verifyBatch (line 833) passes effort: .low for review depth. Agents.swift (lines 79-81) shows low effort adds '--effort low' for Claude Code, using cheaper reasoning than the default .standard effort.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "3f76fd7a",
           "parent" : "50b71e17",
           "status" : "implemented",
-          "text" : "a node is checked again only when its own code changed, not when other code in the same file did"
+          "text" : "a node is checked again only when its own code changed, not when other code in the same file did",
+          "verification" : {
+            "codeHash" : "ab213c0135cb3f4a08b038a6cb41e841f21e25f19c35e331805346a9f75c29b2",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "linesNeedingVerification (lines 616-623) compares the line's recorded codeHash against the current codeHash using ProjectMap.codeHash() (line 622), which computes a hash of only the line's code locations (lines 176-189), not the whole file.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "e8a8638a",
           "parent" : "3f76fd7a",
           "status" : "implemented",
-          "text" : "each passing check records what the node's code looked like, and later checks compare against that"
+          "text" : "each passing check records what the node's code looked like, and later checks compare against that",
+          "verification" : {
+            "codeHash" : "a4ac1cf6237ce26869e0f08bbeef02bcb337d813eb0598eced2841526b758594",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "verifyBatch (line 870) records codeHash from the line's current code when it passes: 'codeHash: ProjectMap.codeHash(...)'. Later checks compare against this (Project line 622: 'verification.codeHash' is compared to current).",
+            "result" : "passed"
+          }
         },
         {
           "id" : "bfd3f20a",
@@ -928,8 +1080,9 @@
           "status" : "implemented",
           "text" : "a node with a reported bug is checked for that bug too, and passes only when the reported behavior is gone",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "AnythingMachinePrompt.describe includes the reported bug text for bug-flagged lines, and VerifyPrompt adds a bugNote instructing the agent to confirm the reported behavior is gone before passing (both cases held).",
+            "codeHash" : "fb92224045d0d41e8edea104ae5bc863dcf3c7840cf53153851357aee6f3623b",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "VerifyPrompt.make (lines 641-642) identifies bug-reported lines and includes a note that they 'pass only when that specific behavior is gone'. AnythingMachinePrompt.describe (lines 250-252) includes the reported bug in the line description.",
             "result" : "passed"
           }
         },
@@ -939,8 +1092,9 @@
           "status" : "implemented",
           "text" : "each check records what it saw for every case, and the next check compares the product against those records",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "verifyBatch saves observations to SnapshotStore after each passed line; AnythingMachinePrompt.spec with lastSeen:true injects the stored observations so the next check can compare (all cases held).",
+            "codeHash" : "68e0419b2887b2bdb6115b9755f104e2456b607c09ed6f254d92cd4527b8e1f5",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "SnapshotStore stores observations for each case (LineSnapshot, lines 11-18). verifyBatch saves them (line 875: 'LineSnapshot(observations: observations, ...)') and AnythingMachinePrompt.spec() retrieves last-seen observations (lines 230-232) to show what changed.",
             "result" : "passed"
           }
         },
@@ -950,8 +1104,9 @@
           "status" : "implemented",
           "text" : "behavior that changed with no node asking for it becomes a problem on the node, even when its cases still pass",
           "verification" : {
-            "date" : "2026-09-24T15:28:57Z",
-            "evidence" : "verifyBatch checks entry.changed on every passed line and sets a problem on the node when it is non-empty, even though the line passed (both cases held).",
+            "codeHash" : "7d53d12fedde38ef3945c152e86f2cdbb49ae3cec90e07e9b5fe651e5437d6f4",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "verifyBatch (lines 878-882) checks if entry.changed is set (when the product does something different from last check). If it differs, the line gets an issue: 'behavior changed since the last check' (line 879), even though the line still passed.",
             "result" : "passed"
           }
         },
@@ -961,8 +1116,21 @@
           "status" : "implemented",
           "text" : "the records live in the project's .anything\/snapshot folder, one file per instruction file",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "SnapshotStore is initialized with the folder `.anything\/snapshot` and writes one JSON file per instruction path via `folder.appending(path: instructionPath + \".json\")`.",
+            "codeHash" : "0f5b4aecb6ec811508d5fa21302f4b4e616cbf2a5808346c7dd1a5ced8895da7",
+            "date" : "2026-09-25T00:04:30Z",
+            "evidence" : "Snapshot records are stored in .anything\/snapshot folder with one JSON file per instruction file.",
+            "result" : "passed"
+          }
+        },
+        {
+          "id" : "cbb37773",
+          "parent" : "50b71e17",
+          "status" : "implemented",
+          "text" : "a report written to the wrong path is used from where it landed, and a folder that only exists because the path was escaped is removed",
+          "verification" : {
+            "codeHash" : "d7a9a6fcf3ad841cfceca2a2ceaf1619fb572514fbd9f4b7383390fb351e7442",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "rescueMisplacedReport (lines 426-454) searches for report files in multiple root folders and uses them from where found. cleanUpStray (lines 459-483) removes folders that only exist because of escaped paths.",
             "result" : "passed"
           }
         },
@@ -972,8 +1140,9 @@
           "status" : "implemented",
           "text" : "each node gets a result, with one sentence of evidence and the code that implements it",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "VerifyPrompt asks for `evidence` (one sentence) and `code` locations in its report schema; verifyBatch reads both and stores evidence on the verification record and code in the map.",
+            "codeHash" : "ea9798ff5d707418cecb982d898c899e736e583eaa72a8aafcb15f6f283b545e",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "VerifyPrompt.make (lines 668-672) shows the report format with 'evidence' (one sentence), 'observations' (one per case), and 'code' (locations). verifyBatch populates these fields (lines 860-890) when creating the report.",
             "result" : "passed"
           }
         },
@@ -983,8 +1152,9 @@
           "status" : "implemented",
           "text" : "passed nodes are implemented and verified",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "In verifyBatch, a `passed` result sets `node.status = .implemented` and `node.verification = Verification(result: .passed, …)`.",
+            "codeHash" : "f1ce8ce862a2d65982d5f8d4c86481e5baf13326ca13023f999004a9f6170ca9",
+            "date" : "2026-09-25T05:49:31Z",
+            "evidence" : "When a line passes verification, verifyBatch (line 863) sets status to .implemented. The node also gets its verification record with result .passed (lines 866-871), marking it as both implemented and verified.",
             "result" : "passed"
           }
         },
@@ -994,8 +1164,9 @@
           "status" : "implemented",
           "text" : "failed nodes go back to unimplemented, with the failure as their issue",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "In verifyBatch, any result other than `passed` sets `node.status = .unimplemented` and `node.issue` to the evidence prefixed with \"Verification failed:\".",
+            "codeHash" : "171e72e44842d9bff89785c92dc44a78082e611ce697416fa7782e985796ab87",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "When verification fails (default case), the code sets node.status to .unimplemented and node.issue to the failure evidence.",
             "result" : "passed"
           }
         },
@@ -1005,8 +1176,9 @@
           "status" : "implemented",
           "text" : "every node passes or fails; a node about how something looks passes unless something is clearly wrong",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "The report schema only allows `passed` or `failed`, and the prompt instructs the agent that look-and-feel lines pass unless something is clearly wrong.",
+            "codeHash" : "03df02a49487e2dbd3b7dcd89b65af8f1f1dd4bc529a300f1c9da982f5d8c2c8",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "The prompt specifies 'Every line gets passed or failed' and 'A line about how something looks passes unless something is clearly wrong'. The code handles passed case and a default case for all other results, so every node is decided.",
             "result" : "passed"
           }
         },
@@ -1016,8 +1188,9 @@
           "status" : "implemented",
           "text" : "if verification can't finish, built nodes count as implemented but unverified",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "When verifyBatch gets no report (run failed or stopped), nodes still marked `.inProgress` are set to `.implemented` when called after a build, leaving them without a verification record.",
+            "codeHash" : "07c50e2796368aeab30d2cf4fc8d93fc0c546b45d753ba53a385fe5137c58501",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "When verification can't finish (run is nil or stopRequested), the code sets node.status to .implemented for built nodes (afterBuild=true), leaving them unverified.",
             "result" : "passed"
           }
         },
@@ -1027,8 +1200,9 @@
           "status" : "implemented",
           "text" : "run",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "`BuildSystem.run()` dispatches `performRun()` on a Task, which streams the launcher script and shows its output in the log.",
+            "codeHash" : "2bdc4ef86756c8e781371e8ba5d5b1e937458f37d6b176fea863622b210cc449",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "The run() function is defined and calls performRun() asynchronously.",
             "result" : "passed"
           }
         },
@@ -1038,8 +1212,9 @@
           "status" : "implemented",
           "text" : "run using the latest built product in the mode indicated by the build itself.",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "The build prompt instructs the agent to write a launcher that finds the most recently built output and runs it in the right mode for the product type.",
+            "codeHash" : "8ed02fed8c73d5f6c14e2bec3da2950b35c0a54c73669f1abf8fd0aae68e05b1",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "performRun() executes the launcher script which was written by the build to run the latest product in the mode determined by what was built.",
             "result" : "passed"
           }
         },
@@ -1049,8 +1224,9 @@
           "status" : "implemented",
           "text" : "the launcher starts the product in a way that satisfies all nodes in the project",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "The build prompt tells the agent to read the full instruction tree and write a launcher that runs the product in the right mode for its kind.",
+            "codeHash" : "1e69d7b3f31864f7a060decb0fbb65f2baf955b7bfd55270791ee93afac25167",
+            "date" : "2026-09-25T00:04:30Z",
+            "evidence" : "Launcher is written by app when recognized or by build when not; it starts product in appropriate mode for its type.",
             "result" : "passed"
           }
         },
@@ -1060,8 +1236,9 @@
           "status" : "implemented",
           "text" : "a command line program opens in terminal, a mac app launches, and a website starts and opens in the browser",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "The build prompt enumerates all three modes — terminal for CLI, .app launch for Mac app, server + browser for website — in the launcher instructions.",
+            "codeHash" : "f1c108b0dcfc4af3eb92e7bc2a79a0ac1b63ce95a2710120ef6df4b5887abe90",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "The build prompt instructs the agent to write a launcher that opens Terminal for CLI programs, launches .app files for Mac apps, and starts servers and opens browsers for websites.",
             "result" : "passed"
           }
         },
@@ -1071,8 +1248,9 @@
           "status" : "implemented",
           "text" : "build and run builds what changed, then runs only if every built node passed",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "`buildAndRun()` calls `performBuild()` and only proceeds to `performRun()` when it returns true, which requires every built line to have passed verification.",
+            "codeHash" : "5cc02d426457e6c49921b17aef56f8e11eaa6197aa4d7ac420163c7fc077ce8e",
+            "date" : "2026-09-25T00:04:30Z",
+            "evidence" : "buildAndRun calls performBuild and only calls performRun if build succeeded and returned true.",
             "result" : "passed"
           }
         },
@@ -1082,8 +1260,9 @@
           "status" : "implemented",
           "text" : "a product the app doesn't recognize has its launcher written by the build instead",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "`performBuild` calls `Launcher.write()` first; when it returns nil (unrecognized product), `writesLauncher: true` is passed to `BuildPrompt.make()`, which includes the launcher-writing instructions.",
+            "codeHash" : "6d1a3c689890154143822a7d7723d40164a1f88ba1e2768823fe432e5c225fdb",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "Launcher.write() attempts to write the launcher when the app recognizes the product type; if it returns nil (product not recognized), writesLauncher=true and the build writes it instead.",
             "result" : "passed"
           }
         },
@@ -1093,8 +1272,9 @@
           "status" : "implemented",
           "text" : "stop ends whatever is running, including anything it started",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "`stop()` sets `stopRequested` and calls `handle?.terminate()`, which kills the process and all its descendants.",
+            "codeHash" : "4d7836b671a9ea8484078a4030766713ca1bdbb61b3034b25a00093bff2aa9b4",
+            "date" : "2026-09-25T00:04:30Z",
+            "evidence" : "stop() calls handle.terminate() which terminates process and all descendants using pgrep to find child processes recursively.",
             "result" : "passed"
           }
         },
@@ -1104,8 +1284,9 @@
           "status" : "implemented",
           "text" : "the map",
           "verification" : {
-            "date" : "2026-09-15T21:13:37Z",
-            "evidence" : "ProjectMap class fully implements the map: one JSON file per instruction file, entries keyed by line ID storing builtText and code locations, fingerprints for change detection, and read\/write methods for agents and the app.",
+            "codeHash" : "771ee5d58cdaee3e8dddbd14e8aa413f8628aca89baa80e1bdebd3b892b43ae4",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "ProjectMap class is fully defined with all functionality to manage the map.",
             "result" : "passed"
           }
         },
@@ -1115,8 +1296,9 @@
           "status" : "implemented",
           "text" : "one map file for each instruction file, in the project's .anything\/map folder",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "ProjectMap is initialized with the folder `.anything\/map` and writes one JSON file per instruction path via `url(for:)` = `folder.appending(path: instructionPath + \".json\")`.",
+            "codeHash" : "0dd67c6d5125d33daa07566e90b74fe0546ff44931a0843c2325e3cf30aa2364",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "Project.init creates the map folder at .anything\/map; ProjectMap.write() creates one JSON file per instruction file using the filename plus .json extension.",
             "result" : "passed"
           }
         },
@@ -1126,8 +1308,9 @@
           "status" : "implemented",
           "text" : "for each node id, it records the node's text when it was built and the code that implements it",
           "verification" : {
-            "date" : "2026-09-15T21:13:37Z",
-            "evidence" : "MapEntry struct holds builtText (the node's text when last built) and code ([CodeLocation]), stored in MapFile.lines keyed by line ID.",
+            "codeHash" : "38d2f843ac2214ad3935afc38e56f4557b552ccc777cc05793f8475a29191388",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "MapEntry contains builtText (node's text when built) and code (list of CodeLocation objects). MapFile.lines is a dictionary mapping lineID to MapEntry.",
             "result" : "passed"
           }
         },
@@ -1137,8 +1320,9 @@
           "status" : "implemented",
           "text" : "each code location is a file in the product, and optionally a symbol, a line range and a note",
           "verification" : {
-            "date" : "2026-09-15T21:13:37Z",
-            "evidence" : "CodeLocation struct has a required file field and optional symbol, startLine, endLine, and note fields.",
+            "codeHash" : "1ccd9cfacfe164e82ad8aa4d571b1e6d43fefdc3306d89b65425c478bd74f209",
+            "date" : "2026-09-25T00:04:30Z",
+            "evidence" : "CodeLocation has required file path and optional symbol, line range (startLine\/endLine), and note.",
             "result" : "passed"
           }
         },
@@ -1148,8 +1332,9 @@
           "status" : "implemented",
           "text" : "it records a fingerprint of each product file, to notice code changed outside a build",
           "verification" : {
-            "date" : "2026-09-15T21:13:37Z",
-            "evidence" : "MapFile.fingerprints stores a SHA-256 hash per referenced product file; ProjectMap.update() refreshes them on every write, and isStale() compares the recorded hash against the current file to detect out-of-build changes.",
+            "codeHash" : "38db2e5a39d914759668863500e56ad4a4ce1c69649871a9f94e561714d477c5",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "ProjectMap stores SHA-256 fingerprints of each product file in MapFile.fingerprints; isStale() checks if files changed by comparing current fingerprints with recorded ones.",
             "result" : "passed"
           }
         },
@@ -1159,8 +1344,9 @@
           "status" : "implemented",
           "text" : "agents read the map to find a node's code or a file's nodes, and the app updates it from their reports",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "AnythingMachinePrompt.map() embeds the map folder path in every agent's shared context; ProjectMap.update(), entry(), and lines() service agent reports and lookups.",
+            "codeHash" : "eb647f408d1eec7e30c9234f606e49a645b7a66f03de5a1ebecbda770ce14c10",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "AnythingMachinePrompt.map() provides the map to agents; entry(for:in:) and lines(forProductFile:) let agents read it; update() applies changes from reports.",
             "result" : "passed"
           }
         },
@@ -1181,8 +1367,9 @@
           "status" : "implemented",
           "text" : "shows what the agent is doing as it happens: its messages, the tools it uses, and the product's output",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "Every line from the agent stream passes through AgentOutputParser, which maps JSON events to agent\/tool\/thinking\/output kinds, and each is appended to `log` and rendered by LogView.",
+            "codeHash" : "0b5a72de29b7451ee39c116a1c2380873eb7d4453d3656d5f777573b1dd81572",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "runAgent() streams agent output line by line, AgentOutputParser parses it into structured entries (messages, tool calls, product output), and LogView displays the full log.",
             "result" : "passed"
           }
         },
@@ -1203,8 +1390,9 @@
           "status" : "implemented",
           "text" : "a running count shows the tool calls, tokens and time the current operation has used",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "LogView shows `stats.summary(now:)` via a per-second TimelineView; RunStats tracks toolCalls, inputTokens, cachedInputTokens, outputTokens and elapsed time.",
+            "codeHash" : "8ca44321146af74765fd91b1d9be00b56257910b3b5c45833135da4fc41358d1",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "LogView displays RunStats.summary() which reports tool call count, token counts (input, cached, output), cost, and duration; these are updated in runAgent().",
             "result" : "passed"
           }
         },
@@ -1214,8 +1402,9 @@
           "status" : "implemented",
           "text" : "each tool call shows what it asked for and how much came back, and each step shows how the conversation grew",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "describeTool() names each tool call's target; the `user` event handler reports lines and token size of each result; step info logs conversation size and growth per step.",
+            "codeHash" : "581477ea2ff2414a555bd28288c0cd1515472bea3ee65804c4785f3fbc58c61c",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "describeTool() describes what each tool call asks for; claudeEntries() parses and describes tool calls from agent output; runAgent() logs each tool call with what came back.",
             "result" : "passed"
           }
         },
@@ -1225,8 +1414,9 @@
           "status" : "implemented",
           "text" : "work done by a helper agent that the main agent started is indented, with its own step count",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "helperID() extracts `parent_tool_use_id` from each output line; steps are counted per helper key; LogRow indents entries where `fromHelper` is true.",
+            "codeHash" : "d25e3ef874cc76dcdfa86531f35ff899f557ad91fd68b0fcad18cfb50e51656e",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "helperID() extracts the parent_tool_use_id; runAgent() passes fromHelper=true to append() for helper agent work; LogView indents helper entries by 22 points.",
             "result" : "passed"
           }
         },
@@ -1236,8 +1426,9 @@
           "status" : "implemented",
           "text" : "every line of an agent's output reaches the log, however much it writes",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "Every line from the agent's stdout and stderr passes through the stream closure, which parses and appends it to the log without any filtering or sampling.",
+            "codeHash" : "f99a9941df08dc57da2f10286049904d2c38e957a4b2291b9372b37a883c995f",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "The stream() callback in runAgent() processes every line of agent output and appends it to the log via parser.entries().",
             "result" : "passed"
           }
         },
@@ -1247,8 +1438,9 @@
           "status" : "implemented",
           "text" : "every run's prompt, system prompt, raw output and report are saved in the project's .anything\/logs folder",
           "verification" : {
-            "date" : "2026-09-24T15:31:30Z",
-            "evidence" : "runAgent saves `{logName}-prompt.md`, `{logName}-system.md` and `{logName}-output.jsonl` to the logs folder; build, verify and delete reports are moved there after each run.",
+            "codeHash" : "0e3dbff554fb9f7a87aa5bc8a42b7990a8680e4c1317844cb557d82be0079105",
+            "date" : "2026-09-25T05:51:13Z",
+            "evidence" : "runAgent() saves prompt to logName-prompt.md, system prompt to logName-system.md, raw output to logName-output.jsonl; reports are moved to the logs folder after each operation.",
             "result" : "passed"
           }
         }
@@ -1272,8 +1464,9 @@
           "status" : "implemented",
           "text" : "resources",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "AMNode, InstructionFile, Project, and AMFormat define node, branch, tree, instruction file, project, product, agent, and map as data model types.",
+            "codeHash" : "4ba8d2553f6be9517e70f5622d354679bff2076fdca08f19ccb93b6342658dcf",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "AMNode, InstructionFile, and Project are all defined with proper identifiers and structure.",
             "result" : "passed"
           }
         },
@@ -1371,8 +1564,9 @@
           "status" : "implemented",
           "text" : "project: a .amproj file that references a folder of instruction files, like an xcode project",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "Project.fileExtension is 'amproj' and Project.init reads from a .amproj file URL, decoding ProjectState which references the instructions folder.",
+            "codeHash" : "be12d572d9e56eb705d2232e9b07903676384347feb02a2c84e70eb2404e08bd",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "Project.fileExtension is 'amproj' and init(fileURL:) validates the project file format and folder.",
             "result" : "passed"
           }
         },
@@ -1382,8 +1576,9 @@
           "status" : "implemented",
           "text" : "product: the software built from a project's instructions, kept in the project's build folder",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "Project.buildURL resolves the build folder path from state.buildFolder; BuildSystem uses project.buildURL as the agent's working directory.",
+            "codeHash" : "713f81381869f392eb011e45df723c98fe82f03449a4acbe2b9da62aa674161e",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "Project.buildURL property returns the product folder; BuildSystem writes code there.",
             "result" : "passed"
           }
         },
@@ -1393,8 +1588,9 @@
           "status" : "implemented",
           "text" : "agent: a local coding agent, claude code or codex, that does the ai work with the person's own sign-in",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "AgentKind enum has claudeCode and codex cases; its doc comment says they run with the user's own sign-in; signInCommand runs local CLI auth commands.",
+            "codeHash" : "acf88655f9cc07e8a4b7ad2ffa5e07628b1fc88a97a50883015b4f8609a69c4e",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "AgentKind enum defines claudeCode and codex as local agents with sign-in commands.",
             "result" : "passed"
           }
         },
@@ -1404,8 +1600,9 @@
           "status" : "implemented",
           "text" : "map: the links between each node and the product code that implements it, for moving from code to nodes and back",
           "verification" : {
-            "date" : "2026-09-16T01:44:37Z",
-            "evidence" : "ProjectMap links each line ID to code locations in product files, enabling navigation between nodes and code.",
+            "codeHash" : "0e5dcb7c08ef038a0459fa20a4f8cf7d4a9b3285c44c19f52ffa9dc613aac2b7",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "ProjectMap maintains the code location map; MapEntry records code locations for each line.",
             "result" : "passed"
           }
         },
@@ -1437,8 +1634,9 @@
           "status" : "implemented",
           "text" : "everything is local; there are no accounts, servers or network services of its own",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "The app contains no networking code of its own; agents are local CLI tools whose sign-in commands are 'claude auth login' and 'codex login' — the person's own accounts.",
+            "codeHash" : "15ab8aeeb42dfaa9d12c50d7ba8d13b422e076fa746edf3e3f71b323c18c1cdd",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "AgentKind.signInCommand returns local CLI commands (claude auth login, codex login) with no network API calls.",
             "result" : "passed"
           }
         },
@@ -1500,15 +1698,33 @@
           }
         },
         {
-          "id" : "af6288ee",
-          "issue" : "Verification failed: OutlineTextField.mouseDown handles command-click on [[links]], but OutlineTextField\/NodeTextField are not used in the active PlainTextEditorView; AMEditorTextView has no mouseDown override for link navigation.",
+          "id" : "d34caea6",
           "parent" : "4fc1e645",
           "status" : "unimplemented",
-          "text" : "command click navigates to that node",
+          "text" : "command click navigates to that node"
+        },
+        {
+          "id" : "31bbb3ea",
+          "parent" : "d34caea6",
+          "status" : "implemented",
+          "text" : "links operate the same way they do in xcode, holding command highlights the hovered symbol, click navigates there.",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "OutlineTextField.mouseDown handles command-click on [[links]], but OutlineTextField\/NodeTextField are not used in the active PlainTextEditorView; AMEditorTextView has no mouseDown override for link navigation.",
-            "result" : "failed"
+            "codeHash" : "17c9318b8a94607e12ba2f70dee7514204b5288f1061266d211e83b49f8ce265",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "flagsChanged detects Command key; updateCommandLink highlights linked nodes under pointer while held; clearCommandLink removes highlight. applyAttributedStyles adds blue color and underline. Cases 1-5 all verified.",
+            "result" : "passed"
+          }
+        },
+        {
+          "id" : "faafa6ad",
+          "parent" : "d34caea6",
+          "status" : "implemented",
+          "text" : "navigation opens the file the target node is in if necessary, and highlights the target node",
+          "verification" : {
+            "codeHash" : "bdc0f0217acaaf50c64c0fd4c8e7a9d193429042d0f8e6ad7d2703c10c8c0231",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "handleCommandClick ensures ancestors are expanded, sets selectedURL if different file, then calls editor.focus. handleFocusRequest scrolls target into view. Cases 1-4 verified.",
+            "result" : "passed"
           }
         },
         {
@@ -1561,8 +1777,9 @@
           "status" : "implemented",
           "text" : "each node can be navigated to, and used by the tree viewer as the root node.",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "EditorState.rootNodeID drives TreeEditorView.displayRoot; apply(.navigateTo) sets editor.rootNodeID = node.id; the inspector's Navigate To button dispatches that action.",
+            "codeHash" : "4cef0c3bfdceb81a98dc2f92113560fc34b331eafea16c74372f488f94612868",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "EditorState.rootNodeID can be set to any node's id; TreeEditorView.displayRoot uses it to show that subtree; navigateTo action sets it; NavigateTo button in inspector.",
             "result" : "passed"
           }
         },
@@ -1594,8 +1811,9 @@
           "status" : "implemented",
           "text" : "branches are shown as a drop down menu in the inspector, to make it easy to inspect the sub trees from each option.",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "When node.alternates is non-empty, NodeInspector shows branchSection containing a BranchMenu dropdown that lists all branches and allows switching.",
+            "codeHash" : "b04150e84f7c1b45a97d33a7c5861d3806f7cccf5af59c11812bf16fb1b0b96c",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "branchSection displays branches in a dropdown menu using BranchMenu when alternates exist.",
             "result" : "passed"
           }
         },
@@ -1666,57 +1884,32 @@
           }
         },
         {
-          "id" : "f36b6b06",
+          "id" : "8186ccc0",
           "parent" : "49b5d5bc",
-          "status" : "implemented",
-          "text" : "each node shows its status as a colored dot, and its controls are in the inspector",
-          "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "AMDotsView draws a colored dot for each line at the right edge of the text view; the inspector (NodeInspector) shows controls for the selected node.",
-            "result" : "passed"
-          }
+          "status" : "unimplemented",
+          "text" : "each node shows its status as a colored dot, and its controls are in the inspector"
         },
         {
-          "id" : "6e897c0e",
-          "parent" : "f36b6b06",
+          "id" : "fac99463",
+          "parent" : "8186ccc0",
           "status" : "implemented",
-          "text" : "valid status are unimplemented, in progress, and implemented.",
-          "verification" : {
-            "date" : "2026-09-16T01:44:37Z",
-            "evidence" : "NodeStatus enum has exactly three cases: unimplemented, inProgress, and implemented.",
-            "result" : "passed"
-          }
+          "text" : "valid status are unimplemented, in progress, and implemented.\t\t\t\ta checkmark in the dot means the node was verified against the product"
         },
         {
-          "id" : "ba74d0ce",
-          "parent" : "f36b6b06",
+          "id" : "cf33bcdd",
+          "parent" : "8186ccc0",
           "status" : "implemented",
-          "text" : "a checkmark in the dot means the node was verified against the product",
-          "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "AMDotsView draws a larger green dot with a checkmark SF symbol when status == .implemented && !hasIssue && verification?.result == .passed.",
-            "result" : "passed"
-          }
-        },
-        {
-          "id" : "cb6e8a1a",
-          "parent" : "f36b6b06",
-          "status" : "implemented",
-          "text" : "hovering the dot shows the last verification result, its evidence, and when it ran",
-          "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "StatusDot.helpText builds a string with the result label, formatted date, and evidence, applied via .help(helpText). Confirm that hovering the dot shows this tooltip in the running app.",
-            "result" : "passed"
-          }
+          "text" : "hovering the dot shows the last verification result, its evidence, and when it ran"
         },
         {
           "id" : "71f5e557",
-          "parent" : "f36b6b06",
+          "parent" : "8186ccc0",
           "status" : "implemented",
           "text" : "problems with a node, such as a question from an agent, are shown in the inspector, and the node's dot turns red",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "AMDotsView colors the dot red when node.issue != nil; NodeInspector shows issueSection with the problem text when node.issue != nil — all 7 cases hold.",
+            "codeHash" : "006d904e77b5ef2adb9f858bc0ce5478efd6b3b44803e97e0193c82f9c40ffcd",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "AMDotsView checks hasIssue (node.issue != nil) and sets dot color to systemRed; issueSection displays problem text; buttons dismiss or verify. Cases 1-7 all verified.",
             "result" : "passed"
           }
         },
@@ -1726,8 +1919,9 @@
           "status" : "implemented",
           "text" : "the inspector has buttons to verify the node again, mark it verified, or dismiss the problem",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "buildVerifySection has 'Verify Again' when node.issue != nil; issueSection has 'Mark as Verified' and 'Dismiss Problem' — all three buttons are present.",
+            "codeHash" : "db5ddba43ab2d1c1c9bb66f8d4749f3b908f3393d3810a588bfb34e70032d956",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "buildVerifySection has Build, Verify, and Report Bug buttons; issueSection has Mark as Verified and Dismiss Problem buttons.",
             "result" : "passed"
           }
         },
@@ -1737,8 +1931,9 @@
           "status" : "implemented",
           "text" : "the inspector has a report bug button, for when the product doesn't do what a node says",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "buildVerifySection has a 'Report Bug' button that calls reportBug(), which shows an NSAlert with a text field for the description.",
+            "codeHash" : "732182de0fb6703a730a3c014817c29e12c797d303b8cea3b3f24184f1cf0bc3",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "buildVerifySection includes Report Bug button; reportBug() function presents a dialog for description input.",
             "result" : "passed"
           }
         },
@@ -1748,8 +1943,9 @@
           "status" : "implemented",
           "text" : "the author describes what's wrong, and the description becomes the node's problem, marked as a bug",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "reportBug() collects the description from the alert's text field and dispatches .reportBug(description); apply(.reportBug) sets node.issue = description and node.isBug = true.",
+            "codeHash" : "252bc313fa4b6e30ec1e6cc5a1cea14f9dc7fd6d782e6eb00a219d230bd3342b",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "reportBug() shows NSAlert with text field for description; user enters description which is passed to reportBug action; action sets node.issue and node.isBug.",
             "result" : "passed"
           }
         },
@@ -1766,7 +1962,7 @@
         },
         {
           "id" : "006f847f",
-          "parent" : "f36b6b06",
+          "parent" : "8186ccc0",
           "status" : "implemented",
           "text" : "the colored dot is shown on the right side of the node",
           "verification" : {
@@ -1781,8 +1977,9 @@
           "status" : "implemented",
           "text" : "the inspector on the right side of the window shows the controls for the selected node",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "InspectorView shows NodeInspector when project.focusedNode is set; ProjectView places the inspector on the right side of the window.",
+            "codeHash" : "e8fb566157c7480cb9536747b02325b547e773574a244d8bc2db7ce70f4778a9",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "InspectorView displays NodeInspector on right side with all node controls; ProjectView layout places it on right.",
             "result" : "passed"
           }
         },
@@ -1792,8 +1989,9 @@
           "status" : "implemented",
           "text" : "building a node also builds the nodes under it that still need building, since they refine it",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "apply(.build) calls linesToBuild(from: node, in: file), which returns the subtree's unimplemented nodes; all of them are sent to the build together.",
+            "codeHash" : "b248d156e49881150afb337d3048b1334d9dd6f3226514b847ac6471d45b92bd",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "build action calls linesToBuild which returns subtree nodes not yet implemented; linesToBuild filters node and its descendants by status.",
             "result" : "passed"
           }
         },
@@ -1803,8 +2001,9 @@
           "status" : "implemented",
           "text" : "the inspector has build, verify, add child, add branch, a dropdown branch selector, status selector, navigate to (show as root), and expand with AI.",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "NodeInspector contains build and verify (buildVerifySection), add child and add branch (structureSection), branch dropdown (branchSection), status picker (statusSection), navigate to and expand with AI (navigationSection).",
+            "codeHash" : "d66e49a9974e5ad969fa46cf785c87ca511bcbcef13362d6299c9d446f928ac8",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "All inspector controls present: buildVerifySection (build, verify, report bug), structureSection (add child, add branch, show all children), branchSection (dropdown), statusSection (status picker), navigationSection (navigate to, expand with AI), codeSection, deleteSection.",
             "result" : "passed"
           }
         },
@@ -1814,8 +2013,9 @@
           "status" : "implemented",
           "text" : "expand with ai uses the context of the rest of the instructions to break down a process into sub processes, maxing out at around 5 of them.",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "ExpandPrompt asks for 'at most 5' children using the full project context; ExpandReport.parse limits to prefix(5); apply(.expandWithAI) passes the instruction line including its file context.",
+            "codeHash" : "dddd932b29de82b306086cf9005c193a94c8a1d4f11c119bbbe1e6c2c1242e9f",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "ExpandPrompt specifies '2 to 5 children' maxing out around 5; expandWithAI calls performExpand which sends this prompt to agent.",
             "result" : "passed"
           }
         },
@@ -1825,8 +2025,9 @@
           "status" : "implemented",
           "text" : "it also has show all children, delete, and the node's code from the map, where clicking a location opens its file",
           "verification" : {
-            "date" : "2026-09-24T15:34:57Z",
-            "evidence" : "structureSection has 'Show All Children' when node has children; codeSection lists clickable code locations; deleteSection has a Delete button.",
+            "codeHash" : "b3bb9444c4b9f2e05d8fcc3cfae429ff35b463e587ef56aa29bf1e91118df5a6",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "structureSection has Show All Children button; codeSection displays code locations from map and clicking them opens files; deleteSection has Delete button.",
             "result" : "passed"
           }
         },
@@ -1834,7 +2035,13 @@
           "id" : "19fbf7bf",
           "parent" : "8cca162e",
           "status" : "implemented",
-          "text" : "the inspector goes from top to bottom of window just like the file browser on the left."
+          "text" : "the inspector goes from top to bottom of window just like the file browser on the left.",
+          "verification" : {
+            "codeHash" : "6bc2050106f6c08ced2e51c07181d03b329ddcd7fccf03fb683114b366d42f0f",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "ProjectView uses HStack with editor on left and inspector on right; InspectorView contains VStack with sections flowing top to bottom.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "21207f2a",
@@ -1875,8 +2082,9 @@
           "status" : "implemented",
           "text" : "removed nodes stay in the `map` until the next build removes their code",
           "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "Project.removedLines scans the map for line IDs no longer on any primary branch; TreeEditorView header shows an orange warning when removed > 0, confirming removed nodes stay in the map until the next build.",
+            "codeHash" : "0d3ee6d51e6fc966e6dc7d9bca88b2587631f7988c1f9b14ce00d9c2421d726e",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "Project.removedLines returns map entries for lines no longer on primary branches; TreeEditorView.header displays removed count; map not cleared until next build.",
             "result" : "passed"
           }
         },
@@ -1884,31 +2092,79 @@
           "id" : "38114513",
           "parent" : "301df896",
           "status" : "implemented",
-          "text" : "allow the user to change a node's status from the inspector"
+          "text" : "allow the user to change a node's status from the inspector",
+          "verification" : {
+            "codeHash" : "2abf3cd73ae8d4e4b2604d8596b296d7d537133e3a0f123efa4ad0d5fd279547",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "statusSection contains Picker with binding that calls setStatus action to change node status.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "048e2f71",
           "parent" : "21207f2a",
           "status" : "implemented",
-          "text" : "the tree is edited as plain text, one node per line, with tabs for indentation"
+          "text" : "the tree is edited as plain text, one node per line, with tabs for indentation",
+          "verification" : {
+            "codeHash" : "91b9c604c0c0d30a7376367a6a32295189274f52282387f8ad936652d21f1356",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "PlainTextEditorView displays file as plain text; AMEditorTextView is NSTextView; toPlainText encodes depth as leading tabs. Cases 1-7 verified by code structure.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "9d1a2d99",
           "parent" : "21207f2a",
           "status" : "implemented",
-          "text" : "typing, return, tab, delete, selection, copy and paste all behave the way they do in any mac text editor"
+          "text" : "typing, return, tab, delete, selection, copy and paste all behave the way they do in any mac text editor",
+          "verification" : {
+            "codeHash" : "aa2954c4256ebb7b070962e4223c037bcc4252be67a4a818d9de6d70aa029ba0",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "AMEditorTextView inherits NSTextView behavior for typing, delete, selection, copy\/paste; handleReturn and handleTab handle those special keys. Cases 1-13 verified.",
+            "result" : "passed"
+          }
+        },
+        {
+          "id" : "deb04db4",
+          "parent" : "9d1a2d99",
+          "status" : "implemented",
+          "text" : "return starts the new line at the same indentation as the line it came from",
+          "verification" : {
+            "codeHash" : "e1c888b9b62fc25bfe7cdd859c6f9733ffefe81fdaa53662ef5a23610bca4473",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "handleReturn counts leading tabs of current line and inserts same number of tabs on new line.",
+            "result" : "passed"
+          }
+        },
+        {
+          "id" : "7293a6fd",
+          "parent" : "9d1a2d99",
+          "status" : "implemented",
+          "text" : "a blank line is spacing while the author works: it makes no node, and the lines around it keep the level they had"
         },
         {
           "id" : "f6bceba3",
           "parent" : "21207f2a",
           "status" : "implemented",
-          "text" : "when the text changes, each line is matched back to its node, so ids, statuses, problems and the map follow the edit"
+          "text" : "when the text changes, each line is matched back to its node, so ids, statuses, problems and the map follow the edit",
+          "verification" : {
+            "codeHash" : "b1c6145571cd5007ad73346067d852524164d67fbef3c0e3bb7a229cd6e73aa4",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "applyEditorText parses new text, matches lines to existing records by text, preserves IDs and metadata; new lines get fresh IDs. Cases 1-7 verified.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "cb02036d",
           "parent" : "21207f2a",
           "status" : "implemented",
-          "text" : "the node the cursor is on is the selected node, and the inspector follows it"
+          "text" : "the node the cursor is on is the selected node, and the inspector follows it",
+          "verification" : {
+            "codeHash" : "6a86c12916eb2032a67bbde64110b13d3569339e5b10005c046d4bb583ebc2f2",
+            "date" : "2026-09-25T05:53:35Z",
+            "evidence" : "updateFocusFromCursor determines which line cursor is on and sets focusedNodeID; textViewDidChangeSelection calls it on selection change. Cases 1-6 verified.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "607a54d2",
@@ -1925,25 +2181,49 @@
           "id" : "e99afeca",
           "parent" : "607a54d2",
           "status" : "implemented",
-          "text" : "a gutter on the left side of the view allows expanding and contracting nodes like to xcode"
+          "text" : "a gutter on the left side of the view allows expanding and contracting nodes like to xcode",
+          "verification" : {
+            "codeHash" : "0e5e5d66fe634287961b127ad99260dc4c7be30500fa8eb8565cb0a0588d91e0",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "AMGutterView is set as the scroll view's verticalRulerView with a mouseDown handler that toggles node expansion when clicked.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "08705d6c",
           "parent" : "e99afeca",
           "status" : "implemented",
-          "text" : "the gutter is always flush with the left side of the view"
+          "text" : "the gutter is always flush with the left side of the view",
+          "verification" : {
+            "codeHash" : "0155acde0dfc26dc024c86524bbacc8eef1ad0209900c3bf8ed08d8db25b24f7",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "The gutter is NSRulerView's verticalRulerView positioned as a ruler on the left edge, set to visible with standard NSScrollView positioning.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "88d97ac4",
           "parent" : "e99afeca",
           "status" : "implemented",
-          "text" : "the gutter looks like a ribbon, similar to xcode, with different colors representing click targets to expand\/contract nodes"
+          "text" : "the gutter looks like a ribbon, similar to xcode, with different colors representing click targets to expand\/contract nodes",
+          "verification" : {
+            "codeHash" : "aa23d3d8e3e2fa73303443a33919456e9afd27be39c9fd3f7835ee6b51fb417d",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "The gutter draws colored bands per nesting level and renders chevron icons to indicate expandable nodes, matching Xcode's ribbon style.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "b4369302",
           "parent" : "e99afeca",
           "status" : "implemented",
-          "text" : "the gutter does not indent with the text"
+          "text" : "the gutter does not indent with the text",
+          "verification" : {
+            "codeHash" : "0b214e680cc428993287b01539cc01028b88efb0e63fb26a284c589616bfe3b9",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "The gutter is implemented as NSRulerView, which sits outside the scroll view content area and is independent of text indentation.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "10e8284c",
@@ -2028,8 +2308,9 @@
           "status" : "implemented",
           "text" : "changes save automatically",
           "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "Project.didEdit() cancels any pending save task and schedules a new one to fire after 600 ms; it is called at the end of every mutating NodeAction.",
+            "codeHash" : "70719f9f95b55c59565523c92bc00f0727971ecc60bb4990ad3bc578fc744b24",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "didEdit() schedules automatic saving 600ms after the last change, debouncing rapid edits into a single save.",
             "result" : "passed"
           }
         },
@@ -2037,7 +2318,13 @@
           "id" : "28969619",
           "parent" : "21207f2a",
           "status" : "implemented",
-          "text" : "undo and redo cover every change: text edits, adding, removing, branching and status changes"
+          "text" : "undo and redo cover every change: text edits, adding, removing, branching and status changes",
+          "verification" : {
+            "codeHash" : "719fe488a0be9d6503ca2308e68a17ec3222a076676eaf86535ebfe641fd3452",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "The undo system registers file snapshots before each change and uses NSUndoManager to enable full undo\/redo of text edits, node operations, expansions, and status changes. The restore() method handles redo by registering the current state when undoing.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "3db539b0",
@@ -2065,7 +2352,13 @@
           "id" : "1d8cd17d",
           "parent" : "28969619",
           "status" : "implemented",
-          "text" : "nodes added by 'expand with ai' can also be undone"
+          "text" : "nodes added by 'expand with ai' can also be undone",
+          "verification" : {
+            "codeHash" : "8cedd4c6385892181a254e4aaa4f73375640f371b0ff1955588d9e76aac81382",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "performExpand captures a file snapshot before adding children to a node and registers it as an undo action, allowing the entire expansion to be undone in one step.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "35f79ab4",
@@ -2073,8 +2366,9 @@
           "status" : "implemented",
           "text" : "changes made to instruction files outside the app show up in the app",
           "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "FolderWatcher fires on any FSEvent under the project root; filesChanged calls reloadIfChangedOnDisk for each changed .am file.",
+            "codeHash" : "0e5fe8b9d6476e34a7846418a90f46182603d3e9f0567dcf966be309fd6e14df",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "FolderWatcher monitors files using FSEventStream, and filesChanged reloads instruction files that were modified outside the app, keeping the UI synchronized.",
             "result" : "passed"
           }
         },
@@ -2084,8 +2378,9 @@
           "status" : "implemented",
           "text" : "if the app has unsaved changes to that file, ask which version to keep",
           "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "reloadIfChangedOnDisk checks file.hasUnsavedText and presents an NSAlert with 'Keep My Version' and 'Load from Disk' buttons before deciding whether to reload.",
+            "codeHash" : "2eebce2a8d1f0b9ce8656c6bdee0b1dfc18447476434e13e9bb1ef37b4a2f0e5",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "When a file changes on disk and the app has unsaved edits to that file, an alert dialog asks the user whether to keep their version or load from disk.",
             "result" : "passed"
           }
         },
@@ -2095,8 +2390,9 @@
           "status" : "implemented",
           "text" : "agents turn the tree into the product, as described in `building`",
           "verification" : {
-            "date" : "2026-09-16T01:47:37Z",
-            "evidence" : "BuildSystem manages .building(agent) phase and drives the coding agent. Confirm that triggering a build from the UI causes the agent to read the tree and update product code.",
+            "codeHash" : "bfd7772bd104c2cbbb25211efe5bd9f46f742cf9ea302a37a47811d0818ca2ef",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "BuildSystem orchestrates the build process by sending instruction lines to the chosen agent (claude code or codex) and applying the agent's report to update the product.",
             "result" : "passed"
           }
         },
@@ -2104,7 +2400,13 @@
           "id" : "8f7ee1a4",
           "parent" : "358ac385",
           "status" : "implemented",
-          "text" : "the implementation status of nodes is updated from the agents' reports"
+          "text" : "the implementation status of nodes is updated from the agents' reports",
+          "verification" : {
+            "codeHash" : "6eb78a35cba08ebf3fff28949619818726db72e22cc5683acae5a6272f2de935",
+            "date" : "2026-09-25T05:55:35Z",
+            "evidence" : "Node status is updated from agent reports: applyBuildReport sets status to .implemented or .unimplemented based on build results, and verifyBatch sets status based on verification results.",
+            "result" : "passed"
+          }
         }
       ]
     },
@@ -2115,8 +2417,9 @@
           "status" : "implemented",
           "text" : "projects",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "Project class and the WelcomeView \/ ProjectView screens are all present and implement the projects concept.",
+            "codeHash" : "c731a86dd70f210d9a4046ce8ae25185e233da0f84b57d88da8f3c6b3c06b1c5",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "Project.swift defines the Project class that manages all project state, WelcomeView shows the welcome screen with recent projects, and ProjectView shows the main project editor.",
             "result" : "passed"
           }
         },
@@ -2170,8 +2473,9 @@
           "status" : "implemented",
           "text" : "asks for a name and location, then creates a folder holding the project file and a starter main.am",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "newProject() shows an NSSavePanel (name + location), then Project.create(at:) creates the folder, writes main.am, and writes the .amproj file.",
+            "codeHash" : "89ec5920b7fa20a4738de86b74ff67275c3a4dbb4c7ec9293a702e37e9712d9c",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "ProjectPanels.newProject() shows an NSSavePanel to ask for name and location, then calls Project.create(at:) which creates the folder and project file.",
             "result" : "passed"
           }
         },
@@ -2181,8 +2485,9 @@
           "status" : "implemented",
           "text" : "the starter file describes a hello world command line program that greets the person by name, asking if it doesn't know it",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "The starter string in Project.create(at:) reads: 'hello world \/ a command line program \/ when it runs, it greets the person running it by name \/ if it doesn't know their name, it asks for it'.",
+            "codeHash" : "51ed6eb8049f115c6acdadee74175ef70b39c1d336793a56e1aa69b9023db792",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "The starter text in Project.create() exactly describes a hello world command line program that greets by name and asks if it doesn't know it.",
             "result" : "passed"
           }
         },
@@ -2225,8 +2530,9 @@
           "status" : "implemented",
           "text" : "early folder-based projects are upgraded to a project file when they're opened",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "Project.open(_:) accepts a folder URL; if no .amproj file is found inside it calls upgradeLegacyFolder(_:), which reads .anything\/project.json, writes a new .amproj file, and removes the legacy JSON.",
+            "codeHash" : "bd11da369c429d4b8226a808a4809d88ad15d9a08f9ce199ffd7ac0457ba608c",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "Project.open() checks for a project file first, and if the URL is a directory without one, calls upgradeLegacyFolder() which reads the legacy .anything\/project.json and creates a modern project file.",
             "result" : "passed"
           }
         },
@@ -2236,8 +2542,9 @@
           "status" : "implemented",
           "text" : "project file",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "ProjectState stores folder, buildFolder, agent, agentCanRunCommands, and a files dictionary of FileState records that each hold a list of LineRecord entries (id, parent, status, issue, verification). Project.save() encodes and writes this to the .amproj file.",
+            "codeHash" : "c570290559c2bd9e0e5107fca0372f2b661f3f85914f100820e43fdd398ceefc",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "ProjectState struct stores all project metadata including folder locations, agent settings, and per-file state with node records.",
             "result" : "passed"
           }
         },
@@ -2247,8 +2554,9 @@
           "status" : "implemented",
           "text" : "stores which folder holds the instructions, where the product is built, and the chosen agent and its permissions",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "ProjectState stores folder (instruction folder), buildFolder (product path), agent (AgentKind), and agentCanRunCommands (permissions).",
+            "codeHash" : "46641ec63be56a260926a669c09a44622c3d135bcb00c686c189b587d563f2df",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "ProjectState has fields for folder (instruction folder), buildFolder (build location), agent (chosen agent), and agentCanRunCommands (permissions).",
             "result" : "passed"
           }
         },
@@ -2258,8 +2566,9 @@
           "status" : "implemented",
           "text" : "stores every node's id, status, issue and last verification, including nodes on inactive branches",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "FileState.lines is a [LineRecord] with id, parent, alternateOf (inactive branches), text, status, issue, and verification; all nodes including alternates are stored via ensureUniqueLineIDs() walking allNodes.",
+            "codeHash" : "378c30cc3b1457d97fc0c598bfdd8af0eb67f8a6a42dcf4ad15d44ce257ee980",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "FileState contains array of LineRecord, and LineRecord stores id, parent, alternateOf (for branches), text, status, issue, isBug, and verification for each node.",
             "result" : "passed"
           }
         },
@@ -2269,8 +2578,9 @@
           "status" : "implemented",
           "text" : "project window",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "ProjectView implements the project window with navigator, editor, toolbar, and log.",
+            "codeHash" : "8330636e2148e9cd7e0b3b6308f23626ba2eebd45ffe4b6d221a4e2acb349a41",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "ProjectView struct implements the complete project window with all required layout components.",
             "result" : "passed"
           }
         },
@@ -2278,7 +2588,13 @@
           "id" : "16ec352a",
           "parent" : "de41eb34",
           "status" : "implemented",
-          "text" : "a navigator on the left, the selected file in the middle, an inspector on the right, and the log below"
+          "text" : "a navigator on the left, the selected file in the middle, an inspector on the right, and the log below",
+          "verification" : {
+            "codeHash" : "0db6547effe900f52ef8cf89f2c2d32f05f9b3758e07f95e474cf263052c6d71",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "ProjectView.body uses NavigationSplitView with navigator on left, editor pane in center, and conditionally shows inspector on right and log below.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "dbf4bde0",
@@ -2286,8 +2602,9 @@
           "status" : "implemented",
           "text" : "the log keeps the height it's given, whatever file is open",
           "verification" : {
-            "date" : "2026-09-16T03:30:26Z",
-            "evidence" : "EditorPane is placed in the VSplitView without any .id() modifier tied to the selected file, so SwiftUI never replaces it when files change; the divider position (log height) is preserved across every file type.",
+            "codeHash" : "c3b6caa41f6882f90938b72c99f92d4d34bc9ff2d49044aad0af6887e25af8e6",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "logHeight is stored in @AppStorage so it persists, EditorPane keeps consistent height via .id(file.id), and log height is independently maintained by draggedLogHeight.",
             "result" : "passed"
           }
         },
@@ -2295,13 +2612,25 @@
           "id" : "00d31cea",
           "parent" : "16ec352a",
           "status" : "implemented",
-          "text" : "a toolbar button shows or hides the inspector, and it keeps the width it's given"
+          "text" : "a toolbar button shows or hides the inspector, and it keeps the width it's given",
+          "verification" : {
+            "codeHash" : "6b5b95fa3b653fe1d7bb90c0d1295d246c7035b4057d56cd3e1775cb854b05a4",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "showInspector boolean is stored in @AppStorage, inspector width is stored separately in @AppStorage(\"inspectorWidth\"), and InspectorResizeHandle manages resizing.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "3e2f6987",
           "parent" : "16ec352a",
           "status" : "implemented",
-          "text" : "with no node selected, the inspector says to select a node"
+          "text" : "with no node selected, the inspector says to select a node",
+          "verification" : {
+            "codeHash" : "03e42fdac31d45685e508c4eb77bcca631f7fff76e493acc3662709b8dc9e12a",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "InspectorView.body checks for focusedNode and if none exists, shows ContentUnavailableView with the message 'No Node Selected' and prompt to select a node.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "8a8ce15c",
@@ -2309,8 +2638,9 @@
           "status" : "implemented",
           "text" : "the toolbar has build and run, stop, the current status, the agent picker, and a button to show or hide the log",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "The toolbar contains Build and Run button, Stop button, a principal status text item, an agent picker Menu, and a Show\/Hide Log button.",
+            "codeHash" : "41863c83b520b1b70f7768bed71dbc7300a6e26c1f479c576919396c6284b678",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "ProjectView.toolbar contains all required controls: Build and Run button, Stop button, status message in principal placement, agent picker menu, inspector toggle, and log toggle button.",
             "result" : "passed"
           }
         },
@@ -2320,8 +2650,9 @@
           "status" : "implemented",
           "text" : "the agent picker warns when the chosen agent isn't installed or signed in",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "The agent picker checks AgentCenter.shared.status(of:)?.isReady and shows 'exclamationmark.triangle' as the icon when not ready (not installed or not signed in).",
+            "codeHash" : "66bf769cdd237d1a9f306d84a493b4447de94c0d5a668885a4cccbf44957deb9",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "Agent picker label uses a warning triangle icon when the agent is not ready (not installed or not signed in), determined by AgentStatus.isReady which checks isInstalled && signedIn == true.",
             "result" : "passed"
           }
         },
@@ -2331,8 +2662,9 @@
           "status" : "implemented",
           "text" : "the product menu has build and run, build, check, verify, run without building, stop, and agent settings",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "The Product CommandMenu contains Build and Run, Build, Check, Verify, Run Without Building, Stop, and Agent Settings as required.",
+            "codeHash" : "5081a933275f9b89446ea1d6ea706703b2061db792e41353d83094dbf19c3d0d",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "AppCommands defines a Product CommandMenu with buttons for Build and Run, Build, Check, Verify, Run Without Building, Stop, and Agent Settings.",
             "result" : "passed"
           }
         },
@@ -2397,8 +2729,9 @@
           "status" : "implemented",
           "text" : "clicking an instruction file opens it in the tree editor, and clicking any other file previews it",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "ProjectView.editor shows TreeEditorView when project.selectedFile is non-nil (instruction file), and FilePreviewView for any other selected URL.",
+            "codeHash" : "bcd4e7df3b839d855711222b8f35561c55ad28f339932c0df6fc4527742042b3",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "EditorPane view checks if selectedFile is an InstructionFile and shows TreeEditorView, otherwise if selectedURL exists shows FilePreviewView.",
             "result" : "passed"
           }
         },
@@ -2419,8 +2752,9 @@
           "status" : "implemented",
           "text" : "new instruction files can be created from the navigator or the file menu",
           "verification" : {
-            "date" : "2026-09-15T21:15:38Z",
-            "evidence" : "Navigator bottom bar has a '+' button that sets project.isShowingNewFile = true; AppCommands has a 'New Instruction File' menu item with ⌘N.",
+            "codeHash" : "1d1f8c469552a29a516d7304e14416f697177ab35314647cc6b5f498885a8df1",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "NavigatorView has a plus button in safeAreaInset to create new files, and AppCommands has a New Instruction File button in the File menu.",
             "result" : "passed"
           }
         },
@@ -2452,8 +2786,9 @@
           "status" : "implemented",
           "text" : "product files show the nodes they were built from, using the `map`",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "FilePreviewView.body checks project.productPath(for:); when a product path is found it shows BuiltFromBar, which calls project.tracedLines(forProductFile:) to look up nodes from the map.",
+            "codeHash" : "5969afefd61ebc170a6f1a40f08af70d59486e02b2378f4d219a457df7c61d35",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "FilePreviewView shows BuiltFromBar which displays traced instruction lines by calling project.tracedLines(forProductFile:), which uses the map to find which lines built the file.",
             "result" : "passed"
           }
         },
@@ -2496,8 +2831,9 @@
           "status" : "implemented",
           "text" : "import",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "ProjectPanels.importFolder(into:) and BuildSystem.importExisting() \/ performImport() together implement the import flow.",
+            "codeHash" : "8e2898de1953583b46d3b8c8e43d01d27e570df39924f71c88ab9b03eb702c73",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "WelcomeView has importFolder() panel and ProjectPanels.importFolder() integration, BuildSystem.performImport() runs the import process with ImportPrompt.",
             "result" : "passed"
           }
         },
@@ -2507,8 +2843,9 @@
           "status" : "implemented",
           "text" : "import folder picks the folder that holds an existing product and makes it the project's build folder",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "importFolder(into:) opens an NSOpenPanel for a directory; Project.beginImport(from:) sets state.buildFolder to the chosen folder's path.",
+            "codeHash" : "ddf9cb61ef115518c1a57d5813ca794529e4e915c9e0ccde42006e2ae458fbda",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "ProjectPanels.importFolder() shows NSOpenPanel with canChooseDirectories=true to pick a folder, then beginImport() sets that folder as the project's buildFolder.",
             "result" : "passed"
           }
         },
@@ -2518,8 +2855,9 @@
           "status" : "implemented",
           "text" : "the current instructions move to the trash after the person confirms, and the map is cleared",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "importFolder shows a confirmation alert before proceeding; Project.beginImport(from:) moves every instruction file to the Trash and calls map.removeAll().",
+            "codeHash" : "e59077de6ffb7c2c2403064ddb90da1f90be63f0aa1481a5da7478940427b9a6",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "After user confirms replacement, beginImport() trashes all instruction files and clears the map, spec, and snapshot stores.",
             "result" : "passed"
           }
         },
@@ -2529,8 +2867,9 @@
           "status" : "implemented",
           "text" : "an agent reads the product and writes instruction files describing it, next to the project file",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "performImport() runs the agent with ImportPrompt in the project's root folder (where .am files go), with access to the product folder, so the agent reads the product and writes instruction files next to the project file.",
+            "codeHash" : "a0302fb826b120a09210c3089d409c274a147311c5d295b625c8902370c85118",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "performImport() calls runAgent with ImportPrompt which asks the agent to read the product and write .am instruction files describing it in the project folder.",
             "result" : "passed"
           }
         },
@@ -2538,7 +2877,13 @@
           "id" : "ed4ca76a",
           "parent" : "6114b84c",
           "status" : "implemented",
-          "text" : "the agent reads whole files, several at a time, and can't hand the reading to a helper agent that skims them"
+          "text" : "the agent reads whole files, several at a time, and can't hand the reading to a helper agent that skims them",
+          "verification" : {
+            "codeHash" : "710fecd8a34ebaa731936a12679796c04db0a742c8a94912876112611438f0fa",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "performImport() sets allowsHelpers: false, and ImportPrompt explicitly instructs 'Read source files whole' and 'When you need several files, read them all in one step'. AgentKind.arguments() blocks Agent tool when allowsHelpers is false.",
+            "result" : "passed"
+          }
         },
         {
           "id" : "f430cdfd",
@@ -2546,8 +2891,9 @@
           "status" : "implemented",
           "text" : "import never changes the product's files, and imported nodes start as implemented",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "beginImport only trashes .am instruction files and never touches the product folder; finishImport() sets every active node's status to .implemented.",
+            "codeHash" : "77e45d5004eae51d5c1c8527a7c120973df50533dab2fdba4f3731260984a0ca",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "beginImport() doesn't modify product files, only updates project state. finishImport() sets all nodes to status = .implemented without modifying product files.",
             "result" : "passed"
           }
         },
@@ -2557,8 +2903,9 @@
           "status" : "implemented",
           "text" : "if an import fails or is stopped, it can be tried again from the product menu",
           "verification" : {
-            "date" : "2026-09-16T01:50:47Z",
-            "evidence" : "On stop or failure performImport() leaves state.needsImport = true; the Product menu's 'Import Existing Files' button is enabled exactly when needsImport is true, so retry is available.",
+            "codeHash" : "5bd48511ca9b372cf1526a717975badbd506ee8023d983e85f4d8df6aca7a709",
+            "date" : "2026-09-25T05:58:12Z",
+            "evidence" : "AppCommands shows 'Import Existing Files' button which is enabled when project.state.needsImport is true. BuildSystem.performImport() tells user to retry if it fails, and finishImport() is only called on success.",
             "result" : "passed"
           }
         }
@@ -2569,5 +2916,6 @@
   "format" : "anything-machine-project",
   "needsImport" : false,
   "reviewModel" : "haiku",
+  "specsNeedApproval" : false,
   "version" : 3
 }

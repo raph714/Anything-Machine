@@ -21,6 +21,8 @@ anything machine
 				nodes at different levels have different, subtle background colors.
 				nodes can be linked to directly, in the same way functions are referenced in code.
 					command click navigates to that node
+						links operate the same way they do in xcode, holding command highlights the hovered symbol, click navigates there.
+						navigation opens the file the target node is in if necessary, and highlights the target node
 					the ide autocompletes nodes as well, in light gray, tab to complete
 						the autocomplete shows after the cursor as the user types
 					nodes that are linked show in blue text
@@ -36,8 +38,7 @@ anything machine
 				branches can be set as the primary branch
 					only the primary branch is written to the instruction file and built
 			each node shows its status as a colored dot, and its controls are in the inspector
-				valid status are unimplemented, in progress, and implemented.
-				a checkmark in the dot means the node was verified against the product
+				valid status are unimplemented, in progress, and implemented.				a checkmark in the dot means the node was verified against the product
 				hovering the dot shows the last verification result, its evidence, and when it ran
 				problems with a node, such as a question from an agent, are shown in the inspector, and the node's dot turns red
 					the inspector has buttons to verify the node again, mark it verified, or dismiss the problem
@@ -58,6 +59,8 @@ anything machine
 				allow the user to change a node's status from the inspector
 			the tree is edited as plain text, one node per line, with tabs for indentation
 			typing, return, tab, delete, selection, copy and paste all behave the way they do in any mac text editor
+				return starts the new line at the same indentation as the line it came from
+				a blank line is spacing while the author works: it makes no node, and the lines around it keep the level they had
 			when the text changes, each line is matched back to its node, so ids, statuses, problems and the map follow the edit
 			the node the cursor is on is the selected node, and the inspector follows it
 			allow show/hide children of nodes

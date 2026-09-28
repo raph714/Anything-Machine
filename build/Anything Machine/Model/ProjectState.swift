@@ -21,6 +21,9 @@ struct ProjectState: Codable {
     var reviewModel = "haiku"
     /// What one operation may spend before it stops and waits to be told to carry on. Zero means no limit.
     var budgetUSD = 2.0
+    /// Whether a build waits for the author to accept each spec. Off by default: the spec is there to read afterwards,
+    /// and a reading that turns out wrong shows up as a bug, which costs a build rather than a wait every time.
+    var specsNeedApproval = false
     var files: [String: FileState] = [:]
 
     init() {}
@@ -35,6 +38,7 @@ struct ProjectState: Codable {
         agent = try container.decodeIfPresent(AgentKind.self, forKey: .agent) ?? .claudeCode
         reviewModel = try container.decodeIfPresent(String.self, forKey: .reviewModel) ?? "haiku"
         budgetUSD = try container.decodeIfPresent(Double.self, forKey: .budgetUSD) ?? 2.0
+        specsNeedApproval = try container.decodeIfPresent(Bool.self, forKey: .specsNeedApproval) ?? false
         agentCanRunCommands = try container.decodeIfPresent(Bool.self, forKey: .agentCanRunCommands) ?? true
         files = try container.decodeIfPresent([String: FileState].self, forKey: .files) ?? [:]
     }

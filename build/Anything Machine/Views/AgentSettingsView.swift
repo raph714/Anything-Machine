@@ -22,6 +22,13 @@ struct AgentSettingsView: View {
                     }
                 }
 
+                Section("Specs") {
+                    Toggle(isOn: Binding(get: { project.state.specsNeedApproval }, set: { project.setSpecsNeedApproval($0) })) {
+                        Text("Read each spec before it's built")
+                        Text("A build stops after working out what the changed lines mean, and waits for you to accept. Off by default: the spec is in the inspector to read whenever you want, and a wrong reading shows up as a bug.")
+                    }
+                }
+
                 AgentsSection()
             }
             .formStyle(.grouped)

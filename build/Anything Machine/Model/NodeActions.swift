@@ -30,8 +30,6 @@ enum NodeAction {
     case navigateTo
     /// Asks the AI to break this node down into child sub-processes.
     case expandWithAI
-    /// Navigates to the node whose text matches the given link text, across all files.
-    case navigateToLinkedNode(String)
 }
 
 extension Project {
@@ -46,30 +44,7 @@ extension Project {
         switch action {
         case .textChanged(let text):
             guard node.text != text else { return true }
-            let oldText = node.text
             node.text = text
-            // Keep [[references]] pointing at this node when its text changes.
-            // Updating the reference text in another node doesn't change what that node does,
-            // so we preserve its implementation status rather than marking it unimplemented.
-            if !oldText.isEmpty, !text.isEmpty {
-                let oldRef = "[[\(oldText)]]"
-                let newRef = "[[\(text)]]"
-                for file in files {
-                    file.root.forEach { other in
-                        if other !== node, other.text.contains(oldRef) {
-                            let savedStatus = other.status
-                            let savedIssue = other.issue
-                            let savedIsBug = other.isBug
-                            let savedVerification = other.verification
-                            other.text = other.text.replacingOccurrences(of: oldRef, with: newRef)
-                            other.status = savedStatus
-                            other.issue = savedIssue
-                            other.isBug = savedIsBug
-                            other.verification = savedVerification
-                        }
-                    }
-                }
-            }
         case .focused:
             editor.focusedNodeID = node.id
             return true
@@ -191,12 +166,6 @@ extension Project {
             return true
         case .navigateTo:
             editor.rootNodeID = node.id
-            return true
-        case .navigateToLinkedNode(let linkText):
-            guard let line = locate(nodeWithText: linkText) else { return false }
-            selectedURL = line.file.url
-            editor.rootNodeID = nil
-            editor.focus(line.node)
             return true
         case .expandWithAI:
             guard !build.isBusy, !node.text.isEmpty else { return false }

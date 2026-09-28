@@ -29,6 +29,30 @@ struct NavigatorView: View {
                 }
             }
 
+            let duplicates = project.duplicateLines
+            if !duplicates.isEmpty {
+                Section("Duplicate Lines") {
+                    ForEach(duplicates, id: \.node.id) { duplicate in
+                        Button {
+                            project.selectedURL = duplicate.file.url
+                            project.editor.focus(duplicate.node)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(duplicate.node.text, systemImage: "xmark.octagon.fill")
+                                    .foregroundStyle(.red)
+                                    .lineLimit(1)
+                                Text(duplicate.file.relativePath)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .help("Other lines link to a line by its text. Change the copy to refer to the original, like \"see permissions\". Builds are blocked until then.")
+                    }
+                }
+            }
+
             let issues = project.nodesWithIssues
             if !issues.isEmpty {
                 Section("Issues") {
@@ -90,7 +114,7 @@ private struct FileRow: View {
     var body: some View {
         let remaining = node.isDirectory
             ? 0
-            : project.instructionFile(at: node.url)?.activeNodes.filter { $0.status != .implemented }.count ?? 0
+            : project.instructionFile(at: node.url)?.activeNodes.filter { !$0.text.isEmpty && $0.status != .implemented }.count ?? 0
 
         Label {
             Text(node.name)

@@ -248,7 +248,11 @@ final class InstructionFile: Identifiable, Hashable {
         var pool = snapshot.lines.filter { visibleIDSet.contains($0.id) && $0.alternateOf == nil }
 
         // Parse new text into (depth, text) pairs
-        let parsed: [(depth: Int, text: String)] = newText.components(separatedBy: "\n").map { line in
+        var rawLines = newText.components(separatedBy: "\n")
+        // Text that ends in a newline splits into one empty piece at the end. That's the end of the text, not a line,
+        // and taking it for one leaves an empty node behind after every edit.
+        if rawLines.count > 1, rawLines.last?.isEmpty == true { rawLines.removeLast() }
+        let parsed: [(depth: Int, text: String)] = rawLines.map { line in
             var d = 0
             var s = line[line.startIndex...]
             while s.first == "\t" { d += 1; s = s.dropFirst() }
@@ -259,15 +263,17 @@ final class InstructionFile: Identifiable, Hashable {
         var newVisibleRecords: [LineRecord] = []
         var parentStack: [String?] = []
 
+        let rootParent: String? = visibleRoot.isRoot ? nil : visibleRoot.lineID
         for (depth, text) in parsed {
+            // A blank line is the author's spacing while they work, not a node. It makes nothing, owns no code, and
+            // says nothing about the lines around it, which keep the level they had.
+            guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { continue }
             while parentStack.count > depth { parentStack.removeLast() }
 
             let matchIdx = pool.firstIndex(where: { $0.text == text })
             let matched = matchIdx.map { pool.remove(at: $0) }
 
-            let parentID: String? = depth == 0
-                ? (visibleRoot.isRoot ? nil : visibleRoot.lineID)
-                : (parentStack.last ?? nil)
+            let parentID: String? = depth == 0 ? rootParent : (parentStack.last ?? nil)
 
             let id = matched?.id ?? AMNode.newLineID()
             newVisibleRecords.append(LineRecord(

@@ -1,28 +1,28 @@
 {
   "fingerprints" : {
-    "Anything Machine/Agents/Agents.swift" : "3d9e83c378f30a633aca73222e5aabc5ae11c49bb0f8ceab6feef867138b23ab",
+    "Anything Machine/Agents/Agents.swift" : "ceca2b6df7ac41eaeeadef516d820ececb84366a15de7458b0bbbeb4db97f861",
     "Anything Machine/Agents/ShellEnvironment.swift" : "110dff9191ffeddea64bbc632a68c8a455e166fbb8ed0dc02c3cd1b372941631",
-    "Anything Machine/Build/BuildPrompt.swift" : "21ce49a16939ed3a04bafed086472564183609ba859b33e228c1811fae05acc7",
-    "Anything Machine/Build/BuildSystem.swift" : "9f87e6302f5968262788806abacc9430c3526ce2966d8288756d23128fc88a4c",
-    "Anything Machine/Model/Project.swift" : "ded9b0a1d0e418408c44a354027e98ea722f29f94c38e15cb88572f821bbc2c7",
-    "Anything Machine/Model/ProjectState.swift" : "6f4e086026781e395c78add947a12c8620181a82cdde9a28d210da54959b17a7",
-    "Anything Machine/Views/AgentSettingsView.swift" : "2027909baf8644cb3948ab5f1a1f22434348d9a5af620cc2b0126f70bbe9e81c"
+    "Anything Machine/Build/BuildPrompt.swift" : "7c9e178a3771730c1825a71beadb25668ed03b0ab2cad8cfbdacae8896a17476",
+    "Anything Machine/Build/BuildSystem.swift" : "1a0f58970756adc2ebda3ada59fce1be004dcc537331b563d331aed2cce18881",
+    "Anything Machine/Model/Project.swift" : "13b3fd46e44e8a0cba180dad0da312a87bd8c5ec0e1ea8f97ce10d4e789ddafe",
+    "Anything Machine/Model/ProjectState.swift" : "25023d381bf58d898e20c45334f9121dafe3627d3f99f93508786da02abb63e5",
+    "Anything Machine/Views/AgentSettingsView.swift" : "eb605766fb5781dbb2db043ce133645d35c8b018eafd8921c4887845b8d62797"
   },
   "lines" : {
     "02695fa5" : {
       "builtText" : "agents run without a terminal: the prompt goes in, and their progress streams into the log",
       "code" : [
         {
-          "endLine" : 1045,
+          "endLine" : 1192,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 940,
-          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
+          "startLine" : 1186,
+          "symbol" : "BuildSystem.runAgent(...)"
         },
         {
-          "endLine" : 1090,
+          "endLine" : 1291,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 1065,
-          "symbol" : "BuildSystem.stream(executable:arguments:environment:directory:input:onLine:)"
+          "startLine" : 1262,
+          "symbol" : "BuildSystem.stream(...)"
         }
       ]
     },
@@ -30,16 +30,16 @@
       "builtText" : "check runs with read-only access",
       "code" : [
         {
-          "endLine" : 751,
+          "endLine" : 976,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 743,
+          "startLine" : 916,
           "symbol" : "BuildSystem.performCheck()"
         },
         {
-          "endLine" : 92,
+          "endLine" : 96,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 82,
-          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+          "startLine" : 85,
+          "symbol" : "AgentKind.arguments(...)"
         }
       ]
     },
@@ -47,15 +47,15 @@
       "builtText" : "shows whether each agent is installed and signed in, with its version",
       "code" : [
         {
-          "endLine" : 107,
+          "endLine" : 113,
           "file" : "Anything Machine/Views/AgentSettingsView.swift",
-          "startLine" : 63,
-          "symbol" : "AgentStatusRow"
+          "startLine" : 106,
+          "symbol" : "AgentStatusRow.detail"
         },
         {
-          "endLine" : 221,
+          "endLine" : 225,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 184,
+          "startLine" : 188,
           "symbol" : "AgentCenter.check(_:environment:)"
         }
       ]
@@ -64,7 +64,7 @@
       "builtText" : "agent settings",
       "code" : [
         {
-          "endLine" : 38,
+          "endLine" : 44,
           "file" : "Anything Machine/Views/AgentSettingsView.swift",
           "startLine" : 4,
           "symbol" : "AgentSettingsView"
@@ -81,10 +81,10 @@
           "symbol" : "AgentSettingsView.body"
         },
         {
-          "endLine" : 121,
+          "endLine" : 112,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 70,
-          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+          "startLine" : 97,
+          "symbol" : "AgentKind.arguments(...)"
         }
       ]
     },
@@ -98,9 +98,9 @@
           "symbol" : "AgentKind"
         },
         {
-          "endLine" : 236,
+          "endLine" : 240,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 154,
+          "startLine" : 158,
           "symbol" : "AgentCenter"
         }
       ]
@@ -109,16 +109,15 @@
       "builtText" : "permissions",
       "code" : [
         {
-          "endLine" : 138,
+          "endLine" : 142,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 133,
+          "startLine" : 137,
           "symbol" : "AgentAccess"
         },
         {
           "endLine" : 18,
           "file" : "Anything Machine/Model/ProjectState.swift",
-          "startLine" : 18,
-          "symbol" : "ProjectState.agentCanRunCommands"
+          "startLine" : 18
         }
       ]
     },
@@ -134,7 +133,7 @@
         {
           "endLine" : 165,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 153,
+          "startLine" : 154,
           "symbol" : "AnythingMachinePrompt.unbuilt(_:)"
         }
       ]
@@ -149,16 +148,10 @@
           "symbol" : "AnythingMachinePrompt.shared(_:includingMap:)"
         },
         {
-          "endLine" : 969,
+          "endLine" : 1163,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 962,
-          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
-        },
-        {
-          "endLine" : 73,
-          "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 72,
-          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+          "startLine" : 1156,
+          "symbol" : "BuildSystem.runAgent(...) system prompt setup"
         }
       ]
     },
@@ -177,15 +170,15 @@
       "builtText" : "the ai work is done by claude code or codex, installed on this mac and signed in with the person's own account",
       "code" : [
         {
-          "endLine" : 63,
+          "endLine" : 16,
           "file" : "Anything Machine/Agents/Agents.swift",
           "startLine" : 6,
           "symbol" : "AgentKind"
         },
         {
-          "endLine" : 221,
+          "endLine" : 225,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 184,
+          "startLine" : 188,
           "symbol" : "AgentCenter.check(_:environment:)"
         }
       ]
@@ -205,10 +198,10 @@
       "builtText" : "codex runs inside its own sandbox, limited to the folders a run needs",
       "code" : [
         {
-          "endLine" : 120,
+          "endLine" : 124,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 110,
-          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+          "startLine" : 114,
+          "symbol" : "AgentKind.arguments(...)"
         }
       ]
     },
@@ -216,16 +209,16 @@
       "builtText" : "the app never calls an ai api directly",
       "code" : [
         {
-          "endLine" : 1045,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 940,
-          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
-        },
-        {
           "endLine" : 63,
           "file" : "Anything Machine/Agents/Agents.swift",
           "startLine" : 58,
           "symbol" : "AgentKind.locate(in:)"
+        },
+        {
+          "endLine" : 1151,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 1145,
+          "symbol" : "BuildSystem.runAgent(...)"
         }
       ]
     },
@@ -250,10 +243,10 @@
       "builtText" : "codex has no system prompt option, so it gets the same text at the start of its prompt",
       "code" : [
         {
-          "endLine" : 969,
+          "endLine" : 1163,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 963,
-          "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
+          "startLine" : 1156,
+          "symbol" : "BuildSystem.runAgent(...) prompt handling"
         }
       ]
     },
@@ -261,9 +254,9 @@
       "builtText" : "a check again button refreshes the status",
       "code" : [
         {
-          "endLine" : 59,
+          "endLine" : 64,
           "file" : "Anything Machine/Views/AgentSettingsView.swift",
-          "startLine" : 44,
+          "startLine" : 57,
           "symbol" : "AgentsSection.body"
         }
       ]
@@ -272,15 +265,15 @@
       "builtText" : "install and sign in buttons open terminal for the steps that need the person",
       "code" : [
         {
-          "endLine" : 90,
+          "endLine" : 96,
           "file" : "Anything Machine/Views/AgentSettingsView.swift",
-          "startLine" : 68,
+          "startLine" : 75,
           "symbol" : "AgentStatusRow.body"
         },
         {
-          "endLine" : 235,
+          "endLine" : 239,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 224,
+          "startLine" : 228,
           "symbol" : "AgentCenter.runInTerminal(_:)"
         }
       ]

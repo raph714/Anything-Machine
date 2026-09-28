@@ -9,8 +9,6 @@ struct ReportedLine: Decodable {
     var code: [CodeLocation]?
     /// For a rewritten or removed line, what the build did with each piece of its old code.
     var oldCode: [OldCodeOutcome]?
-    /// The names this line's code offers the rest of the product.
-    var interface: [String]?
     /// What verification saw for each of the line's cases, in order.
     var observations: [String]?
     /// What the product does differently from the last recorded check, when the line didn't ask for a change.
@@ -344,17 +342,6 @@ enum BuildPrompt {
             """
         }
 
-        // What the rest of the product offers, so a build uses those names instead of reshaping the code behind them.
-        let declared = project.map.declaredInterfaces()
-        let interfaces = declared.isEmpty ? "" : """
-        ## What the rest of the product offers
-
-        These names belong to lines you aren't building. Use them, and leave them as they are.
-
-        \(declared.map { "- `\($0)`" }.joined(separator: "\n"))
-
-        """
-
         let running = writesLauncher ? """
         ## Running
 
@@ -384,13 +371,12 @@ enum BuildPrompt {
         The instructions are the product's only history. Nothing exists outside them: no earlier releases, users or saved data to stay compatible with.
 
         - Delete code that no line needs, including cases, functions, settings and files your changes leave unused. Unused code is never harmless.
-        - Other lines' code is not yours to reshape. Use what it offers, and change it only where a line you're building needs that, which you then say in your report.
+        - Code the map gives to another line belongs to that line. Change it only where a line you're building needs that, and say so in your report.
         - Don't add fallbacks, compatibility code, feature flags, or handling for data from earlier versions, unless a line asks for it.
         - Don't write comments that repeat or paraphrase instruction lines. The instructions are the spec, and a comment that restates one gets mistaken for it.
 
         \(AnythingMachinePrompt.unbuilt(project))
 
-        \(interfaces)
         ## What to build now
 
         \(whatToBuild)
@@ -413,7 +399,7 @@ enum BuildPrompt {
         {
           "summary": "One or two sentences about what changed.",
           "nodes": [
-            { "id": "a1b2c3d4", "result": "implemented", "interface": ["AppModel.load()"], "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()", "startLine": 12, "endLine": 40 }] },
+            { "id": "a1b2c3d4", "result": "implemented", "code": [{ "file": "Sources/App.swift", "symbol": "AppModel.load()", "startLine": 12, "endLine": 40 }] },
             { "id": "e5f6a7b8", "result": "issue", "issue": "Short question for the author." }
           ]
         }
@@ -423,7 +409,7 @@ enum BuildPrompt {
 
         Include one entry for every line under "What to build now". For each implemented line, list all of its code as it is now; that replaces what the map had. You may also include other implemented lines whose code you moved or changed, with their new locations.
 
-        `interface` is what the line's code offers the rest of the product: the few names another line would call, with nothing about how they work inside. Leave it out when a line offers nothing to anyone else.
+
         """
     }
 }
@@ -673,7 +659,9 @@ enum VerifyPrompt {
 
         ## Report
 
-        Write this report to `\(project.verifyReportURL.path)`:
+        Write this report to the file at this exact path, spaces and all, with nothing escaped or quoted:
+
+        \(project.verifyReportURL.path)
 
         ```json
         {

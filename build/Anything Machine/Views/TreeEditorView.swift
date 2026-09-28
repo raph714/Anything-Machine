@@ -71,7 +71,7 @@ struct TreeEditorView: View {
     private var header: some View {
         let maxDepth = EditorState.maxDepth(of: file.root)
         let depth = EditorState.currentDepth(of: file.root)
-        let nodes = file.activeNodes
+        let nodes = file.activeNodes.filter { !$0.text.isEmpty }
         let remaining = nodes.filter { $0.status != .implemented }.count
         let removed = project.removedLines.filter { $0.instructionPath == file.relativePath }.count
 

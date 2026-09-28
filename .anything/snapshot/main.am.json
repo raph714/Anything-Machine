@@ -1,17 +1,121 @@
 {
   "lines" : {
-    "71f5e557" : {
-      "date" : "2026-09-24T15:34:57Z",
+    "048e2f71" : {
+      "date" : "2026-09-25T05:53:35Z",
       "observations" : [
-        "Case 1: node.issue == nil → color follows status (green/orange/gray), not red.",
-        "Case 2: node.issue != nil → hasIssue is true → color is systemRed.",
-        "Case 3: issueSection is shown when node.issue != nil and displays node.issue text.",
-        "Case 4: apply(.dismissIssue) sets node.issue = nil and node.isBug = false, removing the red dot.",
-        "Case 5: apply(.reportBug) sets node.isBug = true and node.issue = description, so node.issue != nil → red dot.",
-        "Case 6: issueSection shows a 'Bug' label when node.isBug and displays the description text.",
-        "Case 7: after dismissIssue, node.issue becomes nil so dot returns to status color."
+        "File opens showing nodes as text lines",
+        "Top-level node has no leading tabs",
+        "Direct child indented with one tab",
+        "Grandchild indented with two tabs",
+        "Line content is text after leading tabs",
+        "Adding tab moves node as child of line above",
+        "Removing leading tab moves node one level shallower"
+      ],
+      "specHash" : "055664f5c92e0d24a318a4dcb0dbbd98243c216620082d59997629fd997ddea0"
+    },
+    "28969619" : {
+      "date" : "2026-09-25T05:55:35Z",
+      "observations" : [
+        "Case 1: Text edits are captured via pre-burst snapshots (line 572) and registerUndo is called once per burst (line 584).",
+        "Case 2: Rapid typing is bundled into a single burst with one snapshot (line 573) preventing multiple undo steps.",
+        "Case 3: Adding nodes via text editing is captured in the file snapshot (FileSnapshot.records captures all lines).",
+        "Case 4: Deleting nodes via text editing is captured in the file snapshot.",
+        "Case 5: Branch operations would modify the tree and be captured in file snapshots.",
+        "Case 6: Status changes are preserved/restored based on the includesStatus flag (EditorUndo.swift lines 8-10, 60-62).",
+        "Case 7: Redo is enabled through restore() registering the current state as an undo action (line 58), enabling Cmd-Shift-Z.",
+        "Case 8: carryOverStatuses marks a node unimplemented when restored text differs from its built text (EditorUndo.swift lines 85-89).",
+        "Case 9: Expand with AI captures a snapshot before adding children (BuildSystem line 1067) and registers undo (line 1074)."
+      ],
+      "specHash" : "3d82efd0a9d27b13c85ae494ec62b1b47930239fb48214f9bfb6b7744a7d9eda"
+    },
+    "31bbb3ea" : {
+      "date" : "2026-09-25T05:53:35Z",
+      "observations" : [
+        "Command+move over linked node highlights it in blue with underline",
+        "Command+move over non-linked text shows no highlight",
+        "Hover without Command shows no highlight",
+        "Command+move+click navigates to linked node, tree shows it as root",
+        "Command+move then release Command clears highlight without navigation"
+      ],
+      "specHash" : "1eaf2614aa2d24bba976becf5ea1eaccbf96d203c14f769036f45c5ca3be207b"
+    },
+    "71f5e557" : {
+      "date" : "2026-09-25T05:53:35Z",
+      "observations" : [
+        "Node with no issue has dot in normal status color",
+        "Node with issue raised by agent has red dot",
+        "Red-dotted node shows issue text in inspector",
+        "Dismissing problem via button clears issue and returns dot to status color",
+        "Reported bug marks node with red dot",
+        "Bug description shown in issueSection with 'Bug' label",
+        "After dismissing issue, dot returns to normal status color"
       ],
       "specHash" : "73d8a6b4c47464331a72ffdfe6bdb74031233cc21006abd894c7defd87205a8b"
+    },
+    "9d1a2d99" : {
+      "date" : "2026-09-25T05:53:35Z",
+      "observations" : [
+        "Typing inserts character at cursor",
+        "Delete removes character before cursor",
+        "Click places cursor at position",
+        "Click-drag selects text range",
+        "Shift-click extends selection",
+        "Arrow keys move cursor",
+        "Cmd+A selects all",
+        "Cmd+C copies selection",
+        "Cmd+X cuts selection",
+        "Cmd+V pastes clipboard",
+        "Tab inserts tab character",
+        "Return starts new line with same indentation",
+        "Return on blank line preserves indentation of lines below"
+      ],
+      "specHash" : "e6e059674b90f6a56b2f4b6e28e01107f297eeb0a9a2de968db6c5433068c95b"
+    },
+    "af6288ee" : {
+      "date" : "2026-09-25T05:53:35Z",
+      "observations" : [
+        "Command+hover highlights linked node under cursor",
+        "Command+click navigates to that linked node",
+        "Clicking without command performs normal text selection",
+        "Hovering without command does not highlight",
+        "Releasing command removes highlight"
+      ],
+      "specHash" : "39ff0fcb593cc905fac9b12cb5e73801bb24531d27335facc5773b88fcb624b9"
+    },
+    "cb02036d" : {
+      "date" : "2026-09-25T05:53:35Z",
+      "observations" : [
+        "Cursor on line shows inspector for that node",
+        "Clicking different line moves cursor and updates inspector",
+        "Arrow key to different line updates inspector immediately",
+        "Cursor movement within same line doesn't change selected node",
+        "When editor unfocused, inspector shows empty state",
+        "New line gets new node visible in inspector"
+      ],
+      "specHash" : "dbab38e83520ee79aa8989f74069f9364a23ebf491aa81d4efbadb7b87ec5b99"
+    },
+    "f6bceba3" : {
+      "date" : "2026-09-25T05:53:35Z",
+      "observations" : [
+        "Editing node text preserves ID and status",
+        "Moving node line via cut/paste keeps ID and metadata",
+        "Changing indentation keeps ID and metadata",
+        "New line gets fresh ID with no metadata",
+        "Status dots reflect pre-edit statuses after edit",
+        "Selecting existing node shows pre-existing problems",
+        "Deleted line removed from active tree, stays in map"
+      ],
+      "specHash" : "6f09c56339c6673b72529c8b7e926536bd735e49aff7bdba2c4dfa0846e10cc1"
+    },
+    "faafa6ad" : {
+      "date" : "2026-09-25T05:53:35Z",
+      "observations" : [
+        "Command-click on linked node in same file scrolls to and highlights it",
+        "Command-click on linked node in different file opens that file and highlights the node",
+        "After navigation, target node is visually highlighted",
+        "After navigation to different file, previous file is replaced with new file"
+      ],
+      "specHash" : "9f118c0f9397aef043a37740b1259cbf1cef7bc4a4aebe100311b38076fe1b91"
     }
   },
   "version" : 1

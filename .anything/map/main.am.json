@@ -1,22 +1,21 @@
 {
   "fingerprints" : {
-    "Anything Machine/Agents/Agents.swift" : "3d9e83c378f30a633aca73222e5aabc5ae11c49bb0f8ceab6feef867138b23ab",
+    "Anything Machine/Agents/Agents.swift" : "ceca2b6df7ac41eaeeadef516d820ececb84366a15de7458b0bbbeb4db97f861",
     "Anything Machine/Anything_MachineApp.swift" : "a60f1264ee78a733808e8fbba40bc398fbf38980e2b5c1c43c77523602960de6",
-    "Anything Machine/Build/BuildPrompt.swift" : "21ce49a16939ed3a04bafed086472564183609ba859b33e228c1811fae05acc7",
-    "Anything Machine/Build/BuildSystem.swift" : "9f87e6302f5968262788806abacc9430c3526ce2966d8288756d23128fc88a4c",
+    "Anything Machine/Build/BuildPrompt.swift" : "7c9e178a3771730c1825a71beadb25668ed03b0ab2cad8cfbdacae8896a17476",
+    "Anything Machine/Build/BuildSystem.swift" : "1a0f58970756adc2ebda3ada59fce1be004dcc537331b563d331aed2cce18881",
     "Anything Machine/Model/AMFormat.swift" : "2d5a9f4b12d884857dd374d7bb6390a23a0ae2a7b67b85d245478a3014ec4548",
     "Anything Machine/Model/AMNode.swift" : "c5b08ffb670895f2200c0f9550fe82ab2fbd6faef876b8051044be287a35bb1d",
     "Anything Machine/Model/EditorState.swift" : "1ea2984438d2777381f33d4f3cb4c766756d434a865b72d1cf1eca52e9874aba",
     "Anything Machine/Model/EditorUndo.swift" : "07d804b5d1c0716649cb59764cba994e00d4dec8ab55ded92b4fea9bf2a87a86",
     "Anything Machine/Model/FolderWatcher.swift" : "8b1c8df08cce30b080646b03047482f871a4b1ec9af995b42215c8aac0956d45",
-    "Anything Machine/Model/InstructionFile.swift" : "0e7c31005e383707e2258a2f45cb048126b8aeee852cb0ab8cde3329f6e13e9e",
-    "Anything Machine/Model/NodeActions.swift" : "5c17402ea8134c691b099c74b029762dfaf1260b0eefac25dc8928afd7ba6dd0",
-    "Anything Machine/Model/Project.swift" : "ded9b0a1d0e418408c44a354027e98ea722f29f94c38e15cb88572f821bbc2c7",
-    "Anything Machine/Model/ProjectMap.swift" : "f437d313fe2c7f76d028029364f69e915798d6d3c627b5e85e81a1562deffc7b",
-    "Anything Machine/Views/InspectorView.swift" : "47ed61a667e04df8091e03d0f4a416887d281e4bcacb99394803ace990bfa66c",
+    "Anything Machine/Model/InstructionFile.swift" : "4dae4f60f3a350800a33355851be35dfdd3012fd248f0bac6ea3dde461a618cf",
+    "Anything Machine/Model/NodeActions.swift" : "7d18152c614d13df279adb32bce490c42fda718d04d23e09f62676bfbe7532da",
+    "Anything Machine/Model/Project.swift" : "13b3fd46e44e8a0cba180dad0da312a87bd8c5ec0e1ea8f97ce10d4e789ddafe",
+    "Anything Machine/Model/ProjectMap.swift" : "3989631c2fe5e06af62239b24bc41a5f4bc2d2e942153a3640b8bdfbeb3cf81b",
+    "Anything Machine/Views/InspectorView.swift" : "363de113b359719d6b89f8bc3194b906058086220ab76ceaab0b196c78f56777",
     "Anything Machine/Views/NodeRow.swift" : "70fac83cdacafb12e46e48c1c91bcb176a7169358bebf5db42f683b80c8cb327",
-    "Anything Machine/Views/NodeTextField.swift" : "5a18282dfafc05b870ef02203eb03db70d816f372bcb1fefe7b6683a32f72379",
-    "Anything Machine/Views/PlainTextEditorView.swift" : "e2dd26b0f0665992dc150b190465fdeb3b9d3dd0476dce5ac5ee818b547ee865",
+    "Anything Machine/Views/PlainTextEditorView.swift" : "e0aa1b20777aa3563ee4c09fc84197d200256e55f671a65771d300fe860320e5",
     "Anything Machine/Views/ProjectView.swift" : "c022e902781396dd7070aedf822ebc2a6fa1cc4175e5930abc2f2b5fd3b0e18f",
     "Anything Machine/Views/TreeEditorView.swift" : "5cefd717112fa7b307524677e3120d12a37787210ee59b5a7a511cb0740f02cf"
   },
@@ -53,9 +52,9 @@
       "builtText" : "changes save automatically",
       "code" : [
         {
-          "endLine" : 486,
+          "endLine" : 510,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 479,
+          "startLine" : 503,
           "symbol" : "Project.didEdit()"
         }
       ]
@@ -64,16 +63,22 @@
       "builtText" : "the tree is edited as plain text, one node per line, with tabs for indentation",
       "code" : [
         {
-          "endLine" : 310,
+          "endLine" : 393,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 228,
+          "startLine" : 306,
           "symbol" : "PlainTextEditorView"
         },
         {
-          "endLine" : 226,
+          "endLine" : 305,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 220,
+          "startLine" : 242,
           "symbol" : "AMEditorTextView"
+        },
+        {
+          "endLine" : 22,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 20,
+          "symbol" : "toPlainText(_:)"
         }
       ],
       "specHash" : "055664f5c92e0d24a318a4dcb0dbbd98243c216620082d59997629fd997ddea0"
@@ -93,15 +98,9 @@
       "builtText" : "the gutter is always flush with the left side of the view",
       "code" : [
         {
-          "endLine" : 124,
+          "endLine" : 348,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 33,
-          "symbol" : "AMGutterView"
-        },
-        {
-          "endLine" : 337,
-          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 262,
+          "startLine" : 345,
           "symbol" : "PlainTextEditorView.makeNSView(context:)"
         }
       ]
@@ -116,7 +115,10 @@
           "symbol" : "Project.buildURL"
         },
         {
-          "file" : "Anything Machine/Build/BuildSystem.swift"
+          "endLine" : 79,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 62,
+          "symbol" : "BuildSystem"
         }
       ]
     },
@@ -173,6 +175,12 @@
           "file" : "Anything Machine/Views/ProjectView.swift",
           "startLine" : 54,
           "symbol" : "ProjectView.body"
+        },
+        {
+          "endLine" : 78,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 21,
+          "symbol" : "NodeInspector"
         }
       ]
     },
@@ -180,9 +188,9 @@
       "builtText" : "nodes added by 'expand with ai' can also be undone",
       "code" : [
         {
-          "endLine" : 582,
+          "endLine" : 1075,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 573,
+          "startLine" : 1067,
           "symbol" : "BuildSystem.performExpand(_:)"
         }
       ]
@@ -226,15 +234,15 @@
       "builtText" : "removed nodes stay in the `map` until the next build removes their code",
       "code" : [
         {
-          "endLine" : 566,
+          "endLine" : 644,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 555,
+          "startLine" : 632,
           "symbol" : "Project.removedLines"
         },
         {
-          "endLine" : 109,
+          "endLine" : 120,
           "file" : "Anything Machine/Views/TreeEditorView.swift",
-          "startLine" : 61,
+          "startLine" : 71,
           "symbol" : "TreeEditorView.header"
         }
       ]
@@ -254,22 +262,38 @@
       "builtText" : "undo and redo cover every change: text edits, adding, removing, branching and status changes",
       "code" : [
         {
-          "endLine" : 175,
-          "file" : "Anything Machine/Model/NodeActions.swift",
-          "startLine" : 41,
-          "symbol" : "apply(_:on:in:)"
-        },
-        {
-          "endLine" : 43,
-          "file" : "Anything Machine/Model/EditorUndo.swift",
-          "startLine" : 35,
-          "symbol" : "performUndoable(in:actionName:includesStatus:_:)"
-        },
-        {
-          "endLine" : 579,
+          "endLine" : 577,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 565,
-          "symbol" : "flushBurst()"
+          "note" : "Captures pre-burst snapshot on first keystroke",
+          "startLine" : 552,
+          "symbol" : "PlainTextEditorView.Coordinator.textView(_:shouldChangeTextIn:replacementString:)"
+        },
+        {
+          "endLine" : 600,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "note" : "Registers undo once per burst using snapshot",
+          "startLine" : 579,
+          "symbol" : "PlainTextEditorView.Coordinator.textDidChange(_:)"
+        },
+        {
+          "endLine" : 633,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 629,
+          "symbol" : "PlainTextEditorView.Coordinator.flushBurst()"
+        },
+        {
+          "endLine" : 32,
+          "file" : "Anything Machine/Model/EditorUndo.swift",
+          "note" : "Registers undo step with NSUndoManager",
+          "startLine" : 26,
+          "symbol" : "Project.registerUndo(restoring:in:actionName:)"
+        },
+        {
+          "endLine" : 72,
+          "file" : "Anything Machine/Model/EditorUndo.swift",
+          "note" : "Handles restore and enables redo by registering current state",
+          "startLine" : 51,
+          "symbol" : "Project.restore(_:in:actionName:)"
         }
       ],
       "specHash" : "3d82efd0a9d27b13c85ae494ec62b1b47930239fb48214f9bfb6b7744a7d9eda"
@@ -278,7 +302,9 @@
       "builtText" : "each node can be navigated to, and used by the tree viewer as the root node.",
       "code" : [
         {
+          "endLine" : 29,
           "file" : "Anything Machine/Model/EditorState.swift",
+          "startLine" : 29,
           "symbol" : "EditorState.rootNodeID"
         },
         {
@@ -288,9 +314,9 @@
           "symbol" : "TreeEditorView.displayRoot"
         },
         {
-          "endLine" : 189,
+          "endLine" : 192,
           "file" : "Anything Machine/Model/NodeActions.swift",
-          "startLine" : 187,
+          "startLine" : 190,
           "symbol" : "Project.apply(_:on:in:)"
         },
         {
@@ -324,13 +350,50 @@
         }
       ]
     },
+    "31bbb3ea" : {
+      "builtText" : "links operate the same way they do in xcode, holding command highlights the hovered symbol, click navigates there.",
+      "code" : [
+        {
+          "endLine" : 305,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 242,
+          "symbol" : "AMEditorTextView"
+        },
+        {
+          "endLine" : 774,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 767,
+          "symbol" : "PlainTextEditorView.Coordinator.flagsChanged(in:)"
+        },
+        {
+          "endLine" : 804,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 776,
+          "symbol" : "PlainTextEditorView.Coordinator.updateCommandLink(in:)"
+        },
+        {
+          "endLine" : 813,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 806,
+          "symbol" : "PlainTextEditorView.Coordinator.clearCommandLink(in:)"
+        },
+        {
+          "endLine" : 529,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 505,
+          "symbol" : "PlainTextEditorView.Coordinator.applyAttributedStyles(in:)"
+        }
+      ],
+      "specHash" : "1eaf2614aa2d24bba976becf5ea1eaccbf96d203c14f769036f45c5ca3be207b"
+    },
     "31d60878" : {
       "builtText" : "if the app has unsaved changes to that file, ask which version to keep",
       "code" : [
         {
-          "endLine" : 319,
+          "endLine" : 343,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 308,
+          "note" : "lines 323-332 show the conflict dialog",
+          "startLine" : 314,
           "symbol" : "Project.reloadIfChangedOnDisk(_:)"
         }
       ]
@@ -356,8 +419,18 @@
       "builtText" : "agents turn the tree into the product, as described in `building`",
       "code" : [
         {
+          "endLine" : 80,
           "file" : "Anything Machine/Build/BuildSystem.swift",
+          "note" : "Main build orchestrator",
+          "startLine" : 63,
           "symbol" : "BuildSystem"
+        },
+        {
+          "endLine" : 352,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "note" : "Implements full build workflow",
+          "startLine" : 169,
+          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
     },
@@ -365,20 +438,16 @@
       "builtText" : "changes made to instruction files outside the app show up in the app",
       "code" : [
         {
+          "endLine" : 46,
           "file" : "Anything Machine/Model/FolderWatcher.swift",
+          "startLine" : 1,
           "symbol" : "FolderWatcher"
         },
         {
-          "endLine" : 283,
+          "endLine" : 298,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 252,
+          "startLine" : 261,
           "symbol" : "Project.filesChanged(_:)"
-        },
-        {
-          "endLine" : 328,
-          "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 299,
-          "symbol" : "Project.reloadIfChangedOnDisk(_:)"
         }
       ]
     },
@@ -386,9 +455,9 @@
       "builtText" : "allow the user to change a node's status from the inspector",
       "code" : [
         {
-          "endLine" : 133,
+          "endLine" : 170,
           "file" : "Anything Machine/Views/InspectorView.swift",
-          "startLine" : 118,
+          "startLine" : 152,
           "symbol" : "NodeInspector.statusSection"
         }
       ]
@@ -475,6 +544,18 @@
           "file" : "Anything Machine/Views/InspectorView.swift",
           "startLine" : 172,
           "symbol" : "NodeInspector.navigationSection"
+        },
+        {
+          "endLine" : 276,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 254,
+          "symbol" : "NodeInspector.codeSection"
+        },
+        {
+          "endLine" : 281,
+          "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 278,
+          "symbol" : "NodeInspector.deleteSection"
         }
       ]
     },
@@ -523,22 +604,16 @@
       "builtText" : "nodes can be linked to directly, in the same way functions are referenced in code.",
       "code" : [
         {
-          "endLine" : 443,
+          "endLine" : 529,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 397,
-          "symbol" : "PlainTextEditorView.Coordinator.applyAttributedStyles"
+          "startLine" : 505,
+          "symbol" : "PlainTextEditorView.Coordinator.applyAttributedStyles(in:)"
         },
         {
-          "endLine" : 458,
+          "endLine" : 551,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 445,
-          "symbol" : "PlainTextEditorView.Coordinator.linkedNodeTexts"
-        },
-        {
-          "endLine" : 195,
-          "file" : "Anything Machine/Model/NodeActions.swift",
-          "startLine" : 190,
-          "symbol" : "Project.apply(_:on:in:)"
+          "startLine" : 531,
+          "symbol" : "PlainTextEditorView.Coordinator.buildLinkedRanges(in:)"
         }
       ]
     },
@@ -557,7 +632,16 @@
       "builtText" : "map: the links between each node and the product code that implements it, for moving from code to nodes and back",
       "code" : [
         {
-          "file" : "Anything Machine/Model/ProjectMap.swift"
+          "endLine" : 100,
+          "file" : "Anything Machine/Model/ProjectMap.swift",
+          "startLine" : 66,
+          "symbol" : "ProjectMap"
+        },
+        {
+          "endLine" : 34,
+          "file" : "Anything Machine/Model/ProjectMap.swift",
+          "startLine" : 27,
+          "symbol" : "MapEntry"
         }
       ]
     },
@@ -615,17 +699,6 @@
         }
       ]
     },
-    "6e897c0e" : {
-      "builtText" : "valid status are unimplemented, in progress, and implemented.",
-      "code" : [
-        {
-          "endLine" : 18,
-          "file" : "Anything Machine/Model/AMNode.swift",
-          "startLine" : 5,
-          "symbol" : "NodeStatus"
-        }
-      ]
-    },
     "71f5e557" : {
       "builtText" : "problems with a node, such as a question from an agent, are shown in the inspector, and the node's dot turns red",
       "code" : [
@@ -649,6 +722,23 @@
         }
       ],
       "specHash" : "73d8a6b4c47464331a72ffdfe6bdb74031233cc21006abd894c7defd87205a8b"
+    },
+    "7293a6fd" : {
+      "builtText" : "a blank line is spacing while the author works: it makes no node, and the lines around it keep the level they had",
+      "code" : [
+        {
+          "endLine" : 292,
+          "file" : "Anything Machine/Model/InstructionFile.swift",
+          "startLine" : 268,
+          "symbol" : "InstructionFile.applyEditorText(_:visibleRoot:)"
+        },
+        {
+          "endLine" : 447,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 439,
+          "symbol" : "PlainTextEditorView.Coordinator.update(file:project:visibleRoot:)"
+        }
+      ]
     },
     "734d8f7a" : {
       "builtText" : "0 would show just the top node",
@@ -721,27 +811,21 @@
       "builtText" : "expand with ai uses the context of the rest of the instructions to break down a process into sub processes, maxing out at around 5 of them.",
       "code" : [
         {
-          "endLine" : 702,
+          "endLine" : 754,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 669,
+          "startLine" : 721,
           "symbol" : "ExpandPrompt"
         },
         {
-          "endLine" : 101,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 89,
-          "symbol" : "ExpandReport"
-        },
-        {
-          "endLine" : 132,
+          "endLine" : 137,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 130,
+          "startLine" : 135,
           "symbol" : "BuildSystem.expandWithAI(_:)"
         },
         {
-          "endLine" : 199,
+          "endLine" : 196,
           "file" : "Anything Machine/Model/NodeActions.swift",
-          "startLine" : 196,
+          "startLine" : 193,
           "symbol" : "Project.apply(_:on:in:)"
         }
       ]
@@ -756,15 +840,15 @@
           "symbol" : "NodeInspector.structureSection"
         },
         {
-          "endLine" : 260,
+          "endLine" : 276,
           "file" : "Anything Machine/Views/InspectorView.swift",
-          "startLine" : 238,
+          "startLine" : 254,
           "symbol" : "NodeInspector.codeSection"
         },
         {
-          "endLine" : 265,
+          "endLine" : 281,
           "file" : "Anything Machine/Views/InspectorView.swift",
-          "startLine" : 262,
+          "startLine" : 278,
           "symbol" : "NodeInspector.deleteSection"
         }
       ]
@@ -784,10 +868,10 @@
       "builtText" : "the gutter looks like a ribbon, similar to xcode, with different colors representing click targets to expand/contract nodes",
       "code" : [
         {
-          "endLine" : 124,
+          "endLine" : 90,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 33,
-          "symbol" : "AMGutterView"
+          "startLine" : 46,
+          "symbol" : "AMGutterView.drawHashMarksAndLabels(in:)"
         }
       ]
     },
@@ -824,9 +908,9 @@
           "symbol" : "NodeInspector.reportBug()"
         },
         {
-          "endLine" : 183,
+          "endLine" : 186,
           "file" : "Anything Machine/Model/NodeActions.swift",
-          "startLine" : 175,
+          "startLine" : 178,
           "symbol" : "Project.apply(_:on:in:)"
         }
       ]
@@ -841,10 +925,16 @@
           "symbol" : "InspectorView"
         },
         {
-          "endLine" : 266,
+          "endLine" : 282,
           "file" : "Anything Machine/Views/InspectorView.swift",
           "startLine" : 21,
           "symbol" : "NodeInspector"
+        },
+        {
+          "endLine" : 95,
+          "file" : "Anything Machine/Views/ProjectView.swift",
+          "startLine" : 54,
+          "symbol" : "ProjectView.body"
         }
       ]
     },
@@ -852,15 +942,17 @@
       "builtText" : "the implementation status of nodes is updated from the agents' reports",
       "code" : [
         {
-          "endLine" : 281,
+          "endLine" : 744,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 224,
-          "symbol" : "BuildSystem.applyBuildReport(_:targets:removed:project:)"
+          "note" : "Updates node status from build report",
+          "startLine" : 692,
+          "symbol" : "BuildSystem.applyBuildReport(_:targets:deletion:project:)"
         },
         {
-          "endLine" : 416,
+          "endLine" : 912,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 349,
+          "note" : "Updates node status from verification report",
+          "startLine" : 818,
           "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
         }
       ]
@@ -897,13 +989,31 @@
       "builtText" : "typing, return, tab, delete, selection, copy and paste all behave the way they do in any mac text editor",
       "code" : [
         {
-          "endLine" : 700,
+          "endLine" : 305,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 313,
-          "symbol" : "Coordinator"
+          "startLine" : 242,
+          "symbol" : "AMEditorTextView"
+        },
+        {
+          "endLine" : 645,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 637,
+          "symbol" : "PlainTextEditorView.Coordinator.textView(_:doCommandBy:)"
+        },
+        {
+          "endLine" : 665,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 647,
+          "symbol" : "PlainTextEditorView.Coordinator.handleReturn(in:)"
+        },
+        {
+          "endLine" : 675,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 667,
+          "symbol" : "PlainTextEditorView.Coordinator.handleTab(in:)"
         }
       ],
-      "specHash" : "cafd75ee5c157a1e410262d76b5ae5f4eb10fc2f2c90662dccfd6eedca60b0df"
+      "specHash" : "e6e059674b90f6a56b2f4b6e28e01107f297eeb0a9a2de968db6c5433068c95b"
     },
     "9dd2d846" : {
       "builtText" : "building a node also builds the nodes under it that still need building, since they refine it",
@@ -915,9 +1025,9 @@
           "symbol" : "Project.apply(_:on:in:)"
         },
         {
-          "endLine" : 571,
+          "endLine" : 568,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 567,
+          "startLine" : 564,
           "symbol" : "Project.linesToBuild(from:in:)"
         }
       ]
@@ -937,7 +1047,7 @@
       "builtText" : "agent: a local coding agent, claude code or codex, that does the ai work with the person's own sign-in",
       "code" : [
         {
-          "endLine" : 122,
+          "endLine" : 56,
           "file" : "Anything Machine/Agents/Agents.swift",
           "startLine" : 6,
           "symbol" : "AgentKind"
@@ -948,45 +1058,16 @@
       "builtText" : "the ide autocompletes nodes as well, in light gray, tab to complete",
       "code" : [
         {
-          "endLine" : 683,
+          "endLine" : 728,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 653,
-          "symbol" : "PlainTextEditorView.Coordinator.tryShowInlineCompletion"
+          "startLine" : 678,
+          "symbol" : "PlainTextEditorView.Coordinator.tryShowInlineCompletion(in:)"
         },
         {
-          "endLine" : 623,
+          "endLine" : 675,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 607,
-          "symbol" : "PlainTextEditorView.Coordinator.textView(_:doCommandBy:)"
-        }
-      ]
-    },
-    "af6288ee" : {
-      "builtText" : "command click navigates to that node",
-      "code" : [
-        {
-          "endLine" : 34,
-          "file" : "Anything Machine/Views/NodeTextField.swift",
-          "startLine" : 22,
-          "symbol" : "OutlineTextField.mouseDown(with:)"
-        },
-        {
-          "endLine" : 65,
-          "file" : "Anything Machine/Views/NodeTextField.swift",
-          "startLine" : 36,
-          "symbol" : "OutlineTextField.findLinkText(at:)"
-        },
-        {
-          "endLine" : 194,
-          "file" : "Anything Machine/Model/NodeActions.swift",
-          "startLine" : 189,
-          "symbol" : "Project.apply(_:on:in:)"
-        },
-        {
-          "endLine" : 528,
-          "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 521,
-          "symbol" : "Project.locate(nodeWithText:)"
+          "startLine" : 667,
+          "symbol" : "PlainTextEditorView.Coordinator.handleTab(in:)"
         }
       ]
     },
@@ -1011,7 +1092,7 @@
       "builtText" : "the gutter does not indent with the text",
       "code" : [
         {
-          "endLine" : 124,
+          "endLine" : 44,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
           "startLine" : 33,
           "symbol" : "AMGutterView"
@@ -1046,17 +1127,6 @@
         }
       ]
     },
-    "ba74d0ce" : {
-      "builtText" : "a checkmark in the dot means the node was verified against the product",
-      "code" : [
-        {
-          "endLine" : 182,
-          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 153,
-          "symbol" : "AMDotsView"
-        }
-      ]
-    },
     "c18bbbd1" : {
       "builtText" : "when not viewing the root node, there is a navigation at the top to go up a level, using the parent of the current root as the new root.",
       "code" : [
@@ -1078,16 +1148,16 @@
       "builtText" : "nodes that are linked show in blue text",
       "code" : [
         {
-          "endLine" : 443,
+          "endLine" : 529,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 397,
-          "symbol" : "PlainTextEditorView.Coordinator.applyAttributedStyles"
+          "startLine" : 505,
+          "symbol" : "PlainTextEditorView.Coordinator.applyAttributedStyles(in:)"
         },
         {
-          "endLine" : 458,
+          "endLine" : 551,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 445,
-          "symbol" : "PlainTextEditorView.Coordinator.linkedNodeTexts"
+          "startLine" : 531,
+          "symbol" : "PlainTextEditorView.Coordinator.buildLinkedRanges(in:)"
         }
       ]
     },
@@ -1104,30 +1174,31 @@
       "builtText" : "the node the cursor is on is the selected node, and the inspector follows it",
       "code" : [
         {
-          "endLine" : 542,
+          "endLine" : 627,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 528,
-          "symbol" : "updateFocusFromCursor(in:)"
+          "startLine" : 608,
+          "symbol" : "PlainTextEditorView.Coordinator.updateFocusFromCursor(in:)"
         },
         {
-          "endLine" : 526,
+          "endLine" : 606,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 522,
-          "symbol" : "textViewDidChangeSelection(_:)"
+          "startLine" : 602,
+          "symbol" : "PlainTextEditorView.Coordinator.textViewDidChangeSelection(_:)"
         }
       ],
       "specHash" : "dbab38e83520ee79aa8989f74069f9364a23ebf491aa81d4efbadb7b87ec5b99"
     },
-    "cb6e8a1a" : {
-      "builtText" : "hovering the dot shows the last verification result, its evidence, and when it ran",
+    "d34caea6" : {
+      "builtText" : "command click navigates to that node",
       "code" : [
         {
-          "endLine" : 168,
-          "file" : "Anything Machine/Views/NodeRow.swift",
-          "startLine" : 152,
-          "symbol" : "StatusDot.helpText"
+          "endLine" : 847,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 815,
+          "symbol" : "PlainTextEditorView.Coordinator.handleCommandClick(at:in:)"
         }
-      ]
+      ],
+      "specHash" : "39ff0fcb593cc905fac9b12cb5e73801bb24531d27335facc5773b88fcb624b9"
     },
     "d6959c53" : {
       "builtText" : "only the primary branch is written to the instruction file and built",
@@ -1157,38 +1228,43 @@
         }
       ]
     },
+    "deb04db4" : {
+      "builtText" : "return starts the new line at the same indentation as the line it came from",
+      "code" : [
+        {
+          "endLine" : 665,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 647,
+          "symbol" : "PlainTextEditorView.Coordinator.handleReturn(in:)"
+        }
+      ]
+    },
     "e2cfdec7" : {
       "builtText" : "the autocomplete shows after the cursor as the user types",
       "code" : [
         {
-          "endLine" : 683,
+          "endLine" : 728,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 653,
-          "symbol" : "PlainTextEditorView.Coordinator.tryShowInlineCompletion"
+          "startLine" : 678,
+          "symbol" : "PlainTextEditorView.Coordinator.tryShowInlineCompletion(in:)"
         },
         {
-          "endLine" : 695,
+          "endLine" : 742,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 685,
-          "symbol" : "PlainTextEditorView.Coordinator.removeGhost"
+          "startLine" : 730,
+          "symbol" : "PlainTextEditorView.Coordinator.removeGhost(from:)"
         },
         {
-          "endLine" : 704,
+          "endLine" : 765,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 697,
-          "symbol" : "PlainTextEditorView.Coordinator.hasGhostText"
+          "startLine" : 744,
+          "symbol" : "PlainTextEditorView.Coordinator.acceptGhost(in:)"
         },
         {
-          "endLine" : 723,
+          "endLine" : 600,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 706,
-          "symbol" : "PlainTextEditorView.Coordinator.acceptGhost"
-        },
-        {
-          "endLine" : 543,
-          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 526,
-          "symbol" : "PlainTextEditorView.Coordinator.textDidChange"
+          "startLine" : 579,
+          "symbol" : "PlainTextEditorView.Coordinator.textDidChange(_:)"
         }
       ]
     },
@@ -1230,9 +1306,10 @@
           "symbol" : "AMGutterView"
         },
         {
-          "endLine" : 337,
+          "endLine" : 387,
           "file" : "Anything Machine/Views/PlainTextEditorView.swift",
-          "startLine" : 262,
+          "note" : "lines 345-353 set up gutter with onToggle callback",
+          "startLine" : 315,
           "symbol" : "PlainTextEditorView.makeNSView(context:)"
         }
       ]
@@ -1247,7 +1324,9 @@
           "symbol" : "AMDotsView"
         },
         {
+          "endLine" : 282,
           "file" : "Anything Machine/Views/InspectorView.swift",
+          "startLine" : 21,
           "symbol" : "NodeInspector"
         }
       ]
@@ -1273,26 +1352,51 @@
       "builtText" : "when the text changes, each line is matched back to its node, so ids, statuses, problems and the map follow the edit",
       "code" : [
         {
-          "endLine" : 303,
+          "endLine" : 310,
           "file" : "Anything Machine/Model/InstructionFile.swift",
           "startLine" : 241,
-          "symbol" : "applyEditorText(_:visibleRoot:)"
+          "symbol" : "InstructionFile.applyEditorText(_:visibleRoot:)"
         }
       ],
       "specHash" : "6f09c56339c6673b72529c8b7e926536bd735e49aff7bdba2c4dfa0846e10cc1"
+    },
+    "faafa6ad" : {
+      "builtText" : "navigation opens the file the target node is in if necessary, and highlights the target node",
+      "code" : [
+        {
+          "endLine" : 847,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 815,
+          "symbol" : "PlainTextEditorView.Coordinator.handleCommandClick(at:in:)"
+        },
+        {
+          "endLine" : 503,
+          "file" : "Anything Machine/Views/PlainTextEditorView.swift",
+          "startLine" : 490,
+          "symbol" : "PlainTextEditorView.Coordinator.handleFocusRequest(_:lines:in:)"
+        }
+      ],
+      "specHash" : "9f118c0f9397aef043a37740b1259cbf1cef7bc4a4aebe100311b38076fe1b91"
     },
     "fb3b7c1b" : {
       "builtText" : "resources",
       "code" : [
         {
+          "endLine" : 60,
           "file" : "Anything Machine/Model/AMNode.swift",
+          "startLine" : 24,
           "symbol" : "AMNode"
         },
         {
-          "file" : "Anything Machine/Model/InstructionFile.swift"
+          "endLine" : 30,
+          "file" : "Anything Machine/Model/InstructionFile.swift",
+          "startLine" : 6,
+          "symbol" : "InstructionFile"
         },
         {
+          "endLine" : 70,
           "file" : "Anything Machine/Model/Project.swift",
+          "startLine" : 39,
           "symbol" : "Project"
         }
       ]

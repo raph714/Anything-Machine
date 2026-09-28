@@ -195,6 +195,15 @@ final class BuildSystem {
         let launcherMissing = writtenLauncher == nil && !fm.fileExists(atPath: project.runScriptURL.path)
 
         log.removeAll()
+        let duplicates = project.duplicateLines
+        guard duplicates.isEmpty else {
+            append(.error, "Nothing was built, because some lines are copies of other lines. Other lines link to a line by its text, so change each copy to refer to the original instead, like \"see permissions\".")
+            for line in duplicates {
+                append(.error, "\(line.file.relativePath): \(line.node.text)")
+            }
+            statusMessage = "Duplicate lines"
+            return false
+        }
         guard !targets.isEmpty || !removed.isEmpty || !staleSpecs.isEmpty || (launcherMissing && !activeLines.isEmpty) else {
             append(.success, activeLines.isEmpty ? "There are no instructions to build yet." : "Everything is up to date.")
             statusMessage = activeLines.isEmpty ? "Nothing to build" : "Up to date"
@@ -240,9 +249,9 @@ final class BuildSystem {
 
         // Nothing is deleted or built from a spec the author hasn't read. The build stops here and picks up where it
         // left off once they accept, so a misread line costs a glance instead of a build.
-        let pending = targets.filter { target in
+        let pending = project.state.specsNeedApproval ? targets.filter { target in
             project.spec.entry(for: target.node.lineID, in: target.file.relativePath)?.isApproved != true
-        }
+        } : []
         if !pending.isEmpty {
             revert(targets)
             for line in pending {
@@ -410,14 +419,77 @@ final class BuildSystem {
                         behavior: reported?.behavior ?? [],
                         cases: cases,
                         sourceHash: SpecStore.sourceHash(of: line.node),
-                        date: Date()
+                        date: Date(),
+                        // Taken as read unless the author asked to see specs first. It stays in the inspector either way.
+                        approvedDate: project.state.specsNeedApproval ? nil : Date()
                     )
                 ))
+                // The line reads clearly now, so a question an earlier reading asked about it is answered and goes.
+                // A reported bug stays: that's about the product, not about what the line means.
+                if !line.node.isBug {
+                    line.node.issue = nil
+                }
                 append(.info, "“\(line.node.text)” — \(cases.count) \(cases.count == 1 ? "case" : "cases")")
             }
         }
         project.spec.update(changes)
         return unspecified
+    }
+
+    /// A report an agent wrote somewhere other than where it was asked to. A path with spaces comes back escaped
+    /// often enough that the work is worth rescuing: the file is read, and a folder that only exists because of the
+    /// escaping is removed with it.
+    private func rescueMisplacedReport(named name: String, project: Project) -> AgentReport? {
+        let fm = FileManager.default
+        let parent = project.rootURL.deletingLastPathComponent()
+        let roots = [project.rootURL, project.buildURL, parent, parent.deletingLastPathComponent()]
+        for root in roots {
+            // Hidden folders included: the report belongs in `.anything`, and that's where a stray copy lands too.
+            guard let walker = fm.enumerator(at: root, includingPropertiesForKeys: nil) else { continue }
+            var checked = 0
+            for case let url as URL in walker {
+                checked += 1
+                if checked > 4000 { break }
+                guard url.lastPathComponent == name,
+                      url.standardizedFileURL != project.verifyReportURL.standardizedFileURL,
+                      url.standardizedFileURL != project.reportURL.standardizedFileURL,
+                      let report = AgentReport.read(from: url), !report.nodes.isEmpty
+                else { continue }
+                append(.warning, "The report was written to \(url.path) instead of where it was asked for. Using it from there.")
+                cleanUpStray(at: url, project: project)
+                return report
+            }
+        }
+        return nil
+    }
+
+    /// Removes a stray report, along with the folder an escaped path invented for it: a backslash in a folder's name
+    /// is the mark of one. Only a folder that holds nothing but that report, and no part of the project, is removed.
+    private func cleanUpStray(at url: URL, project: Project) {
+        let fm = FileManager.default
+        // The highest folder above the report whose own name carries a backslash is where the escaping started.
+        var invented: URL?
+        var folder = url.deletingLastPathComponent()
+        while folder.pathComponents.count > 1 {
+            if folder.lastPathComponent.contains("\\") { invented = folder }
+            folder = folder.deletingLastPathComponent()
+        }
+        guard let invented,
+              !project.rootURL.path.hasPrefix(invented.path),
+              !project.buildURL.path.hasPrefix(invented.path)
+        else {
+            try? fm.removeItem(at: url)
+            return
+        }
+        let inside = (fm.enumerator(at: invented, includingPropertiesForKeys: [.isRegularFileKey])?
+            .compactMap { $0 as? URL }
+            .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true }) ?? []
+        guard inside.count == 1, inside.first?.lastPathComponent == url.lastPathComponent else {
+            try? fm.removeItem(at: url)
+            return
+        }
+        try? fm.removeItem(at: invented)
+        append(.info, "Removed \(invented.path), which only existed because the path was escaped.")
     }
 
     /// The build's report, asking once for it again when what the build wrote isn't in a shape the app can read.
@@ -638,12 +710,7 @@ final class BuildSystem {
                 let existing = project.map.entry(for: line.node.lineID, in: line.file.relativePath)
                 let code = entry.locations ?? existing?.code ?? []
                 let specHash = project.spec.entry(for: line.node.lineID, in: line.file.relativePath)?.hash
-                mapChanges.append((line.file.relativePath, line.node.lineID, MapEntry(
-                    builtText: line.node.text,
-                    code: code,
-                    specHash: specHash,
-                    interface: entry.interface ?? existing?.interface
-                )))
+                mapChanges.append((line.file.relativePath, line.node.lineID, MapEntry(builtText: line.node.text, code: code, specHash: specHash)))
                 if line.node.status == .inProgress && !built.contains(where: { $0.node === line.node }) {
                     line.node.status = .implemented
                     built.append(line)
@@ -718,8 +785,11 @@ final class BuildSystem {
         var tally = VerifyTally()
         var finishedBatches = 0
         var lastBatchFailed = false
+        if afterBuild, budgetSpent(project) {
+            append(.info, "Over budget, but checking what the build made anyway: that check is what decides whether it counts.")
+        }
         for (index, batch) in batches.enumerated() {
-            if budgetSpent(project) {
+            if !afterBuild, budgetSpent(project) {
                 let remaining = batches.dropFirst(index).reduce(0) { $0 + $1.count }
                 reportBudgetStop(project, what: "Verify", remaining: remaining)
                 break
@@ -776,7 +846,7 @@ final class BuildSystem {
             model: depth == .review ? project.state.reviewModel : nil
         )
 
-        let report = AgentReport.read(from: project.verifyReportURL)
+        let report = AgentReport.read(from: project.verifyReportURL) ?? rescueMisplacedReport(named: "verify-report.json", project: project)
         guard run != nil, !stopRequested, let report else {
             // Nothing was proven either way. Built lines count as implemented but unverified.
             for (node, status) in previous where node.status == .inProgress {

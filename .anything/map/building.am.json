@@ -3,24 +3,30 @@
     "Anything Machine/Agents/Agents.swift" : "ceca2b6df7ac41eaeeadef516d820ececb84366a15de7458b0bbbeb4db97f861",
     "Anything Machine/Agents/ProcessRunner.swift" : "7b2d76caf967d66c025e615405e15966a5601ab13ffaf314d11a026110c5843e",
     "Anything Machine/Build/AgentOutputParser.swift" : "8c499875405d446dab7ccaef4d5c16005a34ee7fbe2df2593b300983e0f90329",
-    "Anything Machine/Build/BuildPrompt.swift" : "72a60b1006ed04fb55b6a74a2e1fa8316e86645848852bc277470ff00ab0e860",
-    "Anything Machine/Build/BuildSystem.swift" : "51829fa1df316216d25b3338f88103dad0ed5a88f94f15d8b9f02ee2837a0f4b",
+    "Anything Machine/Build/BuildPrompt.swift" : "7c9e178a3771730c1825a71beadb25668ed03b0ab2cad8cfbdacae8896a17476",
+    "Anything Machine/Build/BuildSystem.swift" : "1a0f58970756adc2ebda3ada59fce1be004dcc537331b563d331aed2cce18881",
     "Anything Machine/Build/Launcher.swift" : "1596b20f574160ef67a3fbf7fa2a3aad3c136bf2ade155058c5655f072935577",
     "Anything Machine/Model/AMNode.swift" : "c5b08ffb670895f2200c0f9550fe82ab2fbd6faef876b8051044be287a35bb1d",
-    "Anything Machine/Model/NodeActions.swift" : "3fc323694fcde1576a87df942e610c83251e1c9f3882bc76d16b30eaed624194",
-    "Anything Machine/Model/Project.swift" : "216a68c8e14c5a027b40e41c8b85da3b4a00c4292a43cc89023a45d3a9b7bbcc",
-    "Anything Machine/Model/ProjectMap.swift" : "72877fc9282b94b6a1157fa305f066220781a64915a7d963b2d9dce90c80ace5",
-    "Anything Machine/Model/ProjectState.swift" : "edc266b005ec8c085fde17ddb3428984d5b48ccebdb1984828e109cf981cbf19",
+    "Anything Machine/Model/Project.swift" : "13b3fd46e44e8a0cba180dad0da312a87bd8c5ec0e1ea8f97ce10d4e789ddafe",
+    "Anything Machine/Model/ProjectMap.swift" : "3989631c2fe5e06af62239b24bc41a5f4bc2d2e942153a3640b8bdfbeb3cf81b",
+    "Anything Machine/Model/ProjectState.swift" : "25023d381bf58d898e20c45334f9121dafe3627d3f99f93508786da02abb63e5",
     "Anything Machine/Model/SnapshotStore.swift" : "ade107c7a9526ef4e5853e407b0fc3c32e181eb08713a48bcca232accb736bea",
     "Anything Machine/Model/SpecStore.swift" : "28017a031e8df36ddd2ec4c63b3372892d7dc6a74a53d6993cc3b4258a138fe1",
+    "Anything Machine/Views/AgentSettingsView.swift" : "eb605766fb5781dbb2db043ce133645d35c8b018eafd8921c4887845b8d62797",
     "Anything Machine/Views/AppCommands.swift" : "5c43bb3a86c90ff90301e41759ee10af8bc018e198dbfc5172831085962b83fe",
     "Anything Machine/Views/InspectorView.swift" : "363de113b359719d6b89f8bc3194b906058086220ab76ceaab0b196c78f56777",
     "Anything Machine/Views/LogView.swift" : "a96736c63dd72a2684d39dc164c4d72440c771a2e43c8830ece075b1bcfbf8f1"
   },
   "lines" : {
     "0201f4a4" : {
-      "builtText" : "the inspector shows the spec with an accept button, and the product menu accepts them all at once",
+      "builtText" : "a setting makes builds wait instead: the author accepts each spec in the inspector, or all of them from the product menu",
       "code" : [
+        {
+          "endLine" : 30,
+          "file" : "Anything Machine/Views/AgentSettingsView.swift",
+          "startLine" : 25,
+          "symbol" : "AgentSettingsView.body"
+        },
         {
           "endLine" : 225,
           "file" : "Anything Machine/Views/InspectorView.swift",
@@ -28,21 +34,10 @@
           "symbol" : "NodeInspector.specSection(_:)"
         },
         {
+          "endLine" : 60,
           "file" : "Anything Machine/Views/AppCommands.swift",
           "startLine" : 60,
-          "symbol" : "AppCommands.body — Product menu"
-        },
-        {
-          "endLine" : 595,
-          "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 592,
-          "symbol" : "Project.approveSpecs(_:)"
-        },
-        {
-          "endLine" : 162,
-          "file" : "Anything Machine/Model/NodeActions.swift",
-          "startLine" : 160,
-          "symbol" : "Project.apply(_:on:in:) — approveSpec"
+          "symbol" : "AppCommands.body"
         }
       ]
     },
@@ -50,22 +45,22 @@
       "builtText" : "on demand, the agent reviews the code instead of running the product, with less reasoning, so it costs far less",
       "code" : [
         {
-          "endLine" : 593,
+          "endLine" : 754,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 592,
-          "symbol" : "BuildSystem.performVerify(_:afterBuild:)"
+          "startLine" : 706,
+          "symbol" : "BuildSystem.performVerify"
         },
         {
-          "endLine" : 648,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 646,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
-        },
-        {
-          "endLine" : 588,
+          "endLine" : 640,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 583,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "startLine" : 633,
+          "symbol" : "VerifyPrompt.make"
+        },
+        {
+          "endLine" : 82,
+          "file" : "Anything Machine/Agents/Agents.swift",
+          "startLine" : 79,
+          "symbol" : "AgentKind.arguments"
         }
       ]
     },
@@ -84,9 +79,9 @@
       "builtText" : "an issue is one short question the author can answer by editing the instructions",
       "code" : [
         {
-          "endLine" : 549,
+          "endLine" : 595,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 537,
+          "startLine" : 595,
           "symbol" : "CheckPrompt.make(project:targets:)"
         }
       ]
@@ -95,9 +90,9 @@
       "builtText" : "a case is one situation and what the product does in it, written the way the author would try it",
       "code" : [
         {
-          "endLine" : 278,
+          "endLine" : 272,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 271,
+          "startLine" : 270,
           "symbol" : "SpecPrompt.make(project:lines:)"
         }
       ]
@@ -109,13 +104,19 @@
           "endLine" : 411,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 395,
-          "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
+          "symbol" : "BuildPrompt.make"
+        },
+        {
+          "endLine" : 37,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 25,
+          "symbol" : "OldCodeOutcome"
         },
         {
           "endLine" : 465,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 446,
-          "symbol" : "DeletePrompt.make(project:removed:replaced:)"
+          "symbol" : "DeletePrompt.make"
         }
       ]
     },
@@ -126,7 +127,7 @@
           "endLine" : 312,
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "startLine" : 309,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "symbol" : "BuildSystem.performBuild"
         }
       ]
     },
@@ -134,16 +135,16 @@
       "builtText" : "shows what the agent is doing as it happens: its messages, the tools it uses, and the product's output",
       "code" : [
         {
-          "endLine" : 1044,
+          "endLine" : 1230,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 993,
+          "startLine" : 1193,
           "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
         },
         {
-          "endLine" : 106,
+          "endLine" : 109,
           "file" : "Anything Machine/Build/AgentOutputParser.swift",
-          "startLine" : 93,
-          "symbol" : "AgentOutputParser"
+          "startLine" : 96,
+          "symbol" : "AgentOutputParser.entries(for:channel:)"
         },
         {
           "endLine" : 63,
@@ -157,16 +158,10 @@
       "builtText" : "the agent may only read files, and never changes anything",
       "code" : [
         {
-          "endLine" : 751,
+          "endLine" : 944,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 743,
+          "startLine" : 936,
           "symbol" : "BuildSystem.performCheck()"
-        },
-        {
-          "endLine" : 522,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 518,
-          "symbol" : "CheckPrompt.make(project:targets:)"
         }
       ]
     },
@@ -174,9 +169,9 @@
       "builtText" : "stop ends whatever is running, including anything it started",
       "code" : [
         {
-          "endLine" : 137,
+          "endLine" : 142,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 134,
+          "startLine" : 139,
           "symbol" : "BuildSystem.stop()"
         },
         {
@@ -197,22 +192,33 @@
       "builtText" : "it records a fingerprint of each product file, to notice code changed outside a build",
       "code" : [
         {
-          "endLine" : 39,
+          "endLine" : 194,
           "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 39,
-          "symbol" : "MapFile.fingerprints"
-        },
-        {
-          "endLine" : 142,
-          "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 137,
-          "symbol" : "ProjectMap.isStale(productFile:buildURL:)"
-        },
-        {
-          "endLine" : 171,
-          "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 168,
+          "startLine" : 191,
           "symbol" : "ProjectMap.fingerprint(of:)"
+        },
+        {
+          "endLine" : 122,
+          "file" : "Anything Machine/Model/ProjectMap.swift",
+          "startLine" : 118,
+          "symbol" : "ProjectMap.update(_:buildURL:)"
+        },
+        {
+          "endLine" : 145,
+          "file" : "Anything Machine/Model/ProjectMap.swift",
+          "startLine" : 140,
+          "symbol" : "ProjectMap.isStale(productFile:buildURL:)"
+        }
+      ]
+    },
+    "1e44191b" : {
+      "builtText" : "the check that follows a build runs even when the budget is spent, since it decides whether the build's work counts",
+      "code" : [
+        {
+          "endLine" : 781,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 779,
+          "symbol" : "BuildSystem.performVerify(_:afterBuild:)"
         }
       ]
     },
@@ -220,22 +226,28 @@
       "builtText" : "the agent checks the cases from the node's spec, and a node passes only when every case holds",
       "code" : [
         {
-          "endLine" : 607,
+          "endLine" : 658,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 602,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "startLine" : 651,
+          "symbol" : "VerifyPrompt.make"
         },
         {
           "endLine" : 235,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 221,
-          "symbol" : "AnythingMachinePrompt.spec(_:project:lastSeen:)"
+          "symbol" : "AnythingMachinePrompt.spec"
         }
       ]
     },
     "218f75e0" : {
       "builtText" : "run using the latest built product in the mode indicated by the build itself.",
       "code" : [
+        {
+          "endLine" : 1107,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 1099,
+          "symbol" : "BuildSystem.performRun()"
+        },
         {
           "endLine" : 355,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
@@ -248,15 +260,9 @@
       "builtText" : "check",
       "code" : [
         {
-          "endLine" : 101,
+          "endLine" : 976,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 99,
-          "symbol" : "BuildSystem.check()"
-        },
-        {
-          "endLine" : 783,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 723,
+          "startLine" : 916,
           "symbol" : "BuildSystem.performCheck()"
         }
       ]
@@ -265,9 +271,9 @@
       "builtText" : "if verification can't finish, built nodes count as implemented but unverified",
       "code" : [
         {
-          "endLine" : 663,
+          "endLine" : 850,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 652,
+          "startLine" : 841,
           "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
         }
       ]
@@ -276,15 +282,15 @@
       "builtText" : "work done by a helper agent that the main agent started is indented, with its own step count",
       "code" : [
         {
-          "endLine" : 91,
+          "endLine" : 94,
           "file" : "Anything Machine/Build/AgentOutputParser.swift",
-          "startLine" : 85,
+          "startLine" : 88,
           "symbol" : "AgentOutputParser.helperID(for:)"
         },
         {
-          "endLine" : 1016,
+          "endLine" : 1230,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 1007,
+          "startLine" : 1226,
           "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
         },
         {
@@ -299,28 +305,10 @@
       "builtText" : "two runs read the same nodes separately, and a third says whether the two readings describe the same product",
       "code" : [
         {
-          "endLine" : 588,
+          "endLine" : 378,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 567,
-          "symbol" : "BuildSystem.readLines(_:project:)"
-        },
-        {
-          "endLine" : 352,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 349,
+          "startLine" : 374,
           "symbol" : "BuildSystem.performSpec(_:project:)"
-        },
-        {
-          "endLine" : 619,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 591,
-          "symbol" : "BuildSystem.compareReadings(_:first:second:project:)"
-        },
-        {
-          "endLine" : 531,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 487,
-          "symbol" : "SpecComparePrompt.make(project:readings:)"
         }
       ]
     },
@@ -328,16 +316,16 @@
       "builtText" : "reviews unimplemented nodes for problems before anything is built, like a compiler checking code",
       "code" : [
         {
-          "endLine" : 549,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 516,
-          "symbol" : "CheckPrompt.make(project:targets:)"
+          "endLine" : 944,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 916,
+          "symbol" : "BuildSystem.performCheck()"
         },
         {
-          "endLine" : 728,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 727,
-          "symbol" : "BuildSystem.performCheck()"
+          "endLine" : 600,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 569,
+          "symbol" : "CheckPrompt.make(project:targets:)"
         }
       ]
     },
@@ -345,10 +333,10 @@
       "builtText" : "the launcher starts the product in a way that satisfies all nodes in the project",
       "code" : [
         {
-          "endLine" : 355,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 345,
-          "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
+          "endLine" : 195,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 192,
+          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
     },
@@ -356,16 +344,10 @@
       "builtText" : "the run has no product to read, so what the code does today can't shape what a node means",
       "code" : [
         {
-          "endLine" : 336,
+          "endLine" : 647,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 329,
-          "symbol" : "BuildSystem.performSpec(_:project:)"
-        },
-        {
-          "endLine" : 270,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 263,
-          "symbol" : "SpecPrompt.make(project:lines:)"
+          "startLine" : 638,
+          "symbol" : "BuildSystem.readLines(_:project:)"
         }
       ]
     },
@@ -373,10 +355,10 @@
       "builtText" : "passed nodes are implemented and verified",
       "code" : [
         {
-          "endLine" : 698,
+          "endLine" : 890,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 673,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 862,
+          "symbol" : "BuildSystem.verifyBatch"
         }
       ]
     },
@@ -384,15 +366,15 @@
       "builtText" : "every node passes or fails; a node about how something looks passes unless something is clearly wrong",
       "code" : [
         {
-          "endLine" : 622,
+          "endLine" : 675,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 622,
+          "startLine" : 675,
           "symbol" : "VerifyPrompt.make(project:lines:depth:)"
         },
         {
-          "endLine" : 703,
+          "endLine" : 896,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 669,
+          "startLine" : 862,
           "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
         }
       ]
@@ -404,7 +386,7 @@
           "endLine" : 109,
           "file" : "Anything Machine/Agents/Agents.swift",
           "startLine" : 84,
-          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:)"
+          "symbol" : "AgentKind.arguments"
         }
       ]
     },
@@ -412,16 +394,10 @@
       "builtText" : "the building run starts fresh and never sees an edited node's old text or code, so it builds the node from its new text alone",
       "code" : [
         {
-          "endLine" : 279,
+          "endLine" : 316,
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "startLine" : 271,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
-        },
-        {
-          "endLine" : 343,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 320,
-          "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
         }
       ]
     },
@@ -429,15 +405,15 @@
       "builtText" : "on demand, only nodes never verified, or whose code changed since, are verified; verify all again rechecks every node",
       "code" : [
         {
-          "endLine" : 122,
+          "endLine" : 127,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 105,
-          "symbol" : "BuildSystem.verify(_:all:)"
+          "startLine" : 110,
+          "symbol" : "BuildSystem.verify"
         },
         {
-          "endLine" : 608,
+          "endLine" : 624,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 601,
+          "startLine" : 613,
           "symbol" : "Project.linesNeedingVerification"
         }
       ]
@@ -446,9 +422,9 @@
       "builtText" : "failed nodes go back to unimplemented, with the failure as their issue",
       "code" : [
         {
-          "endLine" : 703,
+          "endLine" : 896,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 698,
+          "startLine" : 891,
           "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
         }
       ]
@@ -460,13 +436,13 @@
           "endLine" : 312,
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "startLine" : 309,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "symbol" : "BuildSystem.performBuild"
         },
         {
           "endLine" : 122,
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "startLine" : 105,
-          "symbol" : "BuildSystem.verify(_:all:)"
+          "symbol" : "BuildSystem.verify"
         }
       ]
     },
@@ -474,16 +450,16 @@
       "builtText" : "a node is checked again only when its own code changed, not when other code in the same file did",
       "code" : [
         {
-          "endLine" : 627,
+          "endLine" : 624,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 616,
+          "startLine" : 613,
           "symbol" : "Project.linesNeedingVerification"
         },
         {
-          "endLine" : 203,
+          "endLine" : 189,
           "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 187,
-          "symbol" : "ProjectMap.codeHash(of:buildURL:)"
+          "startLine" : 173,
+          "symbol" : "ProjectMap.codeHash"
         }
       ]
     },
@@ -491,16 +467,16 @@
       "builtText" : "an edited node whose old code isn't accounted for stays unimplemented with a problem, isn't built, and the next build tries to delete that code again",
       "code" : [
         {
-          "endLine" : 503,
+          "endLine" : 627,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 488,
-          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
+          "startLine" : 612,
+          "symbol" : "BuildSystem.performDeletion"
         },
         {
-          "endLine" : 253,
+          "endLine" : 291,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 251,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "startLine" : 289,
+          "symbol" : "BuildSystem.performBuild"
         }
       ]
     },
@@ -508,9 +484,9 @@
       "builtText" : "building",
       "code" : [
         {
-          "endLine" : 1109,
+          "endLine" : 80,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 57,
+          "startLine" : 61,
           "symbol" : "BuildSystem"
         }
       ]
@@ -525,16 +501,16 @@
           "symbol" : "AMNode.isBug"
         },
         {
-          "endLine" : 234,
+          "endLine" : 274,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 230,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "startLine" : 268,
+          "symbol" : "BuildSystem.performBuild"
         },
         {
-          "endLine" : 678,
+          "endLine" : 870,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 674,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 862,
+          "symbol" : "BuildSystem.verifyBatch"
         }
       ]
     },
@@ -542,16 +518,16 @@
       "builtText" : "verify",
       "code" : [
         {
-          "endLine" : 122,
+          "endLine" : 127,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 105,
-          "symbol" : "BuildSystem.verify(_:all:)"
+          "startLine" : 110,
+          "symbol" : "BuildSystem.verify"
         },
         {
-          "endLine" : 630,
+          "endLine" : 815,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 587,
-          "symbol" : "BuildSystem.performVerify(_:afterBuild:)"
+          "startLine" : 764,
+          "symbol" : "BuildSystem.performVerify"
         }
       ]
     },
@@ -559,10 +535,10 @@
       "builtText" : "the agent never changes product files, and keeps any scratch files in the project's .anything folder",
       "code" : [
         {
-          "endLine" : 598,
+          "endLine" : 650,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 596,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "startLine" : 647,
+          "symbol" : "VerifyPrompt.make"
         }
       ]
     },
@@ -570,16 +546,16 @@
       "builtText" : "each node gets a result, with one sentence of evidence and the code that implements it",
       "code" : [
         {
-          "endLine" : 627,
+          "endLine" : 678,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 582,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "startLine" : 666,
+          "symbol" : "VerifyPrompt.make"
         },
         {
-          "endLine" : 719,
+          "endLine" : 890,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 633,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 857,
+          "symbol" : "BuildSystem.verifyBatch"
         }
       ]
     },
@@ -589,7 +565,7 @@
         {
           "endLine" : 376,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 374,
+          "startLine" : 376,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
         }
       ]
@@ -598,7 +574,7 @@
       "builtText" : "the agent writes all product code in the build folder, choosing languages and tools unless the instructions say",
       "code" : [
         {
-          "endLine" : 320,
+          "endLine" : 366,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 313,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
@@ -609,9 +585,9 @@
       "builtText" : "build",
       "code" : [
         {
-          "endLine" : 313,
+          "endLine" : 352,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 147,
+          "startLine" : 169,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
@@ -620,22 +596,22 @@
       "builtText" : "the app writes the launcher itself whenever it recognizes the product, so no agent writes that script",
       "code" : [
         {
-          "endLine" : 101,
+          "endLine" : 100,
           "file" : "Anything Machine/Build/Launcher.swift",
-          "startLine" : 1,
-          "symbol" : "Launcher"
+          "startLine" : 90,
+          "symbol" : "Launcher.write"
         },
         {
-          "endLine" : 173,
+          "endLine" : 196,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 170,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "startLine" : 192,
+          "symbol" : "BuildSystem.performBuild"
         },
         {
           "endLine" : 355,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 345,
-          "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
+          "symbol" : "BuildPrompt.make"
         }
       ]
     },
@@ -643,9 +619,9 @@
       "builtText" : "no fallbacks, compatibility code, feature flags, or handling for older versions or data, unless a node asks for it",
       "code" : [
         {
-          "endLine" : 376,
+          "endLine" : 375,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 368,
+          "startLine" : 375,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
         }
       ]
@@ -671,16 +647,16 @@
       "builtText" : "the old code is never a starting point, a fallback, or a hint about what the new text means",
       "code" : [
         {
-          "endLine" : 436,
+          "endLine" : 437,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 433,
+          "startLine" : 437,
           "symbol" : "DeletePrompt.make(project:removed:replaced:)"
         },
         {
-          "endLine" : 440,
+          "endLine" : 561,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 431,
-          "symbol" : "BuildSystem.oldCodeSources(_:)"
+          "startLine" : 553,
+          "symbol" : "BuildSystem.oldCodeSources(project:)"
         }
       ]
     },
@@ -688,7 +664,7 @@
       "builtText" : "the author sees a node's spec and its cases in the inspector, before any code is written",
       "code" : [
         {
-          "endLine" : 234,
+          "endLine" : 251,
           "file" : "Anything Machine/Views/InspectorView.swift",
           "startLine" : 204,
           "symbol" : "NodeInspector.specSection(_:)"
@@ -699,7 +675,9 @@
       "builtText" : "the map",
       "code" : [
         {
+          "endLine" : 195,
           "file" : "Anything Machine/Model/ProjectMap.swift",
+          "startLine" : 63,
           "symbol" : "ProjectMap"
         }
       ]
@@ -719,7 +697,7 @@
       "builtText" : "everything the product saves or runs on this mac stays inside the build folder",
       "code" : [
         {
-          "endLine" : 366,
+          "endLine" : 365,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 363,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
@@ -747,15 +725,15 @@
       "builtText" : "run",
       "code" : [
         {
-          "endLine" : 96,
+          "endLine" : 101,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 94,
+          "startLine" : 99,
           "symbol" : "BuildSystem.run()"
         },
         {
-          "endLine" : 927,
+          "endLine" : 1120,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 891,
+          "startLine" : 1084,
           "symbol" : "BuildSystem.performRun()"
         }
       ]
@@ -775,16 +753,10 @@
       "builtText" : "build and run builds what changed, then runs only if every built node passed",
       "code" : [
         {
-          "endLine" : 92,
+          "endLine" : 97,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 82,
+          "startLine" : 87,
           "symbol" : "BuildSystem.buildAndRun()"
-        },
-        {
-          "endLine" : 313,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 147,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
     },
@@ -815,33 +787,33 @@
       "builtText" : "a separate agent run proves nodes work in the product, so the agent that wrote the code doesn't grade it",
       "code" : [
         {
-          "endLine" : 719,
+          "endLine" : 838,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 633,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 818,
+          "symbol" : "BuildSystem.verifyBatch"
         },
         {
-          "endLine" : 626,
+          "endLine" : 679,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 582,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "startLine" : 633,
+          "symbol" : "VerifyPrompt.make"
         }
       ]
     },
     "8306cb1f" : {
-      "builtText" : "a spec waits for the author to accept it, and nothing is deleted or built from a spec they haven't accepted",
+      "builtText" : "a spec is taken as read and built straight away, and stays in the inspector for the author to look at whenever they want",
       "code" : [
         {
-          "endLine" : 223,
+          "endLine" : 416,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 219,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "startLine" : 414,
+          "symbol" : "BuildSystem.performSpec(_:project:)"
         },
         {
-          "endLine" : 17,
-          "file" : "Anything Machine/Model/SpecStore.swift",
-          "startLine" : 15,
-          "symbol" : "LineSpec.approvedDate"
+          "endLine" : 26,
+          "file" : "Anything Machine/Model/ProjectState.swift",
+          "startLine" : 26,
+          "symbol" : "ProjectState.specsNeedApproval"
         }
       ]
     },
@@ -849,9 +821,9 @@
       "builtText" : "every line of an agent's output reaches the log, however much it writes",
       "code" : [
         {
-          "endLine" : 1034,
+          "endLine" : 1230,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 993,
+          "startLine" : 1193,
           "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
         }
       ]
@@ -860,9 +832,9 @@
       "builtText" : "once the old code is deleted, the map forgets the node's old text and code",
       "code" : [
         {
-          "endLine" : 511,
+          "endLine" : 630,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 506,
+          "startLine" : 629,
           "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
         }
       ]
@@ -871,15 +843,15 @@
       "builtText" : "for each node id, it records the node's text when it was built and the code that implements it",
       "code" : [
         {
-          "endLine" : 31,
+          "endLine" : 34,
           "file" : "Anything Machine/Model/ProjectMap.swift",
           "startLine" : 27,
           "symbol" : "MapEntry"
         },
         {
-          "endLine" : 49,
+          "endLine" : 52,
           "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 34,
+          "startLine" : 37,
           "symbol" : "MapFile"
         }
       ]
@@ -888,20 +860,9 @@
       "builtText" : "a node is built to its spec: it counts as built only when every case in the spec holds in the product",
       "code" : [
         {
-          "endLine" : 342,
+          "endLine" : 341,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 336,
-          "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
-        }
-      ]
-    },
-    "94719b4e" : {
-      "builtText" : "a build uses the names another node offers instead of reshaping the code behind them",
-      "code" : [
-        {
-          "endLine" : 356,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 347,
+          "startLine" : 341,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
         }
       ]
@@ -910,16 +871,16 @@
       "builtText" : "after a build, the agent uses the strongest evidence it can get: using the running product, then tests, then code",
       "code" : [
         {
-          "endLine" : 593,
+          "endLine" : 774,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 592,
-          "symbol" : "BuildSystem.performVerify(_:afterBuild:)"
+          "startLine" : 764,
+          "symbol" : "BuildSystem.performVerify"
         },
         {
-          "endLine" : 588,
+          "endLine" : 640,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 583,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "startLine" : 633,
+          "symbol" : "VerifyPrompt.make"
         }
       ]
     },
@@ -927,13 +888,13 @@
       "builtText" : "specs are stored beside the map, in the project's .anything/spec folder, one file per instruction file",
       "code" : [
         {
-          "endLine" : 130,
+          "endLine" : 58,
           "file" : "Anything Machine/Model/SpecStore.swift",
-          "startLine" : 42,
+          "startLine" : 45,
           "symbol" : "SpecStore"
         },
         {
-          "endLine" : 126,
+          "endLine" : 127,
           "file" : "Anything Machine/Model/Project.swift",
           "startLine" : 126,
           "symbol" : "Project.init(fileURL:)"
@@ -944,27 +905,27 @@
       "builtText" : "every run's prompt, system prompt, raw output and report are saved in the project's .anything/logs folder",
       "code" : [
         {
-          "endLine" : 972,
+          "endLine" : 1166,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 960,
+          "startLine" : 1155,
           "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
         },
         {
-          "endLine" : 304,
+          "endLine" : 342,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 304,
+          "startLine" : 342,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         },
         {
-          "endLine" : 664,
+          "endLine" : 852,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 664,
+          "startLine" : 852,
           "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
         },
         {
-          "endLine" : 476,
+          "endLine" : 598,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 476,
+          "startLine" : 598,
           "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
         }
       ]
@@ -973,28 +934,28 @@
       "builtText" : "agents read the map to find a node's code or a file's nodes, and the app updates it from their reports",
       "code" : [
         {
-          "endLine" : 173,
+          "endLine" : 172,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 167,
           "symbol" : "AnythingMachinePrompt.map(_:)"
-        },
-        {
-          "endLine" : 126,
-          "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 106,
-          "symbol" : "ProjectMap.update(_:buildURL:)"
-        },
-        {
-          "endLine" : 137,
-          "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 129,
-          "symbol" : "ProjectMap.lines(forProductFile:)"
         },
         {
           "endLine" : 103,
           "file" : "Anything Machine/Model/ProjectMap.swift",
           "startLine" : 101,
           "symbol" : "ProjectMap.entry(for:in:)"
+        },
+        {
+          "endLine" : 136,
+          "file" : "Anything Machine/Model/ProjectMap.swift",
+          "startLine" : 129,
+          "symbol" : "ProjectMap.lines(forProductFile:)"
+        },
+        {
+          "endLine" : 126,
+          "file" : "Anything Machine/Model/ProjectMap.swift",
+          "startLine" : 106,
+          "symbol" : "ProjectMap.update(_:buildURL:)"
         }
       ]
     },
@@ -1005,7 +966,7 @@
           "endLine" : 334,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 331,
-          "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
+          "symbol" : "BuildPrompt.make"
         }
       ]
     },
@@ -1013,9 +974,9 @@
       "builtText" : "code no node needs is deleted, including anything a change leaves unused",
       "code" : [
         {
-          "endLine" : 376,
+          "endLine" : 373,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 368,
+          "startLine" : 373,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
         }
       ]
@@ -1027,13 +988,13 @@
           "endLine" : 169,
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "startLine" : 160,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "symbol" : "BuildSystem.performBuild"
         },
         {
           "endLine" : 109,
           "file" : "Anything Machine/Model/SpecStore.swift",
           "startLine" : 103,
-          "symbol" : "SpecStore.sourceHash(of:)"
+          "symbol" : "SpecStore.sourceHash"
         }
       ]
     },
@@ -1041,27 +1002,27 @@
       "builtText" : "the development loop: write or change nodes, check them, build what changed, verify that it works, then refine",
       "code" : [
         {
-          "endLine" : 101,
+          "endLine" : 106,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 99,
+          "startLine" : 104,
           "symbol" : "BuildSystem.check()"
         },
         {
-          "endLine" : 79,
+          "endLine" : 84,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 77,
+          "startLine" : 82,
           "symbol" : "BuildSystem.build(_:)"
         },
         {
-          "endLine" : 92,
+          "endLine" : 97,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 82,
+          "startLine" : 87,
           "symbol" : "BuildSystem.buildAndRun()"
         },
         {
-          "endLine" : 122,
+          "endLine" : 127,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 105,
+          "startLine" : 110,
           "symbol" : "BuildSystem.verify(_:all:)"
         }
       ]
@@ -1070,9 +1031,9 @@
       "builtText" : "nodes found clear have any earlier issue cleared",
       "code" : [
         {
-          "endLine" : 776,
+          "endLine" : 968,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 766,
+          "startLine" : 960,
           "symbol" : "BuildSystem.performCheck()"
         }
       ]
@@ -1081,20 +1042,20 @@
       "builtText" : "code comments, names and log messages are not evidence",
       "code" : [
         {
-          "endLine" : 604,
+          "endLine" : 658,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 604,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "startLine" : 651,
+          "symbol" : "VerifyPrompt.make"
         }
       ]
     },
     "b5c73725" : {
-      "builtText" : "a build that finds specs waiting stops there and changes nothing",
+      "builtText" : "with that setting on, a build that finds specs waiting stops there and changes nothing",
       "code" : [
         {
-          "endLine" : 223,
+          "endLine" : 255,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 219,
+          "startLine" : 243,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
@@ -1103,16 +1064,10 @@
       "builtText" : "where the readings differ, the node is underspecified: the difference becomes a question for the author, and the node isn't built",
       "code" : [
         {
-          "endLine" : 362,
+          "endLine" : 388,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 353,
+          "startLine" : 378,
           "symbol" : "BuildSystem.performSpec(_:project:)"
-        },
-        {
-          "endLine" : 531,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 487,
-          "symbol" : "SpecComparePrompt.make(project:readings:)"
         }
       ]
     },
@@ -1131,16 +1086,16 @@
       "builtText" : "a node with a reported bug is checked for that bug too, and passes only when the reported behavior is gone",
       "code" : [
         {
+          "endLine" : 657,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 641,
+          "symbol" : "VerifyPrompt.make"
+        },
+        {
           "endLine" : 254,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 238,
-          "symbol" : "AnythingMachinePrompt.describe(_:project:)"
-        },
-        {
-          "endLine" : 591,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 590,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "symbol" : "AnythingMachinePrompt.describe"
         }
       ]
     },
@@ -1148,16 +1103,10 @@
       "builtText" : "sends every unimplemented node to the chosen agent, with its spec, the whole tree and the `map` as context",
       "code" : [
         {
-          "endLine" : 333,
+          "endLine" : 414,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 322,
+          "startLine" : 311,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
-        },
-        {
-          "endLine" : 235,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 221,
-          "symbol" : "AnythingMachinePrompt.spec(_:project:lastSeen:)"
         }
       ]
     },
@@ -1165,22 +1114,16 @@
       "builtText" : "before building, a separate agent run deletes the code of edited and removed nodes, and it's the only run that ever reads that code",
       "code" : [
         {
-          "endLine" : 253,
+          "endLine" : 291,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 243,
+          "startLine" : 282,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         },
         {
-          "endLine" : 513,
+          "endLine" : 635,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 445,
+          "startLine" : 567,
           "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
-        },
-        {
-          "endLine" : 465,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 417,
-          "symbol" : "DeletePrompt.make(project:removed:replaced:)"
         }
       ]
     },
@@ -1188,7 +1131,7 @@
       "builtText" : "code is addressed by the spec it was built from, so a node is built again only when its spec comes out different",
       "code" : [
         {
-          "endLine" : 217,
+          "endLine" : 239,
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "startLine" : 203,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
@@ -1200,16 +1143,10 @@
           "symbol" : "MapEntry"
         },
         {
-          "endLine" : 19,
+          "endLine" : 23,
           "file" : "Anything Machine/Model/SpecStore.swift",
-          "startLine" : 16,
+          "startLine" : 20,
           "symbol" : "LineSpec.hash"
-        },
-        {
-          "endLine" : 599,
-          "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 592,
-          "symbol" : "Project.linesNeedingRebuild"
         }
       ]
     },
@@ -1223,15 +1160,15 @@
           "symbol" : "LogView.body"
         },
         {
-          "endLine" : 40,
+          "endLine" : 46,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 29,
+          "startLine" : 33,
           "symbol" : "RunStats.summary(now:)"
         },
         {
-          "endLine" : 1033,
+          "endLine" : 1230,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 1004,
+          "startLine" : 1228,
           "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
         }
       ]
@@ -1240,9 +1177,9 @@
       "builtText" : "if the build folder is empty, every node is built again",
       "code" : [
         {
-          "endLine" : 159,
+          "endLine" : 206,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 154,
+          "startLine" : 176,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
@@ -1251,22 +1188,45 @@
       "builtText" : "nodes are verified in runs of up to 30 from one instruction file, and each run's results are saved as it finishes",
       "code" : [
         {
-          "endLine" : 563,
+          "endLine" : 614,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 563,
+          "startLine" : 614,
           "symbol" : "VerifyPrompt.batchSize"
         },
         {
-          "endLine" : 580,
+          "endLine" : 631,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 566,
-          "symbol" : "VerifyPrompt.batches(for:)"
+          "startLine" : 617,
+          "symbol" : "VerifyPrompt.batches"
         },
         {
-          "endLine" : 717,
+          "endLine" : 799,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 717,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 782,
+          "symbol" : "BuildSystem.performVerify"
+        }
+      ]
+    },
+    "cbb37773" : {
+      "builtText" : "a report written to the wrong path is used from where it landed, and a folder that only exists because the path was escaped is removed",
+      "code" : [
+        {
+          "endLine" : 455,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 433,
+          "symbol" : "BuildSystem.rescueMisplacedReport"
+        },
+        {
+          "endLine" : 483,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 459,
+          "symbol" : "BuildSystem.cleanUpStray"
+        },
+        {
+          "endLine" : 678,
+          "file" : "Anything Machine/Build/BuildPrompt.swift",
+          "startLine" : 674,
+          "symbol" : "VerifyPrompt.make"
         }
       ]
     },
@@ -1274,44 +1234,27 @@
       "builtText" : "spec",
       "code" : [
         {
-          "endLine" : 381,
+          "endLine" : 428,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 318,
+          "startLine" : 357,
           "symbol" : "BuildSystem.performSpec(_:project:)"
         },
         {
-          "endLine" : 302,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 261,
-          "symbol" : "SpecPrompt.make(project:lines:)"
-        },
-        {
-          "endLine" : 130,
+          "endLine" : 144,
           "file" : "Anything Machine/Model/SpecStore.swift",
-          "startLine" : 42,
+          "startLine" : 45,
           "symbol" : "SpecStore"
         }
       ]
     },
     "d25624e0" : {
-      "builtText" : "each built node says what its code offers the rest of the product, and later builds are given those names",
+      "builtText" : "code the map gives to another node belongs to that node, and a build changes it only when a node it is building needs that",
       "code" : [
         {
-          "endLine" : 37,
-          "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 36,
-          "symbol" : "MapEntry.interface"
-        },
-        {
-          "endLine" : 140,
-          "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 132,
-          "symbol" : "ProjectMap.declaredInterfaces()"
-        },
-        {
+          "endLine" : 376,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 426,
-          "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
+          "startLine" : 373,
+          "symbol" : "BuildPrompt.make"
         }
       ]
     },
@@ -1319,10 +1262,10 @@
       "builtText" : "the building run can't read version history, earlier runs' logs, or saved agent sessions",
       "code" : [
         {
-          "endLine" : 440,
+          "endLine" : 561,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 431,
-          "symbol" : "BuildSystem.oldCodeSources(_:)"
+          "startLine" : 553,
+          "symbol" : "BuildSystem.oldCodeSources(project:)"
         }
       ]
     },
@@ -1347,10 +1290,10 @@
       "builtText" : "a removed node whose old code isn't accounted for stays in the map, and the next build tries again",
       "code" : [
         {
-          "endLine" : 511,
+          "endLine" : 635,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 488,
-          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
+          "startLine" : 605,
+          "symbol" : "BuildSystem.performDeletion"
         }
       ]
     },
@@ -1358,13 +1301,13 @@
       "builtText" : "it writes what the product does for the node, and the cases that prove it",
       "code" : [
         {
-          "endLine" : 302,
+          "endLine" : 301,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 269,
+          "startLine" : 261,
           "symbol" : "SpecPrompt.make(project:lines:)"
         },
         {
-          "endLine" : 19,
+          "endLine" : 24,
           "file" : "Anything Machine/Model/SpecStore.swift",
           "startLine" : 6,
           "symbol" : "LineSpec"
@@ -1385,17 +1328,6 @@
           "file" : "Anything Machine/Build/BuildSystem.swift",
           "startLine" : 156,
           "symbol" : "BuildSystem.reportBudgetStop(_:what:remaining:)"
-        },
-        {
-          "endLine" : 373,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 368,
-          "symbol" : "BuildSystem.performVerify(_:afterBuild:)"
-        },
-        {
-          "file" : "Anything Machine/Build/AgentOutputParser.swift",
-          "startLine" : 60,
-          "symbol" : "AgentOutputParser.usage(for:)"
         }
       ]
     },
@@ -1403,9 +1335,9 @@
       "builtText" : "nodes that are vague, contradict another node, rely on something never described, or can't be built get an issue",
       "code" : [
         {
-          "endLine" : 530,
+          "endLine" : 581,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 523,
+          "startLine" : 575,
           "symbol" : "CheckPrompt.make(project:targets:)"
         }
       ]
@@ -1414,15 +1346,21 @@
       "builtText" : "a product the app doesn't recognize has its launcher written by the build instead",
       "code" : [
         {
-          "endLine" : 173,
+          "endLine" : 195,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 172,
+          "startLine" : 194,
+          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+        },
+        {
+          "endLine" : 310,
+          "file" : "Anything Machine/Build/BuildSystem.swift",
+          "startLine" : 310,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         },
         {
           "endLine" : 355,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 345,
+          "startLine" : 351,
           "symbol" : "BuildPrompt.make(project:targets:focused:writesLauncher:)"
         }
       ]
@@ -1440,7 +1378,7 @@
           "endLine" : 173,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 167,
-          "symbol" : "AnythingMachinePrompt.map(_:)"
+          "symbol" : "AnythingMachinePrompt.map"
         }
       ]
     },
@@ -1457,13 +1395,7 @@
           "endLine" : 465,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 439,
-          "symbol" : "DeletePrompt.make(project:removed:replaced:)"
-        },
-        {
-          "endLine" : 511,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 480,
-          "symbol" : "BuildSystem.performDeletion(removed:replaced:stamp:project:)"
+          "symbol" : "DeletePrompt.make"
         }
       ]
     },
@@ -1471,16 +1403,10 @@
       "builtText" : "a spec records a hash of the node's text, the nodes above it and the nodes under it, and is written again when that changes",
       "code" : [
         {
-          "endLine" : 109,
+          "endLine" : 123,
           "file" : "Anything Machine/Model/SpecStore.swift",
-          "startLine" : 103,
+          "startLine" : 117,
           "symbol" : "SpecStore.sourceHash(of:)"
-        },
-        {
-          "endLine" : 588,
-          "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 584,
-          "symbol" : "Project.linesNeedingSpec"
         }
       ]
     },
@@ -1488,22 +1414,10 @@
       "builtText" : "before anything is built, an agent run works out what each node that needs building means, from the instructions alone",
       "code" : [
         {
-          "endLine" : 201,
+          "endLine" : 223,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 191,
+          "startLine" : 213,
           "symbol" : "BuildSystem.performBuild(explicitTargets:)"
-        },
-        {
-          "endLine" : 336,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 329,
-          "symbol" : "BuildSystem.performSpec(_:project:)"
-        },
-        {
-          "endLine" : 302,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 261,
-          "symbol" : "SpecPrompt.make(project:lines:)"
         }
       ]
     },
@@ -1511,10 +1425,10 @@
       "builtText" : "behavior that changed with no node asking for it becomes a problem on the node, even when its cases still pass",
       "code" : [
         {
-          "endLine" : 688,
+          "endLine" : 882,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 684,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 862,
+          "symbol" : "BuildSystem.verifyBatch"
         }
       ]
     },
@@ -1522,15 +1436,15 @@
       "builtText" : "each passing check records what the node's code looked like, and later checks compare against that",
       "code" : [
         {
-          "endLine" : 810,
+          "endLine" : 875,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 805,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 862,
+          "symbol" : "BuildSystem.verifyBatch"
         },
         {
-          "endLine" : 130,
+          "endLine" : 117,
           "file" : "Anything Machine/Model/ProjectState.swift",
-          "startLine" : 113,
+          "startLine" : 117,
           "symbol" : "Verification.codeHash"
         }
       ]
@@ -1539,16 +1453,10 @@
       "builtText" : "a node whose meaning is unclear gets a question instead: it becomes a problem on the node, and the node isn't built",
       "code" : [
         {
-          "endLine" : 357,
+          "endLine" : 396,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 347,
+          "startLine" : 390,
           "symbol" : "BuildSystem.performSpec(_:project:)"
-        },
-        {
-          "endLine" : 201,
-          "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 200,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
         }
       ]
     },
@@ -1556,21 +1464,21 @@
       "builtText" : "each tool call shows what it asked for and how much came back, and each step shows how the conversation grew",
       "code" : [
         {
-          "endLine" : 223,
+          "endLine" : 227,
           "file" : "Anything Machine/Build/AgentOutputParser.swift",
-          "startLine" : 189,
+          "startLine" : 192,
           "symbol" : "AgentOutputParser.describeTool(_:_:)"
         },
         {
-          "endLine" : 186,
+          "endLine" : 155,
           "file" : "Anything Machine/Build/AgentOutputParser.swift",
-          "startLine" : 130,
+          "startLine" : 140,
           "symbol" : "AgentOutputParser.claudeEntries(type:json:)"
         },
         {
-          "endLine" : 1016,
+          "endLine" : 1230,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 1006,
+          "startLine" : 1227,
           "symbol" : "BuildSystem.runAgent(prompt:logName:workingDirectory:additionalDirectories:access:effort:allowsHelpers:sharedContext:deniedTools:)"
         }
       ]
@@ -1579,16 +1487,16 @@
       "builtText" : "code that changes under nodes a build wasn't building sends those nodes back for verification",
       "code" : [
         {
-          "endLine" : 475,
+          "endLine" : 538,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 461,
-          "symbol" : "BuildSystem.noticeCollateralChanges(built:project:)"
+          "startLine" : 524,
+          "symbol" : "BuildSystem.noticeCollateralChanges"
         },
         {
-          "endLine" : 203,
+          "endLine" : 189,
           "file" : "Anything Machine/Model/ProjectMap.swift",
-          "startLine" : 187,
-          "symbol" : "ProjectMap.codeHash(of:buildURL:)"
+          "startLine" : 173,
+          "symbol" : "ProjectMap.codeHash"
         }
       ]
     },
@@ -1596,9 +1504,9 @@
       "builtText" : "it deletes only that code, leaving the parts other nodes still use, with no comments, placeholders or traces of what was there",
       "code" : [
         {
-          "endLine" : 438,
+          "endLine" : 440,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 433,
+          "startLine" : 437,
           "symbol" : "DeletePrompt.make(project:removed:replaced:)"
         }
       ]
@@ -1607,28 +1515,22 @@
       "builtText" : "each check records what it saw for every case, and the next check compares the product against those records",
       "code" : [
         {
-          "endLine" : 112,
+          "endLine" : 18,
           "file" : "Anything Machine/Model/SnapshotStore.swift",
-          "startLine" : 1,
-          "symbol" : "SnapshotStore"
+          "startLine" : 12,
+          "symbol" : "LineSnapshot"
         },
         {
-          "endLine" : 706,
+          "endLine" : 876,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 679,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 873,
+          "symbol" : "BuildSystem.verifyBatch"
         },
         {
           "endLine" : 235,
           "file" : "Anything Machine/Build/BuildPrompt.swift",
           "startLine" : 221,
-          "symbol" : "AnythingMachinePrompt.spec(_:project:lastSeen:)"
-        },
-        {
-          "endLine" : 607,
-          "file" : "Anything Machine/Build/BuildPrompt.swift",
-          "startLine" : 607,
-          "symbol" : "VerifyPrompt.make(project:lines:depth:)"
+          "symbol" : "AnythingMachinePrompt.spec"
         }
       ]
     },
@@ -1636,16 +1538,16 @@
       "builtText" : "nodes the agent doesn't report on go back to unimplemented",
       "code" : [
         {
-          "endLine" : 545,
+          "endLine" : 722,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 542,
-          "symbol" : "BuildSystem.applyBuildReport(_:targets:deletion:project:)"
+          "startLine" : 719,
+          "symbol" : "BuildSystem.applyBuildReport"
         },
         {
-          "endLine" : 573,
+          "endLine" : 749,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 569,
-          "symbol" : "BuildSystem.revert(_:)"
+          "startLine" : 746,
+          "symbol" : "BuildSystem.revert"
         }
       ]
     },
@@ -1653,15 +1555,15 @@
       "builtText" : "a node whose wording moved but whose spec came out the same keeps its code and isn't built again",
       "code" : [
         {
-          "endLine" : 217,
+          "endLine" : 239,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 203,
-          "symbol" : "BuildSystem.performBuild(explicitTargets:)"
+          "startLine" : 225,
+          "symbol" : "BuildSystem.performBuild"
         },
         {
-          "endLine" : 599,
+          "endLine" : 610,
           "file" : "Anything Machine/Model/Project.swift",
-          "startLine" : 592,
+          "startLine" : 603,
           "symbol" : "Project.linesNeedingRebuild"
         }
       ]
@@ -1670,15 +1572,16 @@
       "builtText" : "checking reads code with a smaller, cheaper model, because the tree is checked far more often than it is built",
       "code" : [
         {
+          "endLine" : 838,
           "file" : "Anything Machine/Build/BuildSystem.swift",
-          "startLine" : 776,
-          "symbol" : "BuildSystem.verifyBatch(_:depth:afterBuild:project:tally:)"
+          "startLine" : 818,
+          "symbol" : "BuildSystem.verifyBatch"
         },
         {
-          "endLine" : 78,
+          "endLine" : 82,
           "file" : "Anything Machine/Agents/Agents.swift",
-          "startLine" : 76,
-          "symbol" : "AgentKind.arguments(workingDirectory:additionalDirectories:access:effort:allowsHelpers:systemPromptFile:deniedTools:model:)"
+          "startLine" : 79,
+          "symbol" : "AgentKind.arguments"
         }
       ]
     }

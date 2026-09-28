@@ -490,6 +490,13 @@ final class Project {
         save()
     }
 
+    func setSpecsNeedApproval(_ value: Bool) {
+        state.specsNeedApproval = value
+        // Turning it off takes the specs already waiting as read, so a build doesn't stop on them.
+        if !value { approveSpecs() }
+        save()
+    }
+
     // MARK: Saving
 
     /// Call after any edit. Saves shortly after the last change.
@@ -533,16 +540,6 @@ final class Project {
 
     // MARK: Lookup
 
-    /// Finds the first line whose text exactly matches `text`, across all files.
-    func locate(nodeWithText text: String) -> InstructionLine? {
-        for file in files {
-            if let node = file.activeNodes.first(where: { $0.text == text }) {
-                return (file, node)
-            }
-        }
-        return nil
-    }
-
     /// Finds a line on a primary branch by its permanent ID.
     func locate(lineID: String) -> InstructionLine? {
         for file in files {
@@ -578,6 +575,14 @@ final class Project {
 
     var nodesWithIssues: [InstructionLine] {
         activeLines.filter { $0.node.issue != nil }
+    }
+
+    /// Lines whose text is the same as another line's, ignoring case. Other lines link to a line by its text, so a copy
+    /// leaves them ambiguous: the copy should refer to the original instead, like "see permissions".
+    var duplicateLines: [InstructionLine] {
+        var counts: [String: Int] = [:]
+        for line in activeLines { counts[line.node.text.lowercased(), default: 0] += 1 }
+        return activeLines.filter { counts[$0.node.text.lowercased(), default: 0] > 1 }
     }
 
     /// Lines with a spec the author hasn't accepted yet. Nothing is built from these.

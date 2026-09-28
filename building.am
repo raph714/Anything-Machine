@@ -7,6 +7,7 @@ building
 			an issue is one short question the author can answer by editing the instructions
 		nodes found clear have any earlier issue cleared
 	each operation has a budget; when it's spent, the operation stops between runs and says what's left and how to carry on
+		the check that follows a build runs even when the budget is spent, since it decides whether the build's work counts
 		the budget, and the model used for checking, are kept in the project file
 	spec
 		before anything is built, an agent run works out what each node that needs building means, from the instructions alone
@@ -16,9 +17,9 @@ building
 			a node whose meaning is unclear gets a question instead: it becomes a problem on the node, and the node isn't built
 		two runs read the same nodes separately, and a third says whether the two readings describe the same product
 			where the readings differ, the node is underspecified: the difference becomes a question for the author, and the node isn't built
-		a spec waits for the author to accept it, and nothing is deleted or built from a spec they haven't accepted
-			the inspector shows the spec with an accept button, and the product menu accepts them all at once
-			a build that finds specs waiting stops there and changes nothing
+		a spec is taken as read and built straight away, and stays in the inspector for the author to look at whenever they want
+			a setting makes builds wait instead: the author accepts each spec in the inspector, or all of them from the product menu
+			with that setting on, a build that finds specs waiting stops there and changes nothing
 		specs are stored beside the map, in the project's .anything/spec folder, one file per instruction file
 		a spec records a hash of the node's text, the nodes above it and the nodes under it, and is written again when that changes
 		the author sees a node's spec and its cases in the inspector, before any code is written
@@ -43,8 +44,7 @@ building
 			a node whose wording moved but whose spec came out the same keeps its code and isn't built again
 		the app writes the launcher itself whenever it recognizes the product, so no agent writes that script
 			it recognizes an xcode app, a swift package, a node package, a python program, and a plain web page
-		each built node says what its code offers the rest of the product, and later builds are given those names
-			a build uses the names another node offers instead of reshaping the code behind them
+		code the map gives to another node belongs to that node, and a build changes it only when a node it is building needs that
 			code that changes under nodes a build wasn't building sends those nodes back for verification
 		the agent reports each node as implemented with its code, as an issue with a question, or as removed
 			nodes the agent doesn't report on go back to unimplemented
@@ -72,6 +72,7 @@ building
 		each check records what it saw for every case, and the next check compares the product against those records
 			behavior that changed with no node asking for it becomes a problem on the node, even when its cases still pass
 			the records live in the project's .anything/snapshot folder, one file per instruction file
+		a report written to the wrong path is used from where it landed, and a folder that only exists because the path was escaped is removed
 		each node gets a result, with one sentence of evidence and the code that implements it
 			passed nodes are implemented and verified
 			failed nodes go back to unimplemented, with the failure as their issue
