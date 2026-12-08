@@ -43,6 +43,14 @@ nonisolated enum AgentKind: String, Codable, CaseIterable, Identifiable, Sendabl
         }
     }
 
+    /// Arguments that discard the agent's stored credentials.
+    var signOutArguments: [String] {
+        switch self {
+        case .claudeCode: ["auth", "logout"]
+        case .codex: ["logout"]
+        }
+    }
+
     /// Copies of the agent that ship inside desktop apps, for people who never installed the CLI.
     var bundledPaths: [String] {
         switch self {
@@ -162,6 +170,19 @@ final class AgentCenter {
     private(set) var statuses: [AgentKind: AgentStatus] = [:]
     private(set) var isChecking = false
 
+    private init() {
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in await self?.refreshAfterReturning() }
+        }
+    }
+
+    /// Someone coming back to the app may have just finished an install or sign-in in Terminal.
+    private func refreshAfterReturning() async {
+        NSLog("[AMDEBUG] app became active; checked=%d checking=%d notReady=%@", !statuses.isEmpty, isChecking, statuses.filter { !$0.value.isReady }.map(\.key.rawValue).joined(separator: ","))
+        guard !statuses.isEmpty, !isChecking, statuses.values.contains(where: { !$0.isReady }) else { return }
+        await refresh()
+    }
+
     func status(of kind: AgentKind) -> AgentStatus? {
         statuses[kind]
     }
@@ -172,6 +193,7 @@ final class AgentCenter {
     }
 
     func refresh() async {
+        NSLog("[AMDEBUG] AgentCenter.refresh started")
         isChecking = true
         defer { isChecking = false }
         let environment = await ShellEnvironment.shared.environment()
@@ -183,6 +205,15 @@ final class AgentCenter {
                 statuses[kind] = status
             }
         }
+    }
+
+    /// Discards the agent's current credentials, so the next sign-in starts fresh, then checks again.
+    func disconnect(_ kind: AgentKind) async {
+        guard let executable = statuses[kind]?.executable else { return }
+        isChecking = true
+        let environment = await ShellEnvironment.shared.environment()
+        _ = try? await ProcessRunner.run(executable: executable, arguments: kind.signOutArguments, environment: environment)
+        await refresh()
     }
 
     private nonisolated static func check(_ kind: AgentKind, environment: [String: String]) async -> AgentStatus {
@@ -202,6 +233,7 @@ final class AgentCenter {
                 arguments: ["auth", "status", "--json"],
                 environment: environment
             )
+            NSLog("[AMDEBUG] claude auth status: exe=%@ exit=%d stdout=%@ stderr=%@ envKeys=%@", executable.path, result?.exitCode ?? -999, result?.stdout ?? "<nil>", result?.stderr ?? "<nil>", environment.keys.filter { $0.contains("CLAUDE") || $0.contains("ANTHROPIC") }.sorted().joined(separator: ","))
             if let data = result?.stdout.data(using: .utf8),
                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                let loggedIn = json["loggedIn"] as? Bool {

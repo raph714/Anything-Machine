@@ -9,6 +9,7 @@ agents
 		shows whether each agent is installed and signed in, with its version
 		install and sign in buttons open terminal for the steps that need the person
 		a check again button refreshes the status
+		a disconnect button discard the current credentials
 	permissions
 		the project decides whether agents may run commands, which they need to compile, test and install
 		check runs with read-only access

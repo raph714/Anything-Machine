@@ -92,6 +92,9 @@ private struct AgentStatusRow: View {
                 } else if status.signedIn != true {
                     Button("Sign In…") { AgentCenter.runInTerminal(kind.signInCommand) }
                         .help(kind.signInCommand)
+                } else {
+                    Button("Disconnect") { Task { await AgentCenter.shared.disconnect(kind) } }
+                        .help("Discards the current credentials, so you can sign in again")
                 }
             }
         }
